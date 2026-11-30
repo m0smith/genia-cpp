@@ -76,5 +76,27 @@ int main() {
                     "status: error, reason: unsupported_json_value, value_type: \"symbol\"}), "
                     "err(unsupported_json_value, {kind: json, operation: encode, "
                     "status: error, reason: unsupported_json_value, value_type: \"map-key\"})]\n");
+  ok &= expect_eval("print returns scalar Symbol", "print(quote(x)) == quote(x)", "x\ntrue\n");
+  ok &= expect_eval("print returns List of Symbols",
+                    "print([quote(x), quote(y)]) == [quote(x), quote(y)]", "[x, y]\ntrue\n");
+  ok &= expect_eval("map_get finds a Symbol key and reports missing keys",
+                    "m = map_put(map_new(), quote(x), 17)\n"
+                    "[map_get(m, quote(x)), map_get(map_new(), quote(x)), map_get(m, \"x\")]",
+                    "[17, none(\"missing-key\", {key: x}), none(\"missing-key\", {key: \"x\"})]\n");
+  ok &= expect_eval("missing-key context preserves Symbol and String types",
+                    "check(none(r, c)) = [r == \"missing-key\", map_get(c, \"key\") == quote(x), "
+                    "map_get(c, \"key\") == \"x\"]\n"
+                    "[check(map_get(map_new(), quote(x))), check(map_get(map_new(), \"x\"))]",
+                    "[[true, true, false], [true, false, true]]\n");
+  ok &= expect_eval("quote accepts bare special-form identifiers",
+                    "[quote(quote), quote(quasiquote), quote(import), quote(delay), quote(some), "
+                    "quote(unquote), quasiquote(unquote_splicing)]",
+                    "[quote, quasiquote, import, delay, some, unquote, unquote_splicing]\n");
+  for (const char* invalid : {"quote()", "quote(x, y)", "unquote(x)"}) {
+    if (request("eval", invalid).value("status", "") != "unsupported") {
+      std::cerr << "FAILED: invalid quotation accepted: " << invalid << "\n";
+      ok = false;
+    }
+  }
   return ok ? 0 : 1;
 }
