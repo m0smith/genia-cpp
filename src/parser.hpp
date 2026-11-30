@@ -1887,7 +1887,15 @@ class Parser {
         }
         return ast::Node::quote(std::move(*inner), name == "quasiquote");
       }
-      if (is_reserved_keyword(name) && !(name == "none" && peek_at(1).kind == TokenKind::LParen)) {
+      // R31 CPP-3: `some(...)` is an ordinary call (the reference prelude's
+      // `some(..args) = _some(..args)`) and a bare `nil` is the absence
+      // literal. Every other reserved word, and `nil(...)`, stays unsupported.
+      if (name == "nil" && peek_at(1).kind != TokenKind::LParen) {
+        advance();
+        return ast::Node::nil();
+      }
+      if (is_reserved_keyword(name) &&
+          !((name == "none" || name == "some") && peek_at(1).kind == TokenKind::LParen)) {
         return std::nullopt;
       }
       if (peek_at(1).kind == TokenKind::LParen) {

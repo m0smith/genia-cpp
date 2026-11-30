@@ -71,6 +71,9 @@ enum class Kind : std::uint8_t {
   Unary,
   Quote,
   QuasiQuote,
+  // R31 CPP-3: bare `nil`, evaluated as the absence `none("nil")`. Evaluation
+  // only: the portable lowering shape is not projected by this host.
+  Nil,
   // Model B Slice A carriers (genia-2026 core-ir-portability.md "Model B
   // declaration carriers"). Parsed and lowered only: evaluation is
   // unsupported because this host declares none of immutable_bindings,
@@ -248,6 +251,13 @@ struct Node {
     n.kind = Kind::Unary;
     n.op = op;
     n.left = std::make_shared<Node>(std::move(operand));
+    return n;
+  }
+
+  // Construct the evaluation-only `nil` node.
+  static Node nil() {
+    Node n;
+    n.kind = Kind::Nil;
     return n;
   }
 

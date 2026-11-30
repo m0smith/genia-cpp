@@ -1,0 +1,23 @@
+unsupported  format-display-option-some
+pass         map-keys
+pass         map-put-replace-existing-key-preserves-order
+pass         map-remove-then-reinsert-appends-at-end
+pass         map-values
+pass         option-some-render-basic
+pass         outcome-some-context-render
+pass         r18-equality-inequality-is-negation
+pass         r18-equality-kind-separation
+pass         r18-equality-structural-contents
+pass         r18-identity-bearing-equality
+pass         r18-map-equal-keys-share-every-operation
+unsupported  representation-debug-repr-values
+unsupported  representation-display-values
+pass         seq-compatible-filter-nonseq-error
+pass         stdlib-filter-list-basic
+pass         stdlib-filter-list-no-match
+pass         stdlib-filter-option-elements
+pass         stdlib-map-option-elements
+pass         stdlib-reduce-none-elements
+pass         error-outcome-some-invalid-arity
+pass         error-outcome-some-zero-arg
+SUMMARY {"pass": 19, "unsupported": 3} cases 22

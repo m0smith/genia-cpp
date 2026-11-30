@@ -90,6 +90,9 @@ inline std::optional<json> project(const ast::Node& node) {
       return json{{"kind", "Quote"}};
     case ast::Kind::QuasiQuote:
       return json{{"kind", "QuasiQuote"}};
+    case ast::Kind::Nil:
+      // Evaluation-only: the reference `Nil` parse shape is not projected here.
+      return std::nullopt;
     case ast::Kind::StringLiteral:
       return json{{"kind", "String"}};
     case ast::Kind::BoolLiteral:

@@ -242,7 +242,11 @@ inline std::optional<std::string> display(const value::Value& value) {
       if (!value.outcome_is_err) {
         auto inner = display(*value.outcome_value);
         if (!inner.has_value()) return std::nullopt;
-        return "some(" + *inner + ")";
+        if (value.outcome_context == nullptr) return "some(" + *inner + ")";
+        // The reference renders a present context after the payload, like none and err.
+        auto context = display(*value.outcome_context);
+        if (!context.has_value()) return std::nullopt;
+        return "some(" + *inner + ", " + *context + ")";
       }
       auto reason_rendered = display(*value.outcome_reason);
       if (!reason_rendered.has_value()) {

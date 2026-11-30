@@ -1,0 +1,2000 @@
+[
+ {
+  "group": "some",
+  "id": "some-basic",
+  "source": "some(1)",
+  "cpp": "match",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "some",
+  "id": "some-context",
+  "source": "some(42, {source: \"cache\"})",
+  "cpp": "match",
+  "stdout": "some(42, {source: \"cache\"})\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "some",
+  "id": "some-non-map-context",
+  "source": "some(1, 2)",
+  "cpp": "match",
+  "stdout": "some(1, 2)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "some",
+  "id": "some-nested",
+  "source": "some(some(1))",
+  "cpp": "match",
+  "stdout": "some(some(1))\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "some",
+  "id": "some-of-nil",
+  "source": "some(nil)",
+  "cpp": "match",
+  "stdout": "some(none(\"nil\"))\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "some",
+  "id": "some-in-list",
+  "source": "[some(1), some(\"x\", {k: 1}), none(\"a\")]",
+  "cpp": "match",
+  "stdout": "[some(1), some(\"x\", {k: 1}), none(\"a\")]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "some",
+  "id": "some-zero-arguments",
+  "source": "some()",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: some(...) expects 1 or 2 arguments\n",
+  "exit_code": 1
+ },
+ {
+  "group": "some",
+  "id": "some-three-arguments",
+  "source": "some(1, 2, 3)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: some(...) expects 1 or 2 arguments\n",
+  "exit_code": 1
+ },
+ {
+  "group": "some",
+  "id": "some-predicates",
+  "source": "x = some(1)\n[some?(x), none?(x), some?(none(\"a\")), none?(none(\"a\"))]",
+  "cpp": "match",
+  "stdout": "[true, false, false, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "nil",
+  "id": "nil-top-level",
+  "source": "nil",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "nil",
+  "id": "nil-assigned-print",
+  "source": "x = nil\nprint(x)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "nil",
+  "id": "nil-in-list",
+  "source": "[nil]",
+  "cpp": "match",
+  "stdout": "[none(\"nil\")]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "nil",
+  "id": "nil-in-map-value",
+  "source": "map_put(map_new(), \"a\", nil)",
+  "cpp": "match",
+  "stdout": "{a: none(\"nil\")}\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "nil",
+  "id": "nil-equality",
+  "source": "x = nil\n[x == nil, x != nil, nil == none(\"nil\"), none(\"nil\") == nil, nil != 1, [nil] == [none(\"nil\")]]",
+  "cpp": "match",
+  "stdout": "[true, false, true, true, true, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "nil",
+  "id": "nil-predicates",
+  "source": "[none?(nil), some?(nil)]",
+  "cpp": "match",
+  "stdout": "[true, false]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "nil",
+  "id": "nil-unwrap-or",
+  "source": "unwrap_or(7, nil)",
+  "cpp": "match",
+  "stdout": "7\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "nil",
+  "id": "nil-function-return",
+  "source": "f() = nil\n[f(), f() == none(\"nil\")]",
+  "cpp": "match",
+  "stdout": "[none(\"nil\"), true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "nil",
+  "id": "nil-ordinary-call-propagates",
+  "source": "f(x) = [x]\nf(nil)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "nil",
+  "id": "nil-raw-delivery",
+  "source": "apply_raw((x) -> none?(x), [nil])",
+  "cpp": "match",
+  "stdout": "true\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "nil",
+  "id": "nil-none-pattern",
+  "source": "check(none(r, c)) = r\ncheck(nil)",
+  "cpp": "match",
+  "stdout": "\"nil\"\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "nil",
+  "id": "nil-in-callback",
+  "source": "map((o) -> unwrap_or(0, o), [some(1), nil, none(\"x\")])",
+  "cpp": "match",
+  "stdout": "[1, 0, 0]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-some",
+  "source": "unwrap_or(0, some(5))",
+  "cpp": "match",
+  "stdout": "5\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-some-context",
+  "source": "unwrap_or(0, some(5, {k: \"v\"}))",
+  "cpp": "match",
+  "stdout": "5\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-none",
+  "source": "unwrap_or(0, none(\"x\"))",
+  "cpp": "match",
+  "stdout": "0\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-none-context",
+  "source": "unwrap_or(1, none(\"a\", {b: 2}))",
+  "cpp": "match",
+  "stdout": "1\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-nested",
+  "source": "unwrap_or(1, some(some(3)))",
+  "cpp": "match",
+  "stdout": "some(3)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-nil-default",
+  "source": "unwrap_or(nil, some(3))",
+  "cpp": "match",
+  "stdout": "3\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-some-default-kept",
+  "source": "unwrap_or(some(1), none(\"a\"))",
+  "cpp": "match",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-err",
+  "source": "unwrap_or(1, err(\"x\", {k: 1}))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: unwrap_or expected an option value, received err\n",
+  "exit_code": 1
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-int",
+  "source": "unwrap_or(1, 2)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: unwrap_or expected an option value, received int\n",
+  "exit_code": 1
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-string",
+  "source": "unwrap_or(1, \"s\")",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: unwrap_or expected an option value, received string\n",
+  "exit_code": 1
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-list",
+  "source": "unwrap_or(1, [1])",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: unwrap_or expected an option value, received list\n",
+  "exit_code": 1
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-map",
+  "source": "unwrap_or(1, {a: 1})",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: unwrap_or expected an option value, received map\n",
+  "exit_code": 1
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-symbol",
+  "source": "unwrap_or(1, quote(x))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: unwrap_or expected an option value, received symbol\n",
+  "exit_code": 1
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-represented",
+  "source": "unwrap_or(1, represent(\"a\", 1))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: unwrap_or expected an option value, received represented\n",
+  "exit_code": 1
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-pipeline-some",
+  "source": "some(5) |> unwrap_or(7)",
+  "cpp": "match",
+  "stdout": "5\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-pipeline-int",
+  "source": "5 |> unwrap_or(7)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: pipeline stage 1 failed in Value mode at unwrap_or(7) [<command>:1]: stage received int; unwrap_or expected an option value, received int\n",
+  "exit_code": 1
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-over-existing-options",
+  "source": "nth(0, [1]) |> unwrap_or(9)",
+  "cpp": "match",
+  "stdout": "1\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-map-option-elements",
+  "source": "[none(\"a\"), some(2), none(\"b\")] |> map((o) -> unwrap_or(0, o))",
+  "cpp": "match",
+  "stdout": "[0, 2, 0]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "unwrap_or",
+  "id": "unwrap-or-reduce-none-elements",
+  "source": "reduce((acc, o) -> acc + unwrap_or(0, o), 0, [some(1), none(\"x\"), some(3)])",
+  "cpp": "match",
+  "stdout": "4\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "outcome-equality",
+  "id": "outcome-eq-kinds",
+  "source": "[some(1) == some(1), some(1) == some(2), some(1) == none(\"1\"), some(1) == err(1), none(\"x\") == err(\"x\"), some(1) == 1, 1 == some(1)]",
+  "cpp": "match",
+  "stdout": "[true, false, false, false, false, false, false]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "outcome-equality",
+  "id": "outcome-eq-numeric-payload",
+  "source": "[some(1) == some(1.0), some(rational(1, 2)) == some(0.5)]",
+  "cpp": "match",
+  "stdout": "[true, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "outcome-equality",
+  "id": "outcome-eq-contexts",
+  "source": "[some(1, {a: 1}) == some(1, {a: 1}), some(1, {a: 1}) == some(1), some(1) == some(1, nil), some(1, {a: 1}) == some(1, {a: 2})]",
+  "cpp": "match",
+  "stdout": "[true, false, false, false]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "outcome-equality",
+  "id": "outcome-eq-none",
+  "source": "[none(\"a\") == none(\"a\"), none(\"a\") == none(\"b\"), none(\"a\") == none(\"a\", {}), none(\"a\", {k: 1}) == none(\"a\", {k: 1}), none(\"a\", {k: 1}) == none(\"a\", {k: 2})]",
+  "cpp": "match",
+  "stdout": "[true, false, false, true, false]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "outcome-equality",
+  "id": "outcome-eq-err",
+  "source": "[err(\"a\") == err(\"a\"), err(\"a\") == err(\"b\"), err(\"a\", {k: 1}) == err(\"a\", {k: 1}), err(\"a\") == err(\"a\", {k: 1})]",
+  "cpp": "match",
+  "stdout": "[true, false, true, false]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "outcome-equality",
+  "id": "outcome-eq-inequality",
+  "source": "[some(1) != some(1), some(1) != some(2), none(\"a\") != none(\"a\"), err(\"a\") != err(\"b\"), some(1) != err(1)]",
+  "cpp": "match",
+  "stdout": "[false, true, false, true, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "outcome-equality",
+  "id": "outcome-eq-nested",
+  "source": "[some(some(1)) == some(some(1)), some([1, some(2)]) == some([1, some(2)]), [none(\"a\")] == [none(\"a\")], {a: some(1)} == {a: some(1)}, {a: some(1)} == {a: some(2)}]",
+  "cpp": "match",
+  "stdout": "[true, true, true, true, false]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "outcome-equality",
+  "id": "outcome-eq-map-lookup-miss",
+  "source": "m = map_put(map_new(), \"a\", 1)\n[map_get(m, \"zz\") == none(\"missing-key\", {key: \"zz\"}), get(\"zz\", m) == none(\"missing-key\", {key: \"zz\"}), get(\"a\", m) == some(1)]",
+  "cpp": "match",
+  "stdout": "[true, true, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "outcome-equality",
+  "id": "outcome-eq-identity-bearing-payload",
+  "source": "r = ref(1)\nalias = r\nother = ref(1)\n[some(r) == some(alias), some(r) == some(other)]",
+  "cpp": "match",
+  "stdout": "[true, false]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "outcome-equality",
+  "id": "outcome-eq-filter-callback",
+  "source": "filter((o) -> o == some(1), [some(1), some(2), none(\"x\")])",
+  "cpp": "match",
+  "stdout": "[some(1)]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "represented-equality",
+  "id": "represented-eq-basic",
+  "source": "[represent(\"json\", 1) == represent(\"json\", 1), represent(\"json\", 1) == represent(\"x\", 1), represent(\"json\", 1) == represent(\"json\", 2), represent(\"json\", 1) == 1, 1 == represent(\"json\", 1), represent(\"json\", 1) != represent(\"json\", 2)]",
+  "cpp": "match",
+  "stdout": "[true, false, false, false, false, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "represented-equality",
+  "id": "represented-eq-numeric-payload",
+  "source": "represent(\"json\", 1) == represent(\"json\", 1.0)",
+  "cpp": "match",
+  "stdout": "true\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "represented-equality",
+  "id": "represented-eq-layers",
+  "source": "[represent(\"a\", represent(\"b\", 1)) == represent(\"a\", represent(\"b\", 1)), represent(\"a\", represent(\"b\", 1)) == represent(\"b\", represent(\"a\", 1)), represent(\"a\", represent(\"a\", 1)) == represent(\"a\", 1)]",
+  "cpp": "match",
+  "stdout": "[true, false, false]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "represented-equality",
+  "id": "represented-eq-in-collections",
+  "source": "[[represent(\"json\", [1, 2])] == [represent(\"json\", [1, 2])], {k: represent(\"a\", 1)} == {k: represent(\"a\", 1)}, some(represent(\"a\", 1)) == some(represent(\"a\", 1))]",
+  "cpp": "match",
+  "stdout": "[true, true, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "represented-equality",
+  "id": "represented-eq-json-decode",
+  "source": "json_decode(\"[1, 2]\") == json_decode(\"[1, 2]\")",
+  "cpp": "match",
+  "stdout": "true\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "length",
+  "id": "length-lists",
+  "source": "[length([1, 2, 3]), length([]), length([[1, 2], [3]]), length([nil, nil])]",
+  "cpp": "match",
+  "stdout": "[3, 0, 2, 2]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "length",
+  "id": "length-pipeline",
+  "source": "[1, 2, 3] |> length",
+  "cpp": "match",
+  "stdout": "3\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "length",
+  "id": "length-over-300-elements",
+  "source": "length([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])",
+  "cpp": "match",
+  "stdout": "1000\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "length",
+  "id": "length-user-definition-wins",
+  "source": "length(xs) = 42\nlength([1, 2])",
+  "cpp": "match",
+  "stdout": "42\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "length",
+  "id": "length-nil-propagates",
+  "source": "length(nil)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "length",
+  "id": "length-non-list-int",
+  "source": "length(1)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: No matching case for function length_acc/2 with arguments [1, 0]\n",
+  "exit_code": 1
+ },
+ {
+  "group": "length",
+  "id": "length-non-list-string",
+  "source": "length(\"abc\")",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: No matching case for function length_acc/2 with arguments [\"abc\", 0]\n",
+  "exit_code": 1
+ },
+ {
+  "group": "length",
+  "id": "length-non-list-map",
+  "source": "length(map_new())",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: No matching case for function length_acc/2 with arguments [{}, 0]\n",
+  "exit_code": 1
+ },
+ {
+  "group": "length",
+  "id": "length-non-list-bool",
+  "source": "length(true)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: No matching case for function length_acc/2 with arguments [true, 0]\n",
+  "exit_code": 1
+ },
+ {
+  "group": "length",
+  "id": "length-non-list-symbol",
+  "source": "length(quote(x))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: No matching case for function length_acc/2 with arguments [x, 0]\n",
+  "exit_code": 1
+ },
+ {
+  "group": "length",
+  "id": "length-non-list-outcome",
+  "source": "length(some(1))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: No matching case for function length_acc/2 with arguments [some(1), 0]\n",
+  "exit_code": 1
+ },
+ {
+  "group": "length",
+  "id": "length-non-list-err",
+  "source": "length(err(\"x\"))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: No matching case for function length_acc/2 with arguments [err(\"x\"), 0]\n",
+  "exit_code": 1
+ },
+ {
+  "group": "length",
+  "id": "length-non-list-bytes",
+  "source": "length(utf8_encode(\"ab\"))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: No matching case for function length_acc/2 with arguments [<bytes 2>, 0]\n",
+  "exit_code": 1
+ },
+ {
+  "group": "length",
+  "id": "length-non-list-decimal",
+  "source": "length(1.5)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: No matching case for function length_acc/2 with arguments [1.5, 0]\n",
+  "exit_code": 1
+ },
+ {
+  "group": "length",
+  "id": "length-non-list-pipeline",
+  "source": "\"abc\" |> length",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: pipeline stage 1 failed in Value mode at length [<command>:1]: stage received string; No matching case for function length_acc/2 with arguments [\"abc\", 0]\n",
+  "exit_code": 1
+ },
+ {
+  "group": "filter",
+  "id": "filter-list-basic",
+  "source": "[1, 2, 3, 4, 5] |> filter((x) -> x % 2 == 0)",
+  "cpp": "match",
+  "stdout": "[2, 4]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "filter",
+  "id": "filter-list-no-match",
+  "source": "[1, 3, 5] |> filter((x) -> x % 2 == 0)",
+  "cpp": "match",
+  "stdout": "[]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "filter",
+  "id": "filter-list-empty",
+  "source": "filter((x) -> true, [])",
+  "cpp": "match",
+  "stdout": "[]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "filter",
+  "id": "filter-list-direct",
+  "source": "filter((x) -> x > 1, [1, 2, 3])",
+  "cpp": "match",
+  "stdout": "[2, 3]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "filter",
+  "id": "filter-only-boolean-true-keeps",
+  "source": "filter((x) -> x, [true, false, 1, \"a\", true])",
+  "cpp": "match",
+  "stdout": "[true, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "filter",
+  "id": "filter-non-boolean-verdict-drops",
+  "source": "filter((x) -> 1, [1, 2])",
+  "cpp": "match",
+  "stdout": "[]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "filter",
+  "id": "filter-option-elements",
+  "source": "[some(1), none(\"x\"), some(3)] |> filter((o) -> some?(o))",
+  "cpp": "match",
+  "stdout": "[some(1), some(3)]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "filter",
+  "id": "filter-raw-delivery-of-none",
+  "source": "[some(1), none(\"x\")] |> filter((o) -> none?(o))",
+  "cpp": "match",
+  "stdout": "[none(\"x\")]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "filter",
+  "id": "filter-absence-or-err-verdict-drops",
+  "source": "filter((x) -> err(\"boom\"), [1, 2])",
+  "cpp": "match",
+  "stdout": "[]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "filter",
+  "id": "filter-callback-order",
+  "source": "filter((x) -> print(x) == x, [1, 2])",
+  "cpp": "match",
+  "stdout": "1\n2\n[1, 2]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "filter",
+  "id": "filter-callback-error-propagates",
+  "source": "filter((x) -> float64(1.0) / float64(0.0) == float64(1.0), [1])",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: float64 division by zero\n",
+  "exit_code": 1
+ },
+ {
+  "group": "filter",
+  "id": "filter-user-definition-wins",
+  "source": "filter(p, xs) = \"mine\"\nfilter((x) -> true, [1])",
+  "cpp": "match",
+  "stdout": "\"mine\"\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "filter",
+  "id": "filter-nil-source-propagates",
+  "source": "filter((x) -> true, nil)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "filter",
+  "id": "filter-non-seq-int",
+  "source": "42 |> filter((x) -> true)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: pipeline stage 1 failed in Value mode at filter((x) -> ...) [<command>:1]: stage received int; filter expected a Seq-compatible value (list or Flow); received int.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "filter",
+  "id": "filter-non-seq-direct-string",
+  "source": "filter((x) -> true, \"abc\")",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: filter expected a Seq-compatible value (list or Flow); received string.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "filter",
+  "id": "filter-non-seq-direct-map",
+  "source": "filter((x) -> true, {a: 1})",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: filter expected a Seq-compatible value (list or Flow); received map.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "filter",
+  "id": "filter-flow-unchanged",
+  "source": "[\"1\", \"2\", \"3\"] |> lines |> filter((s) -> s != \"2\") |> collect",
+  "cpp": "match",
+  "stdout": "[\"1\", \"3\"]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "filter",
+  "id": "filter-callback-arity-failure-stays-unsupported",
+  "source": "filter((x, y) -> true, [1])",
+  "cpp": "unsupported",
+  "stdout": "",
+  "stderr": "Error: lambda expected 2 args, got 1\n",
+  "exit_code": 1
+ },
+ {
+  "group": "map-keys-values",
+  "id": "map-keys-basic",
+  "source": "m = map_put(map_put(map_new(), \"a\", 1), \"b\", 2)\nmap_keys(m)",
+  "cpp": "match",
+  "stdout": "[\"a\", \"b\"]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "map-keys-values",
+  "id": "map-values-basic",
+  "source": "m = map_put(map_put(map_new(), \"a\", 1), \"b\", 2)\nmap_values(m)",
+  "cpp": "match",
+  "stdout": "[1, 2]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "map-keys-values",
+  "id": "map-keys-values-empty",
+  "source": "[map_keys(map_new()), map_values(map_new())]",
+  "cpp": "match",
+  "stdout": "[[], []]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "map-keys-values",
+  "id": "map-keys-literal-order",
+  "source": "[map_keys({a: 1, b: 2}), map_values({a: 1, b: 2})]",
+  "cpp": "match",
+  "stdout": "[[\"a\", \"b\"], [1, 2]]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "map-keys-values",
+  "id": "map-keys-original-key-kinds",
+  "source": "m = map_put(map_put(map_new(), 1, \"one\"), \"b\", \"two\")\n[map_keys(m), map_values(m), map_keys(map_put(m, 1.0, \"ONE\")), map_keys(map_put(map_new(), quote(k), 1)), map_keys(map_put(map_new(), true, 1))]",
+  "cpp": "match",
+  "stdout": "[[1, \"b\"], [\"one\", \"two\"], [1.0, \"b\"], [k], [true]]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "map-keys-values",
+  "id": "map-keys-replacement-keeps-position",
+  "source": "m = map_put(map_put(map_put(map_new(), \"a\", 1), \"b\", 2), \"c\", 3)\nmap_keys(map_put(m, \"a\", 99))",
+  "cpp": "match",
+  "stdout": "[\"a\", \"b\", \"c\"]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "map-keys-values",
+  "id": "map-keys-remove-reinsert",
+  "source": "m = map_put(map_put(map_new(), \"a\", 1), \"b\", 2)\nmap_keys(map_put(map_remove(m, \"a\"), \"a\", 3))",
+  "cpp": "match",
+  "stdout": "[\"b\", \"a\"]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "map-keys-values",
+  "id": "map-values-nil-value",
+  "source": "map_values(map_put(map_new(), true, nil))",
+  "cpp": "match",
+  "stdout": "[none(\"nil\")]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "map-keys-values",
+  "id": "map-keys-nil-propagates",
+  "source": "map_values(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "none(\"a\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "map-keys-values",
+  "id": "map-keys-non-map-int",
+  "source": "map_keys(3)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: map_items expected a map as first argument, received int\n",
+  "exit_code": 1
+ },
+ {
+  "group": "map-keys-values",
+  "id": "map-keys-non-map-string",
+  "source": "map_keys(\"abc\")",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: map_items expected a map as first argument, received string\n",
+  "exit_code": 1
+ },
+ {
+  "group": "map-keys-values",
+  "id": "map-keys-non-map-list",
+  "source": "map_keys([])",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: map_items expected a map as first argument, received list\n",
+  "exit_code": 1
+ },
+ {
+  "group": "map-keys-values",
+  "id": "map-values-non-map-err",
+  "source": "map_values(err(\"a\"))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: map_items expected a map as first argument, received err\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-decimal",
+  "source": "each((x) -> x, 1.5)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: each expected a Seq-compatible value (list or Flow); received decimal.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-rational",
+  "source": "each((x) -> x, rational(1, 2))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: each expected a Seq-compatible value (list or Flow); received rational.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-float64",
+  "source": "each((x) -> x, float64(1.5))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: each expected a Seq-compatible value (list or Flow); received float.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-bytes",
+  "source": "each((x) -> x, utf8_encode(\"a\"))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: each expected a Seq-compatible value (list or Flow); received bytes.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-err",
+  "source": "each((x) -> x, err(\"a\"))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: each expected a Seq-compatible value (list or Flow); received err.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-some",
+  "source": "each((x) -> x, some(1))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: each expected a Seq-compatible value (list or Flow); received some(int).\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-function",
+  "source": "each((x) -> x, (y) -> y)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: each expected a Seq-compatible value (list or Flow); received function.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-ref",
+  "source": "each((x) -> x, ref(1))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: each expected a Seq-compatible value (list or Flow); received ref.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-cell",
+  "source": "each((x) -> x, cell(1))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: each expected a Seq-compatible value (list or Flow); received GeniaCell.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-represented",
+  "source": "each((x) -> x, represent(\"json\", 1))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: each expected a Seq-compatible value (list or Flow); received represented.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-symbol",
+  "source": "each((x) -> x, quote(x))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: each expected a Seq-compatible value (list or Flow); received symbol.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-int-pipeline",
+  "source": "5 |> each((x) -> x)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: pipeline stage 1 failed in Value mode at each((x) -> ...) [<command>:1]: stage received int; each expected a Seq-compatible value (list or Flow); received int.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-decimal-pipeline",
+  "source": "1.5 |> each((x) -> x)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: pipeline stage 1 failed in Value mode at each((x) -> ...) [<command>:1]: stage received decimal; each expected a Seq-compatible value (list or Flow); received decimal.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-bytes-pipeline",
+  "source": "utf8_encode(\"a\") |> each((x) -> x)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: pipeline stage 1 failed in Value mode at each((x) -> ...) [<command>:1]: stage received bytes; each expected a Seq-compatible value (list or Flow); received bytes.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-ref-pipeline",
+  "source": "ref(1) |> each((x) -> x)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: pipeline stage 1 failed in Value mode at each((x) -> ...) [<command>:1]: stage received ref; each expected a Seq-compatible value (list or Flow); received ref.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-nil-propagates",
+  "source": "nil |> each((x) -> x)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "non-seq",
+  "id": "each-non-seq-some-pipeline-stays-unsupported",
+  "source": "some(1) |> each((x) -> x)",
+  "cpp": "unsupported",
+  "stdout": "",
+  "stderr": "Error: pipeline stage 1 failed in Value mode at each((x) -> ...) [<command>:1]: pipeline value was some(int) (auto-unwrapped); each expected a Seq-compatible value (list or Flow); received int.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "scan-non-seq-decimal",
+  "source": "scan((s, x) -> [s, x], 0, 1.5)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: scan expected a Seq-compatible value (list or Flow); received decimal.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "scan-non-seq-rational",
+  "source": "scan((s, x) -> [s, x], 0, rational(1, 2))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: scan expected a Seq-compatible value (list or Flow); received rational.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "scan-non-seq-float64",
+  "source": "scan((s, x) -> [s, x], 0, float64(1.5))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: scan expected a Seq-compatible value (list or Flow); received float.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "scan-non-seq-bytes",
+  "source": "scan((s, x) -> [s, x], 0, utf8_encode(\"a\"))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: scan expected a Seq-compatible value (list or Flow); received bytes.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "scan-non-seq-err",
+  "source": "scan((s, x) -> [s, x], 0, err(\"a\"))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: scan expected a Seq-compatible value (list or Flow); received err.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "scan-non-seq-some",
+  "source": "scan((s, x) -> [s, x], 0, some(1))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: scan expected a Seq-compatible value (list or Flow); received some(int).\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "scan-non-seq-function",
+  "source": "scan((s, x) -> [s, x], 0, (y) -> y)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: scan expected a Seq-compatible value (list or Flow); received function.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "scan-non-seq-ref",
+  "source": "scan((s, x) -> [s, x], 0, ref(1))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: scan expected a Seq-compatible value (list or Flow); received ref.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "scan-non-seq-cell",
+  "source": "scan((s, x) -> [s, x], 0, cell(1))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: scan expected a Seq-compatible value (list or Flow); received GeniaCell.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "scan-non-seq-represented",
+  "source": "scan((s, x) -> [s, x], 0, represent(\"json\", 1))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: scan expected a Seq-compatible value (list or Flow); received represented.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "scan-non-seq-int-pipeline",
+  "source": "5 |> scan((s, x) -> [s, x], 0)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: pipeline stage 1 failed in Value mode at scan((s, x) -> ..., 0) [<command>:1]: stage received int; scan expected a Seq-compatible value (list or Flow); received int.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "scan-non-seq-float64-pipeline",
+  "source": "float64(1.5) |> scan((s, x) -> [s, x], 0)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: pipeline stage 1 failed in Value mode at scan((s, x) -> ..., 0) [<command>:1]: stage received float; scan expected a Seq-compatible value (list or Flow); received float.\n",
+  "exit_code": 1
+ },
+ {
+  "group": "non-seq",
+  "id": "scan-non-seq-nil-propagates",
+  "source": "nil |> scan((s, x) -> [s, x], 0)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f1",
+  "id": "f1-json-decode-symbol",
+  "source": "json_decode(quote(x))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: json_decode expected string or bytes, received symbol\n",
+  "exit_code": 1
+ },
+ {
+  "group": "f1",
+  "id": "f1-json-decode-symbol-keyword-name",
+  "source": "json_decode(quote(some))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: json_decode expected string or bytes, received symbol\n",
+  "exit_code": 1
+ },
+ {
+  "group": "f1",
+  "id": "f1-json-decode-decimal",
+  "source": "json_decode(1.5)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: json_decode expected string or bytes, received decimal\n",
+  "exit_code": 1
+ },
+ {
+  "group": "f1",
+  "id": "f1-json-decode-rational",
+  "source": "json_decode(rational(1, 2))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: json_decode expected string or bytes, received rational\n",
+  "exit_code": 1
+ },
+ {
+  "group": "f1",
+  "id": "f1-json-decode-float64",
+  "source": "json_decode(float64(1.5))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: json_decode expected string or bytes, received float\n",
+  "exit_code": 1
+ },
+ {
+  "group": "f1",
+  "id": "f1-json-decode-some",
+  "source": "json_decode(some(1))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: json_decode expected string or bytes, received some(int)\n",
+  "exit_code": 1
+ },
+ {
+  "group": "f1",
+  "id": "f1-json-decode-err",
+  "source": "json_decode(err(\"a\"))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: json_decode expected string or bytes, received err\n",
+  "exit_code": 1
+ },
+ {
+  "group": "f1",
+  "id": "f1-json-decode-function",
+  "source": "json_decode((x) -> x)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: json_decode expected string or bytes, received function\n",
+  "exit_code": 1
+ },
+ {
+  "group": "f1",
+  "id": "f1-json-decode-represented",
+  "source": "json_decode(represent(\"json\", 1))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: json_decode expected string or bytes, received represented\n",
+  "exit_code": 1
+ },
+ {
+  "group": "f1",
+  "id": "f1-json-decode-existing-kinds",
+  "source": "[]",
+  "cpp": "match",
+  "stdout": "[]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-miss-integer",
+  "source": "map_get(map_new(), 5)",
+  "cpp": "match",
+  "stdout": "none(\"missing-key\", {key: 5})\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-miss-negative-integer",
+  "source": "map_get(map_new(), -3)",
+  "cpp": "match",
+  "stdout": "none(\"missing-key\", {key: -3})\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-miss-string",
+  "source": "map_get(map_new(), \"zz\")",
+  "cpp": "match",
+  "stdout": "none(\"missing-key\", {key: \"zz\"})\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-miss-empty-string",
+  "source": "map_get(map_new(), \"\")",
+  "cpp": "match",
+  "stdout": "none(\"missing-key\", {key: \"\"})\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-miss-boolean",
+  "source": "map_get(map_new(), true)",
+  "cpp": "match",
+  "stdout": "none(\"missing-key\", {key: true})\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-miss-decimal-preserves-spelling",
+  "source": "map_get(map_new(), 2.50)",
+  "cpp": "match",
+  "stdout": "none(\"missing-key\", {key: 2.5})\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-miss-rational",
+  "source": "map_get(map_new(), rational(5, 3))",
+  "cpp": "match",
+  "stdout": "none(\"missing-key\", {key: 5/3})\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-miss-float64",
+  "source": "map_get(map_new(), float64(1.5))",
+  "cpp": "match",
+  "stdout": "none(\"missing-key\", {key: float64(1.5)})\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-miss-symbol",
+  "source": "map_get(map_new(), quote(q))",
+  "cpp": "match",
+  "stdout": "none(\"missing-key\", {key: q})\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-miss-vs-hit-numeric-bridge",
+  "source": "m = map_put(map_new(), 1, \"one\")\n[map_get(m, 1.0), map_get(m, 2), map_get(m, 2.5), map_get(m, 1.25), map_get(m, true), map_get(m, \"zz\"), map_get(m, quote(q))]",
+  "cpp": "match",
+  "stdout": "[\"one\", none(\"missing-key\", {key: 2}), none(\"missing-key\", {key: 2.5}), none(\"missing-key\", {key: 1.25}), none(\"missing-key\", {key: true}), none(\"missing-key\", {key: \"zz\"}), none(\"missing-key\", {key: q})]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-consistent-with-get",
+  "source": "m = map_put(map_new(), 1, \"one\")\n[map_get(m, 2) == get(2, m), unwrap_or(0, get(1.0, m)) == map_get(m, 1.0), map_get(m, \"a\") == get(\"a\", m), map_get(m, true) == get(true, m), map_get(m, 2.50) == get(2.50, m), map_get(m, float64(0.5)) == get(float64(0.5), m), map_get(m, quote(q)) == get(quote(q), m)]",
+  "cpp": "match",
+  "stdout": "[true, true, true, true, true, true, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-miss-context-pattern",
+  "source": "check(none(r, c)) = [r, map_get(c, \"key\")]\n[check(map_get(map_new(), 7)), check(map_get(map_new(), \"7\")), check(map_get(map_new(), quote(k)))]",
+  "cpp": "match",
+  "stdout": "[[\"missing-key\", 7], [\"missing-key\", \"7\"], [\"missing-key\", k]]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-miss-composes",
+  "source": "m = map_put(map_new(), \"a\", 1)\n[unwrap_or(0, map_get(m, \"zz\")), map_get(m, \"a\") == 1]",
+  "cpp": "match",
+  "stdout": "[0, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-list-key-stays-unsupported",
+  "source": "map_get(map_new(), [1])",
+  "cpp": "unsupported",
+  "stdout": "none(\"missing-key\", {key: [1]})\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "f2",
+  "id": "f2-map-get-map-key-stays-unsupported",
+  "source": "map_get(map_new(), {})",
+  "cpp": "unsupported",
+  "stdout": "",
+  "stderr": "Error: map key type is not supported: GeniaMap\n",
+  "exit_code": 1
+ },
+ {
+  "group": "compose",
+  "id": "compose-record-pipeline",
+  "source": "[{id: 1, n: 10}, {id: 3, n: 5}] |> filter((r) -> r.id != 3) |> map((r) -> map_put(r, \"n\", r.n + 1))",
+  "cpp": "match",
+  "stdout": "[{id: 1, n: 11}]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-symbol-and-string-keys",
+  "source": "m = map_put(map_put(map_new(), quote(a), 1), \"a\", 2)\n[map_keys(m), map_values(m), length(map_keys(m)), map_keys(m) == [quote(a), \"a\"]]",
+  "cpp": "match",
+  "stdout": "[[a, \"a\"], [1, 2], 2, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-unwrap-or-nth-map-keys",
+  "source": "rs = [{a: 1}, {b: 2}]\n[map_keys(unwrap_or(nil, nth(0, rs))), map_values(unwrap_or(nil, nth(1, rs))), unwrap_or(nil, nth(5, rs)) == nil]",
+  "cpp": "match",
+  "stdout": "[[\"a\"], [2], true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-filter-with-lookup-and-default",
+  "source": "filter((r) -> unwrap_or(false, get(\"ok\", r)), [{ok: true}, {ok: false}, {}])",
+  "cpp": "match",
+  "stdout": "[{ok: true}]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-callback-misuse-diagnostic",
+  "source": "map((x) -> unwrap_or(0, x), [1])",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: unwrap_or expected an option value, received int\n",
+  "exit_code": 1
+ },
+ {
+  "group": "compose",
+  "id": "compose-rendering-nested-options",
+  "source": "[map_get({a: 1}, \"zz\"), some({a: some(1)}, {src: nil}), none(\"r\", {x: some(1, {y: 2})})]",
+  "cpp": "match",
+  "stdout": "[none(\"missing-key\", {key: \"zz\"}), some({a: some(1)}, {src: none(\"nil\")}), none(\"r\", {x: some(1, {y: 2})})]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-equality-nested-options",
+  "source": "[map_get(map_new(), 1) == none(\"missing-key\", {key: 1.0}), [some(1)] == [some(1.0)], {k: [none(\"a\", {x: some(1)})]} == {k: [none(\"a\", {x: some(1)})]}, {k: [none(\"a\", {x: some(1)})]} == {k: [none(\"a\", {x: some(2)})]}]",
+  "cpp": "match",
+  "stdout": "[true, true, true, false]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-length-of-filtered-keys",
+  "source": "length(filter((k) -> k != \"b\", map_keys({a: 1, b: 2, c: 3})))",
+  "cpp": "match",
+  "stdout": "2\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-nil-flows-through-collections",
+  "source": "[length([nil]), map_values({a: nil}), unwrap_or(0, nth(0, [nil])) == nil, filter((x) -> none?(x), [nil, 1, none(\"q\")])]",
+  "cpp": "match",
+  "stdout": "[1, [none(\"nil\")], true, [none(\"nil\"), none(\"q\")]]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-some-aware-lambda-stage",
+  "source": "some(5) |> ((o) -> unwrap_or(0, o))",
+  "cpp": "match",
+  "stdout": "5\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-some-aware-delegating-predicate",
+  "source": "get(\"a\", {a: 1}) |> ((x) -> some?(x))",
+  "cpp": "match",
+  "stdout": "true\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-some-pipeline-plain-stage-stays-unsupported",
+  "source": "get(\"a\", {a: 1}) |> ((x) -> x + 1)",
+  "cpp": "unsupported",
+  "stdout": "some(2)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-some-pipeline-comparison-stays-unsupported",
+  "source": "get(\"a\", {a: [1, 2]}) |> ((x) -> x == [1, 2])",
+  "cpp": "unsupported",
+  "stdout": "some(true)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-some-pipeline-native-stage-stays-unsupported",
+  "source": "some([1, 2]) |> length",
+  "cpp": "unsupported",
+  "stdout": "some(2)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b1-some-delegation-none-argument",
+  "source": "f(x) = some(x)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "none(\"a\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b1-some-delegation-nil-argument",
+  "source": "f(x) = some(x)\nf(nil)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b1-some-delegation-lambda",
+  "source": "g = (x) -> some(x)\ng(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "none(\"a\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b1-some-delegation-pipeline-lambda",
+  "source": "some(1) |> ((x) -> some(x))",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b1-some-delegation-pipeline-named",
+  "source": "f(x) = some(x)\nsome(1, {c: 1}) |> f",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b1-two-argument-some-still-delegates",
+  "source": "f(x) = some(x, 1)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "some(none(\"a\"), 1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b2-one-argument-some-cannot-be-shadowed",
+  "source": "some(x) = 42\nsome(1)",
+  "cpp": "match",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b3-represent-stage-unwraps-some",
+  "source": "some(1) |> represent(\"x\")",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b3-represent-chain-unwraps-some",
+  "source": "some(1) |> represent(\"x\") |> representation_match(\"x\")",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b3-representation-match-unwraps-some",
+  "source": "some(represent(\"j\", 1)) |> representation_match(\"j\")",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b4-unwrap-or-rejects-missing-context",
+  "source": "check(none(r, c)) = unwrap_or(5, c)\ncheck(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: unwrap_or expected an option value, received none\n",
+  "exit_code": 1
+ },
+ {
+  "group": "review",
+  "id": "b4-unwrap-or-rejects-nil-context",
+  "source": "check(none(r, c)) = unwrap_or(5, c)\ncheck(nil)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: unwrap_or expected an option value, received none\n",
+  "exit_code": 1
+ },
+ {
+  "group": "review",
+  "id": "b5-missing-context-is-no-context",
+  "source": "check(none(r, c)) = some(1, c)\ncheck(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b5-missing-context-equality",
+  "source": "check(none(r, c)) = [some(1, c) == some(1), some(1, c) == some(1, nil)]\ncheck(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "[true, false]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b5-missing-context-payload-and-context",
+  "source": "check(none(r, c)) = some(c, c)\ncheck(nil)",
+  "cpp": "match",
+  "stdout": "some(none(\"nil\"))\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b6-native-reference-identity",
+  "source": "[length == length, map_keys == map_keys, map_values == map_values, length != map_keys]",
+  "cpp": "match",
+  "stdout": "[true, true, true, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b6-native-reference-alias-identity",
+  "source": "f = length\n[f == length, f == f]",
+  "cpp": "match",
+  "stdout": "[true, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b6-native-reference-in-outcome",
+  "source": "some(length) == some(length)",
+  "cpp": "match",
+  "stdout": "true\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b6-native-reference-filter",
+  "source": "length(filter((f) -> f == length, [length, map_keys]))",
+  "cpp": "match",
+  "stdout": "1\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "n2-some-pattern-missing-context",
+  "source": "g = (some(x, c)) -> [x, c]\ng(some(5))",
+  "cpp": "match",
+  "stdout": "[5, none(\"nil\")]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "n1-deep-some-equality-is-bounded",
+  "source": "x = evolve(1, (x) -> some(x)) |> drop(100000) |> take(1) |> collect\nx == x",
+  "cpp": "unsupported",
+  "stdout": "",
+  "stderr": "Error: maximum recursion depth exceeded\n",
+  "exit_code": 1
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-named",
+  "source": "f(x) = represent(\"a\", x)\nsome(1) |> f",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-lambda",
+  "source": "some(1) |> ((x) -> represent(\"a\", x))",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-lambda-alias",
+  "source": "g = (x) -> represent(\"a\", x)\nsome(1) |> g",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-open",
+  "source": "open f(x) = represent(\"a\", x)\nsome(1) |> f",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-call-stage",
+  "source": "f(a, x) = represent(a, x)\nsome(1) |> f(\"a\")",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-after-use",
+  "source": "y = represent(\"a\", 1)\nsome(1) |> ((x) -> represent(\"a\", x))",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-native-alias",
+  "source": "g = represent\nf(x) = g(\"a\", x)\nsome(1) |> f",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-representation-match-named",
+  "source": "f(x) = representation_match(\"a\", x)\nsome(represent(\"a\", 1)) |> f",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-representation-match-lambda",
+  "source": "some(represent(\"a\", 1)) |> ((x) -> representation_match(\"a\", x))",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-representation-match-open",
+  "source": "open f(x) = representation_match(\"a\", x)\nsome(represent(\"a\", 1)) |> f",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-representation-match-call-stage",
+  "source": "f(a, x) = representation_match(a, x)\nsome(represent(\"a\", 1)) |> f(\"a\")",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-representation-match-native-alias",
+  "source": "g = representation_match\nf(x) = g(\"a\", x)\nsome(represent(\"a\", 1)) |> f",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-lambda-stage",
+  "source": "some(1) |> ((x) -> display(x))",
+  "cpp": "unsupported",
+  "stdout": "some(\"1\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-lambda-alias",
+  "source": "g = (x) -> display(x)\nsome(1) |> g",
+  "cpp": "unsupported",
+  "stdout": "some(\"1\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-lambda-call-stage",
+  "source": "g = (a, x) -> display(x)\nsome(1) |> g(0)",
+  "cpp": "unsupported",
+  "stdout": "some(\"1\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-lambda-after-use",
+  "source": "y = display(1)\nsome(1) |> ((x) -> display(x))",
+  "cpp": "unsupported",
+  "stdout": "some(\"1\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-lambda-nested-group",
+  "source": "some(1) |> (((x) -> display(x)))",
+  "cpp": "unsupported",
+  "stdout": "some(\"1\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-named-is-some-aware",
+  "source": "f(x) = display(x)\nsome(1) |> f",
+  "cpp": "match",
+  "stdout": "\"some(1)\"\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-open-is-some-aware",
+  "source": "open f(x) = display(x)\nsome(1) |> f",
+  "cpp": "match",
+  "stdout": "\"some(1)\"\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-call-stage-named-is-some-aware",
+  "source": "f(a, x) = display(x)\nsome(1) |> f(0)",
+  "cpp": "match",
+  "stdout": "\"some(1)\"\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-public-name-lambda-none-predicate",
+  "source": "some(1) |> ((x) -> none?(x))",
+  "cpp": "match",
+  "stdout": "false\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-public-name-lambda-some-predicate",
+  "source": "some(1) |> ((x) -> some?(x))",
+  "cpp": "match",
+  "stdout": "true\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-public-name-lambda-unwrap-or",
+  "source": "some(1) |> ((x) -> unwrap_or(0, x))",
+  "cpp": "match",
+  "stdout": "1\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-public-name-named-unwrap-or",
+  "source": "f(x) = unwrap_or(0, x)\nsome(1) |> f",
+  "cpp": "match",
+  "stdout": "1\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-public-name-alias-lambda",
+  "source": "g = (x) -> some?(x)\nsome(1) |> g",
+  "cpp": "match",
+  "stdout": "true\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-none-display-named",
+  "source": "f(x) = display(x)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "\"none(\\\"a\\\")\"\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-none-display-open",
+  "source": "open f(x) = display(x)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "\"none(\\\"a\\\")\"\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-none-public-name-lambda",
+  "source": "f = (x) -> none?(x)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "true\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-none-public-name-pipeline",
+  "source": "none(\"a\") |> ((x) -> none?(x))",
+  "cpp": "match",
+  "stdout": "none(\"a\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-none-represent-lambda-propagates",
+  "source": "f = (x) -> represent(\"a\", x)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "none(\"a\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-none-represent-named-propagates",
+  "source": "f(x) = represent(\"a\", x)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "none(\"a\")\n",
+  "stderr": "",
+  "exit_code": 0
+ }
+]

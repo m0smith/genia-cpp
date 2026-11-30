@@ -55,10 +55,10 @@
     "crash": 0,
     "fail": 0,
     "invalid": 0,
-    "pass": 353,
+    "pass": 375,
     "protocol_error": 0,
     "timeout": 0,
-    "unsupported": 844
+    "unsupported": 822
   },
   "protocol_version": "1",
   "total_cases": 1197

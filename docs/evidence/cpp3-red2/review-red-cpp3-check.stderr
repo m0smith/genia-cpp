@@ -1,0 +1,19 @@
+FAIL b1-some-delegation-none-argument: expected {"exit_code":0,"stderr":"","stdout":"none(\"a\")\n"}, got ok {"exit_code":0,"stderr":"","stdout":"some(none(\"a\"))\n"}
+FAIL b1-some-delegation-nil-argument: expected {"exit_code":0,"stderr":"","stdout":""}, got ok {"exit_code":0,"stderr":"","stdout":"some(none(\"nil\"))\n"}
+FAIL b1-some-delegation-lambda: expected {"exit_code":0,"stderr":"","stdout":"none(\"a\")\n"}, got ok {"exit_code":0,"stderr":"","stdout":"some(none(\"a\"))\n"}
+FAIL b1-some-delegation-pipeline-lambda: expected {"exit_code":0,"stderr":"","stdout":"some(1)\n"}, got ok {"exit_code":0,"stderr":"","stdout":"some(some(1))\n"}
+FAIL b1-some-delegation-pipeline-named: expected {"exit_code":0,"stderr":"","stdout":"some(1)\n"}, got ok {"exit_code":0,"stderr":"","stdout":"some(some(1, {c: 1}))\n"}
+FAIL b2-one-argument-some-cannot-be-shadowed: expected {"exit_code":0,"stderr":"","stdout":"some(1)\n"}, got ok {"exit_code":0,"stderr":"","stdout":"42\n"}
+FAIL b3-represent-stage-unwraps-some: expected unsupported, got ok {"exit_code":0,"stderr":"","stdout":"<represented>\n"}
+FAIL b3-represent-chain-unwraps-some: expected unsupported, got ok {"exit_code":0,"stderr":"","stdout":"some(some(1))\n"}
+FAIL b3-representation-match-unwraps-some: expected unsupported, got ok {"exit_code":0,"stderr":"","stdout":"none(\"representation-mismatch\")\n"}
+FAIL b4-unwrap-or-rejects-missing-context: expected {"exit_code":1,"stderr":"Error: unwrap_or expected an option value, received none\n","stdout":""}, got ok {"exit_code":0,"stderr":"","stdout":"5\n"}
+FAIL b4-unwrap-or-rejects-nil-context: expected {"exit_code":1,"stderr":"Error: unwrap_or expected an option value, received none\n","stdout":""}, got ok {"exit_code":0,"stderr":"","stdout":"5\n"}
+FAIL b5-missing-context-is-no-context: expected {"exit_code":0,"stderr":"","stdout":"some(1)\n"}, got ok {"exit_code":0,"stderr":"","stdout":"some(1, none(\"nil\"))\n"}
+FAIL b5-missing-context-equality: expected {"exit_code":0,"stderr":"","stdout":"[true, false]\n"}, got ok {"exit_code":0,"stderr":"","stdout":"[false, false]\n"}
+FAIL b5-missing-context-payload-and-context: expected {"exit_code":0,"stderr":"","stdout":"some(none(\"nil\"))\n"}, got ok {"exit_code":0,"stderr":"","stdout":"some(none(\"nil\"), none(\"nil\"))\n"}
+FAIL b6-native-reference-identity: expected {"exit_code":0,"stderr":"","stdout":"[true, true, true, true]\n"}, got ok {"exit_code":0,"stderr":"","stdout":"[false, false, false, true]\n"}
+FAIL b6-native-reference-alias-identity: expected {"exit_code":0,"stderr":"","stdout":"[true, true]\n"}, got ok {"exit_code":0,"stderr":"","stdout":"[false, true]\n"}
+FAIL b6-native-reference-in-outcome: expected {"exit_code":0,"stderr":"","stdout":"true\n"}, got ok {"exit_code":0,"stderr":"","stdout":"false\n"}
+FAIL b6-native-reference-filter: expected {"exit_code":0,"stderr":"","stdout":"1\n"}, got ok {"exit_code":0,"stderr":"","stdout":"0\n"}
+FAIL n2-some-pattern-missing-context: expected {"exit_code":0,"stderr":"","stdout":"[5, none(\"nil\")]\n"}, got ok {"exit_code":0,"stderr":"","stdout":"[5, false]\n"}

@@ -1,0 +1,255 @@
+{
+ "fixed_by_change": 9,
+ "fixed_examples": [
+  "display|x|alias|some1|pipe",
+  "display|x|alias|somectx|pipe",
+  "display|x|alias|somenone|pipe",
+  "display|x|lambda2|some1|pipe",
+  "display|x|lambda2|somectx|pipe",
+  "display|x|lambda2|somenone|pipe",
+  "display|x|lambda|some1|pipe",
+  "display|x|lambda|somectx|pipe",
+  "display|x|lambda|somenone|pipe"
+ ],
+ "new": {
+  "harness_or_crash": 0,
+  "status": {
+   "ok": 4310,
+   "unsupported": 22150
+  },
+  "wrong_answers": 28,
+  "wrong_examples": [
+   "display|x|alias|none|call",
+   "json_encode|x|alias|some1|call",
+   "json_encode|x|alias|somectx|call",
+   "json_encode|x|alias|somenone|call",
+   "json_encode|x|named|some1|call",
+   "json_encode|x|named|somectx|call",
+   "json_encode|x|named|somenone|call",
+   "json_encode|x|open|some1|call",
+   "json_encode|x|open|somectx|call",
+   "json_encode|x|open|somenone|call",
+   "none|x|alias|plain|call",
+   "none|x|alias|plain|pipe",
+   "none|x|alias|some1|call",
+   "none|x|alias|somectx|call",
+   "none|x|alias|somenone|call",
+   "none|x|lambda2|plain|pipe",
+   "none|x|lambda|plain|pipe",
+   "none|x|named2|plain|pipe",
+   "none|x|named|plain|call",
+   "none|x|named|plain|pipe",
+   "none|x|named|some1|call",
+   "none|x|named|somectx|call",
+   "none|x|named|somenone|call",
+   "none|x|open|plain|call",
+   "none|x|open|plain|pipe",
+   "none|x|open|some1|call",
+   "none|x|open|somectx|call",
+   "none|x|open|somenone|call"
+  ]
+ },
+ "newly_wrong": 0,
+ "note": "prev = 63c5d58 build, new = 48b8b19 build; reference = genia-2026 86e8ae30. wrong answer = C++ status ok and output (stdout+stderr) differs from the reference. residual_detail lists every wrong answer on the corrected build.",
+ "ok_to_ok_changed": 0,
+ "prev": {
+  "harness_or_crash": 0,
+  "status": {
+   "ok": 4319,
+   "unsupported": 22141
+  },
+  "wrong_answers": 37,
+  "wrong_examples": [
+   "display|x|alias|none|call",
+   "display|x|alias|some1|pipe",
+   "display|x|alias|somectx|pipe",
+   "display|x|alias|somenone|pipe",
+   "display|x|lambda2|some1|pipe",
+   "display|x|lambda2|somectx|pipe",
+   "display|x|lambda2|somenone|pipe",
+   "display|x|lambda|some1|pipe",
+   "display|x|lambda|somectx|pipe",
+   "display|x|lambda|somenone|pipe",
+   "json_encode|x|alias|some1|call",
+   "json_encode|x|alias|somectx|call",
+   "json_encode|x|alias|somenone|call",
+   "json_encode|x|named|some1|call",
+   "json_encode|x|named|somectx|call",
+   "json_encode|x|named|somenone|call",
+   "json_encode|x|open|some1|call",
+   "json_encode|x|open|somectx|call",
+   "json_encode|x|open|somenone|call",
+   "none|x|alias|plain|call",
+   "none|x|alias|plain|pipe",
+   "none|x|alias|some1|call",
+   "none|x|alias|somectx|call",
+   "none|x|alias|somenone|call",
+   "none|x|lambda2|plain|pipe",
+   "none|x|lambda|plain|pipe",
+   "none|x|named2|plain|pipe",
+   "none|x|named|plain|call",
+   "none|x|named|plain|pipe",
+   "none|x|named|some1|call",
+   "none|x|named|somectx|call",
+   "none|x|named|somenone|call",
+   "none|x|open|plain|call",
+   "none|x|open|plain|pipe",
+   "none|x|open|some1|call",
+   "none|x|open|somectx|call",
+   "none|x|open|somenone|call"
+  ]
+ },
+ "programs": 26460,
+ "ref_runs": 4319,
+ "residual_detail": {
+  "display|x|alias|none|call": {
+   "cpp": "\"none(\\\"a\\\")\"",
+   "prog": "g = (x) -> display(x)\ng(none(\"a\"))",
+   "ref": "none(\"a\")"
+  },
+  "json_encode|x|alias|some1|call": {
+   "cpp": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value})",
+   "prog": "g = (x) -> json_encode(x)\ng(some(1))",
+   "ref": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value, value_type: \"some(int)\"})"
+  },
+  "json_encode|x|alias|somectx|call": {
+   "cpp": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value})",
+   "prog": "g = (x) -> json_encode(x)\ng(some(1, {k: 1}))",
+   "ref": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value, value_type: \"some(int)\"})"
+  },
+  "json_encode|x|alias|somenone|call": {
+   "cpp": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value})",
+   "prog": "g = (x) -> json_encode(x)\ng(some(none(\"a\")))",
+   "ref": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value, value_type: \"some(none)\"})"
+  },
+  "json_encode|x|named|some1|call": {
+   "cpp": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value})",
+   "prog": "f(x) = json_encode(x)\nf(some(1))",
+   "ref": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value, value_type: \"some(int)\"})"
+  },
+  "json_encode|x|named|somectx|call": {
+   "cpp": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value})",
+   "prog": "f(x) = json_encode(x)\nf(some(1, {k: 1}))",
+   "ref": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value, value_type: \"some(int)\"})"
+  },
+  "json_encode|x|named|somenone|call": {
+   "cpp": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value})",
+   "prog": "f(x) = json_encode(x)\nf(some(none(\"a\")))",
+   "ref": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value, value_type: \"some(none)\"})"
+  },
+  "json_encode|x|open|some1|call": {
+   "cpp": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value})",
+   "prog": "open f(x) = json_encode(x)\nf(some(1))",
+   "ref": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value, value_type: \"some(int)\"})"
+  },
+  "json_encode|x|open|somectx|call": {
+   "cpp": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value})",
+   "prog": "open f(x) = json_encode(x)\nf(some(1, {k: 1}))",
+   "ref": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value, value_type: \"some(int)\"})"
+  },
+  "json_encode|x|open|somenone|call": {
+   "cpp": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value})",
+   "prog": "open f(x) = json_encode(x)\nf(some(none(\"a\")))",
+   "ref": "err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value, value_type: \"some(none)\"})"
+  },
+  "none|x|alias|plain|call": {
+   "cpp": "none([1, 2])",
+   "prog": "g = (x) -> none(x)\ng([1, 2])",
+   "ref": "Error: none reason expected string, received symbol"
+  },
+  "none|x|alias|plain|pipe": {
+   "cpp": "none([1, 2])",
+   "prog": "g = (x) -> none(x)\n[1, 2] |> g",
+   "ref": "Error: pipeline stage 1 failed in Value mode at g [<command>:2]: stage received list; none reason expected string, received symbol"
+  },
+  "none|x|alias|some1|call": {
+   "cpp": "none(some(1))",
+   "prog": "g = (x) -> none(x)\ng(some(1))",
+   "ref": "Error: none reason expected string, received symbol"
+  },
+  "none|x|alias|somectx|call": {
+   "cpp": "none(some(1, {k: 1}))",
+   "prog": "g = (x) -> none(x)\ng(some(1, {k: 1}))",
+   "ref": "Error: none reason expected string, received symbol"
+  },
+  "none|x|alias|somenone|call": {
+   "cpp": "none(some(none(\"a\")))",
+   "prog": "g = (x) -> none(x)\ng(some(none(\"a\")))",
+   "ref": "Error: none reason expected string, received symbol"
+  },
+  "none|x|lambda2|plain|pipe": {
+   "cpp": "none([1, 2])",
+   "prog": "g = (a, x) -> none(x)\n[1, 2] |> g(0)",
+   "ref": "Error: pipeline stage 1 failed in Value mode at g(0) [<command>:2]: stage received list; none reason expected string, received symbol"
+  },
+  "none|x|lambda|plain|pipe": {
+   "cpp": "none([1, 2])",
+   "prog": "[1, 2] |> ((x) -> none(x))",
+   "ref": "Error: pipeline stage 1 failed in Value mode at (x) -> ... [<command>:1]: stage received list; none reason expected string, received symbol"
+  },
+  "none|x|named2|plain|pipe": {
+   "cpp": "none([1, 2])",
+   "prog": "f(a, x) = none(x)\n[1, 2] |> f(0)",
+   "ref": "Error: pipeline stage 1 failed in Value mode at f(0) [<command>:2]: stage received list; none reason expected string, received symbol"
+  },
+  "none|x|named|plain|call": {
+   "cpp": "none([1, 2])",
+   "prog": "f(x) = none(x)\nf([1, 2])",
+   "ref": "Error: none reason expected string, received symbol"
+  },
+  "none|x|named|plain|pipe": {
+   "cpp": "none([1, 2])",
+   "prog": "f(x) = none(x)\n[1, 2] |> f",
+   "ref": "Error: pipeline stage 1 failed in Value mode at f [<command>:2]: stage received list; none reason expected string, received symbol"
+  },
+  "none|x|named|some1|call": {
+   "cpp": "none(some(1))",
+   "prog": "f(x) = none(x)\nf(some(1))",
+   "ref": "Error: none reason expected string, received symbol"
+  },
+  "none|x|named|somectx|call": {
+   "cpp": "none(some(1, {k: 1}))",
+   "prog": "f(x) = none(x)\nf(some(1, {k: 1}))",
+   "ref": "Error: none reason expected string, received symbol"
+  },
+  "none|x|named|somenone|call": {
+   "cpp": "none(some(none(\"a\")))",
+   "prog": "f(x) = none(x)\nf(some(none(\"a\")))",
+   "ref": "Error: none reason expected string, received symbol"
+  },
+  "none|x|open|plain|call": {
+   "cpp": "none([1, 2])",
+   "prog": "open f(x) = none(x)\nf([1, 2])",
+   "ref": "Error: none reason expected string, received symbol"
+  },
+  "none|x|open|plain|pipe": {
+   "cpp": "none([1, 2])",
+   "prog": "open f(x) = none(x)\n[1, 2] |> f",
+   "ref": "Error: pipeline stage 1 failed in Value mode at f [<command>:2]: stage received list; none reason expected string, received symbol"
+  },
+  "none|x|open|some1|call": {
+   "cpp": "none(some(1))",
+   "prog": "open f(x) = none(x)\nf(some(1))",
+   "ref": "Error: none reason expected string, received symbol"
+  },
+  "none|x|open|somectx|call": {
+   "cpp": "none(some(1, {k: 1}))",
+   "prog": "open f(x) = none(x)\nf(some(1, {k: 1}))",
+   "ref": "Error: none reason expected string, received symbol"
+  },
+  "none|x|open|somenone|call": {
+   "cpp": "none(some(none(\"a\")))",
+   "prog": "open f(x) = none(x)\nf(some(none(\"a\")))",
+   "ref": "Error: none reason expected string, received symbol"
+  }
+ },
+ "status_changes": [
+  [
+   [
+    "ok",
+    "unsupported"
+   ],
+   9
+  ]
+ ]
+}

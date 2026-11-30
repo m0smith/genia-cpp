@@ -305,48 +305,93 @@ inline bool direct_native_handles_none(const std::string& name) {
          name == "representation_match" || name == "_seq_reduce";
 }
 
+// Natives that receive a complete Some value unchanged. The reference marks fewer
+// natives Some-aware than absence-aware (for example `represent` and
+// `representation_match` unwrap a piped Some), so only the public Option-aware set
+// and `err` qualify.
+inline bool direct_native_handles_some(const std::string& name) {
+  return public_handles_none(name) || name == "err";
+}
+
 // Recognize final-expression delegation without executing or autoloading
 // the callee. A lexical binding shadows a flagged native registration.
-inline bool delegates_to_none_aware(const core_ir::Node* body, const EnvPtr& env) {
+// `consult_environment` says whether the callee may also be found through the
+// closure environment (a bound native reference or a flagged bootstrap
+// registration). The reference classifies a named or open function with its closure
+// environment but an anonymous lambda from its body alone, so only the public
+// Option-aware names count for a lambda classified for Some admission.
+inline bool delegates_to_none_aware(const core_ir::Node* body, const EnvPtr& env,
+                                    bool consult_environment = true) {
   while (body && body->kind == core_ir::Kind::Block && !body->items.empty())
     body = &body->items.back();
   if (body && body->kind == core_ir::Kind::ExprStmt) body = body->left.get();
   if (!body || body->kind != core_ir::Kind::Call) return false;
+  // The reference lowers a one-argument `some(x)` to the Option constructor node, not
+  // to a call, so it is never delegation to an Option-aware callee.
+  if (body->name == "some" && body->items.size() == 1) return false;
   if (public_handles_none(body->name)) return true;
+  if (!consult_environment) return false;
   auto binding = env->lookup(body->name);
   if (!binding) return registered_handles_none(body->name);
   return binding->kind == value::Kind::Closure &&
          registered_handles_none(binding->closure->native_name);
 }
 
+template <typename HeaderPredicate, typename ParamPredicate, typename ArmPredicate>
 // Determine admission for the selected fixed stratum, without matching
-// arguments, evaluating guards, or executing any of its clauses.
-inline bool closure_handles_none(const value::Closure& closure, size_t arity) {
+// arguments, evaluating guards, or executing any of its clauses. The three
+// predicates choose what counts as handling: headers, a lambda's parameter
+// patterns, and case-arm patterns. Absence admission and Some admission differ
+// only in those pattern rules and in whether an anonymous lambda's delegation
+// consults the closure environment (`lambda_consults_environment`; named and open
+// definitions always do).
+inline bool closure_handles_with(const value::Closure& closure, size_t arity,
+                                 HeaderPredicate header_handles, ParamPredicate param_handles,
+                                 ArmPredicate arm_handles, bool lambda_consults_environment) {
   if (!closure.native_name.empty()) return direct_native_handles_none(closure.native_name);
   if (!closure.is_open && public_handles_none(closure.name)) return true;
-  auto record_handles_none = [&](const value::Closure& record) {
-    if (record.header_pattern && pattern_match::handles_option(*record.header_pattern)) return true;
+  auto record_handles = [&](const value::Closure& record) {
+    const bool consult_environment = lambda_consults_environment || record.is_named_definition;
+    if (record.header_pattern && header_handles(*record.header_pattern)) return true;
     if (!record.is_named_definition) {
       for (const auto& pat : record.params) {
-        if (pattern_match::handles_none(pat)) return true;
+        if (param_handles(pat)) return true;
       }
     }
     for (const auto& arm : record.case_clauses) {
       if (record.is_open && arm.pattern.items.size() != arity) continue;
-      if (pattern_match::handles_option(arm.pattern) ||
-          (record.is_open && delegates_to_none_aware(arm.result.get(), record.captured_env)))
+      if (arm_handles(arm.pattern) ||
+          (record.is_open &&
+           delegates_to_none_aware(arm.result.get(), record.captured_env, consult_environment)))
         return true;
     }
-    return delegates_to_none_aware(record.body.get(), record.captured_env);
+    return delegates_to_none_aware(record.body.get(), record.captured_env, consult_environment);
   };
   const auto* selected =
       closure.is_named_definition && !closure.is_open ? fixed_stratum(closure, arity) : &closure;
   if (!selected) return false;
-  if (record_handles_none(*selected)) return true;
+  if (record_handles(*selected)) return true;
   for (const auto& record : selected->same_arity_clauses) {
-    if (record_handles_none(*record)) return true;
+    if (record_handles(*record)) return true;
   }
   return false;
+}
+
+// Absence admission for the selected fixed stratum (see closure_handles_with).
+inline bool closure_handles_none(const value::Closure& closure, size_t arity) {
+  return closure_handles_with(closure, arity, pattern_match::handles_option,
+                              pattern_match::handles_none, pattern_match::handles_option, true);
+}
+
+// Some admission for the selected fixed stratum: an explicit Some pattern or
+// delegation to an Option-aware callee, as the reference classifies it. A named or
+// open function consults its closure environment for the callee; an anonymous lambda
+// is classified from its body alone, so only the public Option-aware names count and
+// a registered native such as `display` does not make a lambda Some-aware.
+inline bool closure_handles_some(const value::Closure& closure, size_t arity) {
+  if (!closure.native_name.empty()) return direct_native_handles_some(closure.native_name);
+  return closure_handles_with(closure, arity, pattern_match::handles_some,
+                              pattern_match::handles_some, pattern_match::handles_some, false);
 }
 
 // Names with a bounded native or Flow fallback in this evaluator. Do not
@@ -388,15 +433,18 @@ inline bool has_native_call(const std::string& name) {
                                                         "json_decode",
                                                         "json_encode",
                                                         "keep_some",
+                                                        "length",
                                                         "lines",
                                                         "map",
                                                         "map_count",
                                                         "map_get",
                                                         "map_has?",
                                                         "map_items",
+                                                        "map_keys",
                                                         "map_new",
                                                         "map_put",
                                                         "map_remove",
+                                                        "map_values",
                                                         "none",
                                                         "none?",
                                                         "nth",
@@ -417,6 +465,7 @@ inline bool has_native_call(const std::string& name) {
                                                         "run",
                                                         "scan",
                                                         "send",
+                                                        "some",
                                                         "some?",
                                                         "spawn",
                                                         "take",
@@ -451,7 +500,7 @@ inline std::optional<value::Value> propagated_none(const std::vector<value::Valu
 // call selects a Flow operation. Returns false to leave the call to ordinary
 // closure/native dispatch.
 inline bool dispatch_flow(const std::string& name, const std::vector<value::Value>& args,
-                          value::Value& out) {
+                          value::Value& out, bool user_closure_bound = false) {
   const flow::Invoke invoke = [](const value::Value& fn, const std::vector<value::Value>& a) {
     if (auto absence = propagated_none(a, &fn)) return absence;
     return invoke_closure(*fn.closure, a);
@@ -460,7 +509,7 @@ inline bool dispatch_flow(const std::string& name, const std::vector<value::Valu
     if (fn.kind != value::Kind::Closure) return std::optional<value::Value>{};
     return invoke_closure(*fn.closure, a);
   };
-  return flow::dispatch(name, args, invoke, raw, out);
+  return flow::dispatch(name, args, invoke, raw, out, user_closure_bound);
 }
 
 // Calls a first-class native reference (for example `upper` passed to
@@ -540,34 +589,16 @@ inline value::FlowError wrap_pipeline_stage_error(const value::FlowError& error,
   std::string rendered = "pipeline stage " + std::to_string(index + 1) + " failed in " + mode +
                          " at " + render_stage_text(stage) + " [" + runtime_io::g_source_name +
                          ":" + std::to_string(stage.line) + "]";
-  rendered += ": stage received " + flow::runtime_type_name(stage_input);
+  if (stage_input.kind == value::Kind::Outcome && !stage_input.outcome_is_none &&
+      !stage_input.outcome_is_err) {
+    // The reference host auto-unwraps a Some for ordinary stages and says so.
+    rendered +=
+        ": pipeline value was " + flow::runtime_type_name(stage_input) + " (auto-unwrapped)";
+  } else {
+    rendered += ": stage received " + flow::runtime_type_name(stage_input);
+  }
   if (!message.empty()) rendered += "; " + message;
   return value::FlowError{rendered};
-}
-
-// Mirrors src/genia/builtins.py's `_runtime_type_name` closely enough
-// for the exact set of kinds `json_decode`'s misuse diagnostic can
-// actually receive in this slice's pinned evidence (only `int` today);
-// not a general-purpose type-name registry.
-inline std::string json_runtime_type_name(value::Kind kind) {
-  switch (kind) {
-    case value::Kind::Integer:
-      return "int";
-    case value::Kind::Decimal:
-      return "decimal";
-    case value::Kind::Rational:
-      return "rational";
-    case value::Kind::Float64:
-      return "float";
-    case value::Kind::Boolean:
-      return "bool";
-    case value::Kind::List:
-      return "list";
-    case value::Kind::Map:
-      return "map";
-    default:
-      return "value";
-  }
 }
 
 inline const char* arithmetic_symbol(core_ir::Op op) {
@@ -691,6 +722,9 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
     }
     case core_ir::Kind::ExprStmt:
       return eval_node(*node.left, env);
+    case core_ir::Kind::Nil:
+      // Portable lowering of the bare `nil` literal is the absence `none("nil")`.
+      return value::Value::make_outcome_none(value::Value::make_string("nil"));
     case core_ir::Kind::Quote:
     case core_ir::Kind::QuasiQuote:
       if (!node.left) return std::nullopt;
@@ -761,6 +795,13 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         args.push_back(std::move(*arg_value));
       }
       auto callee = env->lookup(node.name);
+      if (node.name == "some") {
+        // The reference lowers a one-argument `some(x)` to the Option constructor, which
+        // no binding can shadow. Any other argument count is an ordinary call, so a
+        // user binding of `some` there is not evaluated by this host.
+        if (args.size() == 1) return value::Value::make_outcome_some(args[0]);
+        if (callee.has_value()) throw value::UnsupportedError{};
+      }
       if (auto absence = propagated_none(args, callee ? &*callee : nullptr, node.name))
         return absence;
       if (node.name == "apply_raw" && args.size() == 2) {
@@ -852,17 +893,17 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         // R26-2 contract, `error-json-decode-input-type.yaml`:
         // genia-2026's real `json_decode_fn` raises this exact
         // programmer-misuse `TypeError` (never a recoverable Outcome)
-        // for a non-string/Bytes argument. `_runtime_type_name` mirrors
-        // src/genia/builtins.py's own helper closely enough for the one
-        // pinned kind (`int`) this evidence exercises.
+        // for a non-string/Bytes argument, naming the received value with the
+        // reference `_runtime_type_name` (flow.hpp's `runtime_type_name`, the one
+        // type-name function shared with the Flow and Seq diagnostics).
         throw StatefulRuntimeError{"json_decode expected string or bytes, received " +
-                                   json_runtime_type_name(args[0].kind)};
+                                   flow::runtime_type_name(args[0])};
       }
       const bool bound_closure = callee.has_value() && callee->kind == value::Kind::Closure &&
                                  callee->closure->native_name.empty();
       value::Value flow_result;
       if (flow_dispatch_applies(node.name, bound_closure) &&
-          dispatch_flow(node.name, args, flow_result)) {
+          dispatch_flow(node.name, args, flow_result, bound_closure)) {
         return flow_result;
       }
       if (callee.has_value() && callee->kind == value::Kind::Closure) {
@@ -1318,6 +1359,30 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
   return eval_callable_body(*closure.body, child);
 }
 
+// True for a `some(...)` Outcome, the one Option value a pipeline stage may receive.
+inline bool is_some_outcome(const value::Value& candidate) {
+  return candidate.kind == value::Kind::Outcome && !candidate.outcome_is_none &&
+         !candidate.outcome_is_err;
+}
+
+// The reference host auto-unwraps a Some for an ordinary pipeline stage and re-wraps
+// the result; it passes the Some through only to Some-aware callables. This host
+// implements the pass-through case alone, so any other stage must not observe the
+// Some value: it is unsupported rather than answered with a different result.
+// `user_closure` is the stage's Genia closure (nullptr for a native or first-class
+// native reference, which `native_name` identifies), and `arity` its call arity.
+inline void require_some_aware_stage(const value::Value& stage_value,
+                                     const value::Closure* user_closure,
+                                     const std::string& native_name, size_t arity) {
+  if (!is_some_outcome(stage_value)) return;
+  if (user_closure != nullptr) {
+    if (closure_handles_some(*user_closure, arity)) return;
+  } else if (!native_name.empty() && direct_native_handles_some(native_name)) {
+    return;
+  }
+  throw value::UnsupportedError{};
+}
+
 // Evaluates one pipeline stage against the value piped into it, per
 // genia-2026's src/genia/evaluator.py `eval_pipeline_stage`: a call-
 // shaped stage (`map(f)`) receives the piped value appended as its
@@ -1338,14 +1403,21 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
       args.push_back(std::move(*arg_value));
     }
     args.push_back(stage_value);
+    // A `some` stage is not an evidenced pipeline shape; answer unsupported.
+    if (stage.name == "some") throw value::UnsupportedError{};
     auto callee = env->lookup(stage.name);
     if (auto absence = propagated_none(args, callee ? &*callee : nullptr, stage.name))
       return absence;
     const bool bound_closure = callee.has_value() && callee->kind == value::Kind::Closure &&
                                callee->closure->native_name.empty();
+    require_some_aware_stage(stage_value, bound_closure ? callee->closure.get() : nullptr,
+                             (callee.has_value() && callee->kind == value::Kind::Closure)
+                                 ? callee->closure->native_name
+                                 : stage.name,
+                             args.size());
     value::Value flow_result;
     if (flow_dispatch_applies(stage.name, bound_closure) &&
-        dispatch_flow(stage.name, args, flow_result)) {
+        dispatch_flow(stage.name, args, flow_result, bound_closure)) {
       return flow_result;
     }
     if (callee.has_value() && callee->kind == value::Kind::Closure) {
@@ -1359,6 +1431,9 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
   }
   const std::vector<value::Value> args{stage_value};
   if (auto absence = propagated_none(args, &*callee)) return absence;
+  require_some_aware_stage(stage_value,
+                           callee->closure->native_name.empty() ? callee->closure.get() : nullptr,
+                           callee->closure->native_name, args.size());
   return invoke_closure(*callee->closure, args);
 }
 

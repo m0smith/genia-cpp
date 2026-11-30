@@ -99,8 +99,8 @@ SyntaxErrors are reported. R31 X Part B executes a bounded subset of fixed-arity
 absence-pattern declarations. The broader Model B capabilities
 `immutable_bindings`, `default_open_functions`, `closed_functions` and
 `multi_file_eval` remain `unsupported`. All 41 parse/IR `model-b-a-*` shared
-cases pass. The two eval cases remain unsupported only because of the
-pre-existing `nil` literal gap. Details and per-case evidence:
+cases pass. The two eval cases passed once R31 CPP-3 added the `nil` literal.
+Details and per-case evidence:
 [docs/model-b-slice-a.md](docs/model-b-slice-a.md).
 
 ## Supported-behavior conformance repairs
@@ -128,13 +128,27 @@ printing support Symbols, and a missing Symbol key retains its type in the
 lookup Outcome context. See the
 [Symbol implementation and conformance boundary](docs/r31-cpp2-symbols.md).
 
+## R31 CPP-3 runtime prerequisites
+
+The bare `nil` literal and `some(...)` calls evaluate. `unwrap_or` handles every
+Option and rejects other values with the reference error. Outcomes and
+Represented values compare structurally, and the typed missing-key Outcome is
+returned by `map_get` for every legal key kind exactly as `get` returns it.
+`length`, list `filter`, `map_keys` and `map_values` are native, each/scan and the
+JSON misuse diagnostic name every value kind (including a Symbol) with the
+reference type name, and a Some piped into a stage that is not Some-aware is
+reported unsupported instead of answered differently. The `lower` projection of
+`nil` and `some(...)` and the `parse` projection of `nil` stay unsupported (`parse`
+of `some(1)` reports the reference `Call` shape), and no Sheet capability, pin or
+gap changed. See the [implementation and conformance boundary](docs/r31-cpp3-primitives.md).
+
 ## Pinned contract
 
 | | |
 |---|---|
 | `genia-2026` contract revision | [`8ad371551b0de2ada39bf39266066e918b966200`](https://github.com/m0smith/genia-2026/commit/8ad371551b0de2ada39bf39266066e918b966200) |
 | E16-1 adapter-protocol version | `1` |
-| Represents | R31 X Part B ordinary-call none propagation (genia-2026 #1347) and CPP-2 Symbol support (genia-2026 #1330). Of 1,197 shared cases, 353 pass and 844 are unsupported, with zero failures. See [X Part B scope and evidence](docs/r31-xb-none-propagation.md). The earlier [CPP-1 re-pin](docs/r31-cpp1-repin.md) established explicit `sheet_values` non-support. |
+| Represents | R31 X Part B ordinary-call none propagation (genia-2026 #1347), CPP-2 Symbol support and CPP-3 runtime prerequisites (genia-2026 #1330). Of 1,197 shared cases, 375 pass and 822 are unsupported, with zero failures. See [X Part B scope and evidence](docs/r31-xb-none-propagation.md) and [CPP-3](docs/r31-cpp3-primitives.md). The earlier [CPP-1 re-pin](docs/r31-cpp1-repin.md) established explicit `sheet_values` non-support. |
 
 This is a **pinned-conformance declaration** in the sense E16-4 defines it
 (`genia-2026`'s `tools/spec_runner/revision.py`): this repository's
@@ -299,7 +313,9 @@ JSON. Increment 10 completed the remaining required R22 shared evidence and fina
   `IrQuote`/`IrQuasiQuote` path required by the pinned R22 evidence. Genia's
   other reserved keywords/special forms this slice does not implement
   (`import`, `pattern`, `extend`, `use`, `delay`, `unquote`,
-  `unquote_splicing`, `some`, `none`, `nil`) are rejected outright rather
+  `unquote_splicing`, a bare `some` or `none`, and `nil(...)`) are rejected
+  outright (R31 CPP-3 later accepted the `some(...)` call and the bare `nil`
+  literal for evaluation) rather
   than silently misparsed as ordinary names or calls -- a real bug this
   slice's own preparation
   caught and fixed by running genia-2026's *full* shared spec corpus

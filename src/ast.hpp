@@ -69,6 +69,9 @@ enum class Kind : std::uint8_t {
   Unary,
   Quote,
   QuasiQuote,
+  // R31 CPP-3: the bare `nil` literal. The reference host evaluates it to the
+  // absence `none("nil")`; parse projection reports the reference `Nil` kind.
+  Nil,
   // Model B Slice A carriers (genia-2026 core-ir-portability.md "Model B
   // declaration carriers"). Parsed and lowered only: evaluation is
   // unsupported because this host declares none of immutable_bindings,
@@ -210,6 +213,13 @@ struct Node {
     Node n;
     n.kind = quasi ? Kind::QuasiQuote : Kind::Quote;
     n.left = std::make_shared<Node>(std::move(inner));
+    return n;
+  }
+
+  // Construct the bare `nil` literal node.
+  static Node nil() {
+    Node n;
+    n.kind = Kind::Nil;
     return n;
   }
 
