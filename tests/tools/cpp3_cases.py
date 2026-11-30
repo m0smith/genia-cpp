@@ -219,6 +219,28 @@ CASES: list[tuple[str, str, str, str]] = [
     ("compose", "compose-some-pipeline-plain-stage-stays-unsupported", 'get("a", {a: 1}) |> ((x) -> x + 1)', "unsupported"),
     ("compose", "compose-some-pipeline-comparison-stays-unsupported", 'get("a", {a: [1, 2]}) |> ((x) -> x == [1, 2])', "unsupported"),
     ("compose", "compose-some-pipeline-native-stage-stays-unsupported", 'some([1, 2]) |> length', "unsupported"),
+    # --- independent-review findings (B-1..B-6, N-1, N-2) -------------------------
+    ("review", "b1-some-delegation-none-argument", 'f(x) = some(x)\nf(none("a"))', "match"),
+    ("review", "b1-some-delegation-nil-argument", "f(x) = some(x)\nf(nil)", "match"),
+    ("review", "b1-some-delegation-lambda", 'g = (x) -> some(x)\ng(none("a"))', "match"),
+    ("review", "b1-some-delegation-pipeline-lambda", "some(1) |> ((x) -> some(x))", "match"),
+    ("review", "b1-some-delegation-pipeline-named", "f(x) = some(x)\nsome(1, {c: 1}) |> f", "match"),
+    ("review", "b1-two-argument-some-still-delegates", 'f(x) = some(x, 1)\nf(none("a"))', "match"),
+    ("review", "b2-one-argument-some-cannot-be-shadowed", "some(x) = 42\nsome(1)", "match"),
+    ("review", "b3-represent-stage-unwraps-some", 'some(1) |> represent("x")', "unsupported"),
+    ("review", "b3-represent-chain-unwraps-some", 'some(1) |> represent("x") |> representation_match("x")', "unsupported"),
+    ("review", "b3-representation-match-unwraps-some", 'some(represent("j", 1)) |> representation_match("j")', "unsupported"),
+    ("review", "b4-unwrap-or-rejects-missing-context", 'check(none(r, c)) = unwrap_or(5, c)\ncheck(none("a"))', "match"),
+    ("review", "b4-unwrap-or-rejects-nil-context", "check(none(r, c)) = unwrap_or(5, c)\ncheck(nil)", "match"),
+    ("review", "b5-missing-context-is-no-context", 'check(none(r, c)) = some(1, c)\ncheck(none("a"))', "match"),
+    ("review", "b5-missing-context-equality", 'check(none(r, c)) = [some(1, c) == some(1), some(1, c) == some(1, nil)]\ncheck(none("a"))', "match"),
+    ("review", "b5-missing-context-payload-and-context", 'check(none(r, c)) = some(c, c)\ncheck(nil)', "match"),
+    ("review", "b6-native-reference-identity", "[length == length, map_keys == map_keys, map_values == map_values, length != map_keys]", "match"),
+    ("review", "b6-native-reference-alias-identity", "f = length\n[f == length, f == f]", "match"),
+    ("review", "b6-native-reference-in-outcome", "some(length) == some(length)", "match"),
+    ("review", "b6-native-reference-filter", "length(filter((f) -> f == length, [length, map_keys]))", "match"),
+    ("review", "n2-some-pattern-missing-context", "g = (some(x, c)) -> [x, c]\ng(some(5))", "match"),
+    ("review", "n1-deep-some-equality-is-bounded", "x = evolve(1, (x) -> some(x)) |> drop(100000) |> take(1) |> collect\nx == x", "unsupported"),
 ]
 
 

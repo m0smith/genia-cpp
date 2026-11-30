@@ -1528,5 +1528,194 @@
   "stdout": "some(2)\n",
   "stderr": "",
   "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b1-some-delegation-none-argument",
+  "source": "f(x) = some(x)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "none(\"a\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b1-some-delegation-nil-argument",
+  "source": "f(x) = some(x)\nf(nil)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b1-some-delegation-lambda",
+  "source": "g = (x) -> some(x)\ng(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "none(\"a\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b1-some-delegation-pipeline-lambda",
+  "source": "some(1) |> ((x) -> some(x))",
+  "cpp": "match",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b1-some-delegation-pipeline-named",
+  "source": "f(x) = some(x)\nsome(1, {c: 1}) |> f",
+  "cpp": "match",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b1-two-argument-some-still-delegates",
+  "source": "f(x) = some(x, 1)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "some(none(\"a\"), 1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b2-one-argument-some-cannot-be-shadowed",
+  "source": "some(x) = 42\nsome(1)",
+  "cpp": "match",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b3-represent-stage-unwraps-some",
+  "source": "some(1) |> represent(\"x\")",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b3-represent-chain-unwraps-some",
+  "source": "some(1) |> represent(\"x\") |> representation_match(\"x\")",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b3-representation-match-unwraps-some",
+  "source": "some(represent(\"j\", 1)) |> representation_match(\"j\")",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b4-unwrap-or-rejects-missing-context",
+  "source": "check(none(r, c)) = unwrap_or(5, c)\ncheck(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: unwrap_or expected an option value, received none\n",
+  "exit_code": 1
+ },
+ {
+  "group": "review",
+  "id": "b4-unwrap-or-rejects-nil-context",
+  "source": "check(none(r, c)) = unwrap_or(5, c)\ncheck(nil)",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: unwrap_or expected an option value, received none\n",
+  "exit_code": 1
+ },
+ {
+  "group": "review",
+  "id": "b5-missing-context-is-no-context",
+  "source": "check(none(r, c)) = some(1, c)\ncheck(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b5-missing-context-equality",
+  "source": "check(none(r, c)) = [some(1, c) == some(1), some(1, c) == some(1, nil)]\ncheck(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "[true, false]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b5-missing-context-payload-and-context",
+  "source": "check(none(r, c)) = some(c, c)\ncheck(nil)",
+  "cpp": "match",
+  "stdout": "some(none(\"nil\"))\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b6-native-reference-identity",
+  "source": "[length == length, map_keys == map_keys, map_values == map_values, length != map_keys]",
+  "cpp": "match",
+  "stdout": "[true, true, true, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b6-native-reference-alias-identity",
+  "source": "f = length\n[f == length, f == f]",
+  "cpp": "match",
+  "stdout": "[true, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b6-native-reference-in-outcome",
+  "source": "some(length) == some(length)",
+  "cpp": "match",
+  "stdout": "true\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "b6-native-reference-filter",
+  "source": "length(filter((f) -> f == length, [length, map_keys]))",
+  "cpp": "match",
+  "stdout": "1\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "n2-some-pattern-missing-context",
+  "source": "g = (some(x, c)) -> [x, c]\ng(some(5))",
+  "cpp": "match",
+  "stdout": "[5, none(\"nil\")]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review",
+  "id": "n1-deep-some-equality-is-bounded",
+  "source": "x = evolve(1, (x) -> some(x)) |> drop(100000) |> take(1) |> collect\nx == x",
+  "cpp": "unsupported",
+  "stdout": "",
+  "stderr": "Error: maximum recursion depth exceeded\n",
+  "exit_code": 1
  }
 ]
