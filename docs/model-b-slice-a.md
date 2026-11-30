@@ -171,3 +171,7 @@ No case went from PASS to non-PASS. 40 cases newly pass:
 The two eval cases contain no Model B syntax. They fail only because of the
 pre-existing `nil` literal runtime gap: substituting `0` for `nil`, this host
 already prints `[20]` and `{value: 20}`. That gap is outside #50.
+
+Update: R31 CPP-3 (`docs/r31-cpp3-primitives.md`) added the `nil` literal, and
+both eval cases now PASS. The table above is the record at the original
+baseline and final head.

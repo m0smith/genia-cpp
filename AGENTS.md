@@ -347,7 +347,9 @@ pipelines, `err(...)` Outcomes, the one deterministic undefined-name
 diagnostic, explicit Float64 conversions/rendering/arithmetic, and the
 Float64 comparison/numeric-key bridge, numeric field-format specs, and the six-case
 strict R23 numeric JSON boundary — no first-class `Format(...)` value,
-compatibility JSON, or general `some`/`none`). Every other
+compatibility JSON, or bare `none`; R31 CPP-3 adds `nil`, `some(...)`, `unwrap_or`,
+Outcome/Represented equality, `length`, `filter`, `map_keys`/`map_values`, see
+`docs/r31-cpp3-primitives.md`). Every other
 `spec/manifest.json` capability remains
 `unsupported`. Running the full shared spec corpus: `total=755
 passed=141 failed=0 unsupported=614 protocol_error=0 crash=0 timeout=0
