@@ -284,7 +284,7 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
       return Value::make_outcome_some(*encoded.value,
                                       strict_json::success_context("encode", "encoded"));
     }
-    return Value::make_outcome_err(Value::make_string(strict_json::reason(encoded.failure)),
+    return Value::make_outcome_err(Value::make_symbol(strict_json::reason(encoded.failure)),
                                    strict_json::build_context("encode", "error", encoded.failure));
   }
   // Argument-kind validation (String or Bytes) happens in evaluator.hpp
@@ -314,7 +314,7 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
       return Value::make_outcome_some(Value::make_represented("json", *decoded.value),
                                       strict_json::success_context("decode", "decoded"));
     }
-    return Value::make_outcome_err(Value::make_string(strict_json::reason(decoded.failure)),
+    return Value::make_outcome_err(Value::make_symbol(strict_json::reason(decoded.failure)),
                                    strict_json::build_context("decode", "error", decoded.failure));
   }
   if (name == "represent" && args.size() == 2 && args[0].kind == value::Kind::String) {

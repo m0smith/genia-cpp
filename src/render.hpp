@@ -126,6 +126,8 @@ inline std::optional<std::string> display(const value::Value& value) {
       return render_float64(value.float64);
     case value::Kind::Boolean:
       return value.boolean ? "true" : "false";
+    case value::Kind::Symbol:
+      return value.text;
     case value::Kind::String: {
       // R19 U3 deterministic debug escaping (verified directly against
       // src/genia/utf8.py's `_escape_for_debug`): the five short
@@ -210,13 +212,10 @@ inline std::optional<std::string> display(const value::Value& value) {
           rendered += ", ";
         }
         first = false;
-        // This slice's map-literal keys are always Kind::String (see
-        // core_ir.hpp's IrMap comment); a key of any other kind has no
-        // pinned evidence and is honestly unsupported.
-        if (key.kind != value::Kind::String) {
+        if (key.kind != value::Kind::String && key.kind != value::Kind::Symbol) {
           return std::nullopt;
         }
-        if (looks_like_identifier(key.text)) {
+        if (key.kind == value::Kind::Symbol || looks_like_identifier(key.text)) {
           rendered += key.text;
         } else {
           auto key_rendered = display(key);

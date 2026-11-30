@@ -693,10 +693,12 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       return eval_node(*node.left, env);
     case core_ir::Kind::Quote:
     case core_ir::Kind::QuasiQuote:
-      // R22's required evidence uses only self-evaluating numeric literals.
-      // The parser rejects every other quoted form, so evaluating the child
-      // here is observably identical without claiming general quote support.
-      return eval_node(*node.left, env);
+      if (!node.left) return std::nullopt;
+      if (node.left->kind == core_ir::Kind::Var) {
+        return value::Value::make_symbol(node.left->name);
+      }
+      if (node.left->kind == core_ir::Kind::Literal) return eval_node(*node.left, env);
+      return std::nullopt;
     case core_ir::Kind::Assign: {
       auto assigned_value = eval_node(*node.left, env);
       if (!assigned_value.has_value()) {
@@ -779,6 +781,17 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       if (node.name == "eval" && args.size() == 2 && args[1].kind == value::Kind::Opaque &&
           equality::is_exact_family_kind(args[0].kind)) {
         return args[0];
+      }
+      if (node.name == "eval" && args.size() == 2 && args[1].kind == value::Kind::Opaque &&
+          args[0].kind == value::Kind::Symbol) {
+        // empty_env exposes reference-host globals. Until the
+        // metacircular environment is implemented, report only truly
+        // unbound identifiers through the existing undefined-name path.
+        const auto& name = args[0].text;
+        if (genia2026_known_globals::is_known(name) || native_functions::is_first_class(name)) {
+          return std::nullopt;
+        }
+        throw UndefinedNameError{name};
       }
       if (node.name == "ref_update" && args.size() == 2 && args[0].kind == value::Kind::Ref &&
           args[1].kind == value::Kind::Closure) {

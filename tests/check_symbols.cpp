@@ -60,11 +60,21 @@ int main() {
                     "[true, false, false]\n");
   ok &= expect_eval("display and quote provenance", "[display(quote(ready?)), quote(\"ready?\")]",
                     "[\"ready?\", \"ready?\"]\n");
+  ok &= expect_eval("represented payload round trip",
+                    "unwrap_or(0, representation_match(\"label\", "
+                    "represent(\"label\", quote(x)))) == quote(x)",
+                    "true\n");
   ok &= expect_eval("Flow carries symbols",
                     "[\"x\", \"y\"] |> lines |> map((s) -> quote(label)) |> collect",
                     "[label, label]\n");
   ok &= expect("a quoted identifier still requires binding when evaluated as code", "eval",
                "eval(quote(unbound), empty_env())",
                {{"stdout", ""}, {"stderr", "Error: Undefined name: unbound\n"}, {"exit_code", 1}});
+  ok &= expect_eval("strict JSON rejects Symbols without turning them into strings",
+                    "[json_encode(quote(x)), json_encode(map_put(map_new(), quote(x), 1))]",
+                    "[err(unsupported_json_value, {kind: json, operation: encode, "
+                    "status: error, reason: unsupported_json_value, value_type: \"symbol\"}), "
+                    "err(unsupported_json_value, {kind: json, operation: encode, "
+                    "status: error, reason: unsupported_json_value, value_type: \"map-key\"})]\n");
   return ok ? 0 : 1;
 }

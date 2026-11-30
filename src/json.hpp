@@ -80,12 +80,8 @@ inline const char* reason(const Failure& failure) { return reason(failure.error)
 
 constexpr int kMaxNesting = 128;
 
-// Builds the pinned context shape (contract section 3.10): `kind`/
-// `operation`/`status`/`reason` always present as plain strings (this
-// slice has no Symbol value kind, so genia-2026's `symbol(...)` wrapping
-// is represented as an ordinary String -- `display`/`get` observe it
-// identically for every case this host's evidence exercises), plus
-// `key`/`line`/`column`/`value_type` only when applicable.
+// Build the strict JSON diagnostic context with Symbol labels for kind,
+// operation, status and reason. Optional diagnostic details retain their types.
 inline value::Value build_context(const std::string& operation, const std::string& status,
                                   const Failure& failure) {
   auto map = std::make_shared<value::OrderedMap>();
@@ -93,10 +89,10 @@ inline value::Value build_context(const std::string& operation, const std::strin
     auto key_value = value::Value::make_string(key);
     map->put(equality::map_key_encoding(key_value), key_value, std::move(val));
   };
-  put("kind", value::Value::make_string("json"));
-  put("operation", value::Value::make_string(operation));
-  put("status", value::Value::make_string(status));
-  put("reason", value::Value::make_string(reason(failure)));
+  put("kind", value::Value::make_symbol("json"));
+  put("operation", value::Value::make_symbol(operation));
+  put("status", value::Value::make_symbol(status));
+  put("reason", value::Value::make_symbol(reason(failure)));
   if (failure.has_line_column) {
     put("line", value::Value::make_integer(
                     bignum::Integer::from_u64(static_cast<std::uint64_t>(failure.line))));
@@ -112,18 +108,17 @@ inline value::Value build_context(const std::string& operation, const std::strin
   return value::Value::make_map(map);
 }
 
+// Build the strict JSON success context with the reference Symbol labels.
 inline value::Value success_context(const std::string& operation, const std::string& status) {
-  Failure placeholder{};
   auto map = std::make_shared<value::OrderedMap>();
   auto put = [&](const std::string& key, value::Value val) {
     auto key_value = value::Value::make_string(key);
     map->put(equality::map_key_encoding(key_value), key_value, std::move(val));
   };
-  put("kind", value::Value::make_string("json"));
-  put("operation", value::Value::make_string(operation));
-  put("status", value::Value::make_string(status));
-  put("reason", value::Value::make_string(status));
-  (void)placeholder;
+  put("kind", value::Value::make_symbol("json"));
+  put("operation", value::Value::make_symbol(operation));
+  put("status", value::Value::make_symbol(status));
+  put("reason", value::Value::make_symbol(status));
   return value::Value::make_map(map);
 }
 
@@ -615,8 +610,6 @@ inline std::string escape_string(const std::string& input) {
   return output;
 }
 
-inline Result encode_at(const value::Value& input, int depth);
-
 inline Result encode_container_items(const std::vector<std::string>& lines, char open, char close,
                                      int depth) {
   if (lines.empty()) {
@@ -638,6 +631,8 @@ inline Result encode_container_items(const std::vector<std::string>& lines, char
   return ok(value::Value::make_string(std::move(text)));
 }
 
+// Encode one strict JSON value. Reject Symbols and non-String object keys
+// with typed details, and bound nested container recursion.
 inline Result encode_at(const value::Value& input, int depth) {
   switch (input.kind) {
     case value::Kind::Integer:
@@ -663,6 +658,11 @@ inline Result encode_at(const value::Value& input, int depth) {
       return ok(value::Value::make_string(input.boolean ? "true" : "false"));
     case value::Kind::String:
       return ok(value::Value::make_string(escape_string(input.text)));
+    case value::Kind::Symbol: {
+      Failure failure{Error::UnsupportedValue};
+      failure.value_type = "symbol";
+      return fail(failure);
+    }
     case value::Kind::Outcome:
       if (!input.outcome_is_err && input.outcome_is_none) {
         return ok(value::Value::make_string("null"));
