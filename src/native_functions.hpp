@@ -179,15 +179,17 @@ inline std::optional<Value> call_flow_support(const std::string& name,
     std::optional<std::string> rendered;
     if (args[0].kind == value::Kind::String) {
       rendered = args[0].text;
-    } else if (equality::is_numeric_kind(args[0].kind) || args[0].kind == value::Kind::Boolean) {
+    } else if (equality::is_numeric_kind(args[0].kind) || args[0].kind == value::Kind::Boolean ||
+               args[0].kind == value::Kind::Symbol) {
       rendered = render::display(args[0]);
     } else if (args[0].kind == value::Kind::List) {
       // A list displays as its elements' display forms; only elements whose
-      // display equals their debug form (numerics, booleans) are decided.
+      // display equals their debug form (numbers, Booleans and Symbols) are supported.
       bool decided = true;
       for (const auto& item : *args[0].list_items) {
         decided =
-            decided && (equality::is_numeric_kind(item.kind) || item.kind == value::Kind::Boolean);
+            decided && (equality::is_numeric_kind(item.kind) || item.kind == value::Kind::Boolean ||
+                        item.kind == value::Kind::Symbol);
       }
       if (decided) rendered = render::display(args[0]);
     }
@@ -196,6 +198,14 @@ inline std::optional<Value> call_flow_support(const std::string& name,
     return args[0];
   }
   return std::nullopt;
+}
+
+// Construct the shared map lookup miss and retain the original typed key.
+inline Value missing_map_key(const Value& key) {
+  auto context = std::make_shared<value::OrderedMap>();
+  auto field = Value::make_string("key");
+  context->put(equality::map_key_encoding(field), field, key);
+  return Value::make_outcome_none(Value::make_string("missing-key"), Value::make_map(context));
 }
 
 // Returns std::nullopt when `name`/arity is not one of this slice's
@@ -359,10 +369,7 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
     if (!key_encoding.has_value()) return std::nullopt;
     const Value* found = args[1].map->get(*key_encoding);
     if (found != nullptr) return Value::make_outcome_some(*found);
-    auto context = std::make_shared<value::OrderedMap>();
-    auto key_value = Value::make_string("key");
-    context->put(equality::map_key_encoding(key_value), key_value, args[0]);
-    return Value::make_outcome_none(Value::make_string("missing-key"), Value::make_map(context));
+    return missing_map_key(args[0]);
   }
   if (name == "unwrap_or" && args.size() == 2 && args[1].kind == value::Kind::Outcome &&
       args[1].outcome_is_none)
@@ -441,11 +448,9 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
     }
     const Value* found = args[0].map->get(*key_encoding);
     if (found == nullptr) {
-      // The real contract returns none("missing-key", {key: key}) here
-      // (an Option value). This slice has no Option support yet (E24-4
-      // scope), so a missing key must be unsupported rather than a
-      // fabricated result -- no pinned evidence exercises a missing
-      // key.
+      // CPP-2 delivers Symbol lookup misses. Other map_get miss paths
+      // retain the existing host boundary, and get handles typed misses.
+      if (args[1].kind == value::Kind::Symbol) return missing_map_key(args[1]);
       return std::nullopt;
     }
     return *found;

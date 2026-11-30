@@ -1865,7 +1865,12 @@ class Parser {
       if ((name == "quote" || name == "quasiquote") && peek_at(1).kind == TokenKind::LParen) {
         advance();
         advance();
-        auto inner = parse_expr();
+        // Bare special-form names are identifiers in quoted data. The
+        // literal names nil and none still follow the literal parser.
+        const bool quoted_name =
+            peek().kind == TokenKind::Ident && peek_at(1).kind == TokenKind::RParen &&
+            is_reserved_keyword(peek().text) && peek().text != "nil" && peek().text != "none";
+        auto inner = quoted_name ? std::optional{ast::Node::var(advance().text)} : parse_expr();
         if (!inner.has_value() || peek().kind != TokenKind::RParen) return std::nullopt;
         advance();
         // Quote supports identifier and scalar literal data. Compound
