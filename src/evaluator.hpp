@@ -315,7 +315,13 @@ inline bool direct_native_handles_some(const std::string& name) {
 
 // Recognize final-expression delegation without executing or autoloading
 // the callee. A lexical binding shadows a flagged native registration.
-inline bool delegates_to_none_aware(const core_ir::Node* body, const EnvPtr& env) {
+// `consult_environment` says whether the callee may also be found through the
+// closure environment (a bound native reference or a flagged bootstrap
+// registration). The reference classifies a named or open function with its closure
+// environment but an anonymous lambda from its body alone, so only the public
+// Option-aware names count for a lambda classified for Some admission.
+inline bool delegates_to_none_aware(const core_ir::Node* body, const EnvPtr& env,
+                                    bool consult_environment = true) {
   while (body && body->kind == core_ir::Kind::Block && !body->items.empty())
     body = &body->items.back();
   if (body && body->kind == core_ir::Kind::ExprStmt) body = body->left.get();
@@ -324,6 +330,7 @@ inline bool delegates_to_none_aware(const core_ir::Node* body, const EnvPtr& env
   // to a call, so it is never delegation to an Option-aware callee.
   if (body->name == "some" && body->items.size() == 1) return false;
   if (public_handles_none(body->name)) return true;
+  if (!consult_environment) return false;
   auto binding = env->lookup(body->name);
   if (!binding) return registered_handles_none(body->name);
   return binding->kind == value::Kind::Closure &&
@@ -335,13 +342,16 @@ template <typename HeaderPredicate, typename ParamPredicate, typename ArmPredica
 // arguments, evaluating guards, or executing any of its clauses. The three
 // predicates choose what counts as handling: headers, a lambda's parameter
 // patterns, and case-arm patterns. Absence admission and Some admission differ
-// only in those pattern rules; delegation to an Option-aware callee is shared.
+// only in those pattern rules and in whether an anonymous lambda's delegation
+// consults the closure environment (`lambda_consults_environment`; named and open
+// definitions always do).
 inline bool closure_handles_with(const value::Closure& closure, size_t arity,
                                  HeaderPredicate header_handles, ParamPredicate param_handles,
-                                 ArmPredicate arm_handles) {
+                                 ArmPredicate arm_handles, bool lambda_consults_environment) {
   if (!closure.native_name.empty()) return direct_native_handles_none(closure.native_name);
   if (!closure.is_open && public_handles_none(closure.name)) return true;
   auto record_handles = [&](const value::Closure& record) {
+    const bool consult_environment = lambda_consults_environment || record.is_named_definition;
     if (record.header_pattern && header_handles(*record.header_pattern)) return true;
     if (!record.is_named_definition) {
       for (const auto& pat : record.params) {
@@ -351,10 +361,11 @@ inline bool closure_handles_with(const value::Closure& closure, size_t arity,
     for (const auto& arm : record.case_clauses) {
       if (record.is_open && arm.pattern.items.size() != arity) continue;
       if (arm_handles(arm.pattern) ||
-          (record.is_open && delegates_to_none_aware(arm.result.get(), record.captured_env)))
+          (record.is_open &&
+           delegates_to_none_aware(arm.result.get(), record.captured_env, consult_environment)))
         return true;
     }
-    return delegates_to_none_aware(record.body.get(), record.captured_env);
+    return delegates_to_none_aware(record.body.get(), record.captured_env, consult_environment);
   };
   const auto* selected =
       closure.is_named_definition && !closure.is_open ? fixed_stratum(closure, arity) : &closure;
@@ -369,15 +380,18 @@ inline bool closure_handles_with(const value::Closure& closure, size_t arity,
 // Absence admission for the selected fixed stratum (see closure_handles_with).
 inline bool closure_handles_none(const value::Closure& closure, size_t arity) {
   return closure_handles_with(closure, arity, pattern_match::handles_option,
-                              pattern_match::handles_none, pattern_match::handles_option);
+                              pattern_match::handles_none, pattern_match::handles_option, true);
 }
 
 // Some admission for the selected fixed stratum: an explicit Some pattern or
-// delegation to an Option-aware callee, as the reference classifies it.
+// delegation to an Option-aware callee, as the reference classifies it. A named or
+// open function consults its closure environment for the callee; an anonymous lambda
+// is classified from its body alone, so only the public Option-aware names count and
+// a registered native such as `display` does not make a lambda Some-aware.
 inline bool closure_handles_some(const value::Closure& closure, size_t arity) {
   if (!closure.native_name.empty()) return direct_native_handles_some(closure.native_name);
   return closure_handles_with(closure, arity, pattern_match::handles_some,
-                              pattern_match::handles_some, pattern_match::handles_some);
+                              pattern_match::handles_some, pattern_match::handles_some, false);
 }
 
 // Names with a bounded native or Flow fallback in this evaluator. Do not
