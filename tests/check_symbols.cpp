@@ -81,12 +81,12 @@ int main() {
                     "print([quote(x), quote(y)]) == [quote(x), quote(y)]", "[x, y]\ntrue\n");
   ok &= expect_eval("map_get finds a Symbol key and reports missing keys",
                     "m = map_put(map_new(), quote(x), 17)\n"
-                    "[map_get(m, quote(x)), map_get(map_new(), quote(x)), map_get(m, \"x\")]",
+                    "[map_get(m, quote(x)), map_get(map_new(), quote(x)), get(\"x\", m)]",
                     "[17, none(\"missing-key\", {key: x}), none(\"missing-key\", {key: \"x\"})]\n");
   ok &= expect_eval("missing-key context preserves Symbol and String types",
                     "check(none(r, c)) = [r == \"missing-key\", map_get(c, \"key\") == quote(x), "
                     "map_get(c, \"key\") == \"x\"]\n"
-                    "[check(map_get(map_new(), quote(x))), check(map_get(map_new(), \"x\"))]",
+                    "[check(map_get(map_new(), quote(x))), check(get(\"x\", map_new()))]",
                     "[[true, true, false], [true, false, true]]\n");
   ok &= expect_eval("quote accepts bare special-form identifiers",
                     "[quote(quote), quote(quasiquote), quote(import), quote(delay), quote(some), "
