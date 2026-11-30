@@ -366,7 +366,15 @@ inline std::optional<json> project(const core_ir::Node& node) {
     case core_ir::Kind::QuasiQuote: {
       json quoted;
       if (!node.left) return std::nullopt;
-      if (node.left->literal_kind == core_ir::LiteralKind::Integer) {
+      if (node.left->kind == core_ir::Kind::Var) {
+        quoted = json{{"kind", "Var"}, {"name", node.left->name}};
+      } else if (node.left->kind != core_ir::Kind::Literal) {
+        return std::nullopt;
+      } else if (node.left->literal_kind == core_ir::LiteralKind::String) {
+        quoted = json{{"kind", "Literal"}, {"value", node.left->string_value}};
+      } else if (node.left->literal_kind == core_ir::LiteralKind::Bool) {
+        quoted = json{{"kind", "Literal"}, {"value", node.left->bool_value}};
+      } else if (node.left->literal_kind == core_ir::LiteralKind::Integer) {
         try {
           quoted = json{{"kind", "Literal"}, {"value", std::stoll(node.left->integer_digits)}};
         } catch (const std::exception&) {

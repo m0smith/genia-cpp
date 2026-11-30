@@ -102,6 +102,8 @@ inline std::string runtime_type_name(const Value& v) {
       return "int";
     case value::Kind::String:
       return "string";
+    case value::Kind::Symbol:
+      return "symbol";
     case value::Kind::List:
       return "list";
     case value::Kind::Map:

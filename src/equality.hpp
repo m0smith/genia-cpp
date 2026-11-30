@@ -1,5 +1,5 @@
 // R18 portable value equality for the E24-2..E24-7 vertical slice's
-// supported kinds (Integer, Decimal, Rational, Boolean, String, Bytes,
+// supported kinds (Integer, Decimal, Rational, Boolean, String, Symbol, Bytes,
 // List; Map is compared structurally too though no pinned evidence
 // exercises it).
 //
@@ -194,7 +194,7 @@ inline std::optional<std::string> numeric_map_key_encoding(const value::Value& k
   return "N:" + numerator.to_decimal_string() + "/" + denominator.to_decimal_string();
 }
 
-// Return an owned legal-key identity for numbers, Boolean or String; reject NaN
+// Return an owned legal-key identity for numbers, Boolean, String or Symbol; reject NaN
 // and all other kinds with nullopt. Numeric cross-kind equality shares one reduced
 // fraction identity; Boolean keys remain distinct. No caller diagnostic is raised.
 inline std::optional<std::string> map_key_encoding_checked(const value::Value& key) {
@@ -204,6 +204,8 @@ inline std::optional<std::string> map_key_encoding_checked(const value::Value& k
       return std::string("B:") + (key.boolean ? "1" : "0");
     case value::Kind::String:
       return "S:" + key.text;
+    case value::Kind::Symbol:
+      return "Y:" + key.text;
     default:
       return std::nullopt;
   }
@@ -242,6 +244,7 @@ inline bool structural_equal(const value::Value& a, const value::Value& b) {
     case value::Kind::Boolean:
       return a.boolean == b.boolean;
     case value::Kind::String:
+    case value::Kind::Symbol:
     case value::Kind::Bytes:
       return a.text == b.text;
     case value::Kind::List: {

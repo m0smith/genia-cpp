@@ -1791,6 +1791,8 @@ class Parser {
     return std::nullopt;
   }
 
+  // Parse an atomic expression within the nesting budget. Quote forms
+  // retain identifier and scalar literal syntax for conversion to data.
   std::optional<ast::Node> parse_factor() {
     NestingGuard guard(nesting_depth_);
     if (nesting_depth_ > kMaxNestingDepth) {
@@ -1863,14 +1865,25 @@ class Parser {
       if ((name == "quote" || name == "quasiquote") && peek_at(1).kind == TokenKind::LParen) {
         advance();
         advance();
-        auto inner = parse_expr();
+        // Bare special-form names are identifiers in quoted data. The
+        // literal names nil and none still follow the literal parser.
+        const bool quoted_name =
+            peek().kind == TokenKind::Ident && peek_at(1).kind == TokenKind::RParen &&
+            is_reserved_keyword(peek().text) && peek().text != "nil" && peek().text != "none";
+        auto inner = quoted_name ? std::optional{ast::Node::var(advance().text)} : parse_expr();
         if (!inner.has_value() || peek().kind != TokenKind::RParen) return std::nullopt;
         advance();
-        // R24 only needs the R22 self-evaluating numeric-literal surface.
-        // Other quoted forms remain unsupported rather than acquiring
-        // incomplete quote semantics.
-        if (inner->kind != ast::Kind::Literal && inner->kind != ast::Kind::DecimalLiteral) {
-          return std::nullopt;
+        // Quote supports identifier and scalar literal data. Compound
+        // syntax needs the portable Pair and tagged application shapes.
+        switch (inner->kind) {
+          case ast::Kind::Var:
+          case ast::Kind::Literal:
+          case ast::Kind::DecimalLiteral:
+          case ast::Kind::StringLiteral:
+          case ast::Kind::BoolLiteral:
+            break;
+          default:
+            return std::nullopt;
         }
         return ast::Node::quote(std::move(*inner), name == "quasiquote");
       }

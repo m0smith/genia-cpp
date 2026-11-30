@@ -38,6 +38,8 @@ class Environment;
 
 namespace genia::value {
 
+// Discriminator for runtime payloads. Symbol and String share text storage
+// with independent equality, map key identity, and rendering rules.
 enum class Kind : std::uint8_t {
   Integer,
   Decimal,
@@ -45,6 +47,7 @@ enum class Kind : std::uint8_t {
   Float64,
   Boolean,
   String,
+  Symbol,
   Bytes,
   List,
   Map,
@@ -70,6 +73,7 @@ class Ref;
 class Cell;
 class Process;
 class Flow;
+// Runtime payload used by value containers and evaluator operations.
 struct Value;
 
 // One clause of a local case/pattern-dispatch function body (E24-4's
@@ -120,6 +124,7 @@ struct Closure {
   }
 };
 
+// A tagged runtime payload. The kind selects which fields callers may read.
 struct Value {
   Kind kind = Kind::Opaque;
   bignum::Integer integer;  // valid when kind == Integer
@@ -138,7 +143,7 @@ struct Value {
   bignum::Integer rational_denominator;
   double float64 = 0.0;  // valid when kind == Float64; preserves the exact binary64 bits
   bool boolean = false;  // valid when kind == Boolean
-  std::string text;      // valid when kind == String or Bytes (raw UTF-8/byte content)
+  std::string text;      // String content, Symbol name, or raw Bytes
   std::shared_ptr<std::vector<Value>> list_items;  // valid when kind == List
   std::shared_ptr<OrderedMap> map;                 // valid when kind == Map
 
@@ -211,6 +216,14 @@ struct Value {
     Value value;
     value.kind = Kind::String;
     value.text = std::move(v);
+    return value;
+  }
+
+  // Create a Symbol from its exact name. The caller supplies parsed identifier text.
+  static Value make_symbol(std::string name) {
+    Value value;
+    value.kind = Kind::Symbol;
+    value.text = std::move(name);
     return value;
   }
 

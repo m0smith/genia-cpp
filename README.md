@@ -119,13 +119,22 @@ Process, including committed staged-send dispatch and descendant work. See
 no public Genia wait API, Cell transaction semantics, capability claim, protocol
 or semantic contract pin.
 
+## R31 CPP-2 Symbol values
+
+`quote(identifier)` and `quasiquote(identifier)` produce Symbols without
+looking up the name. Symbols render as bare names, compare by exact name,
+and work as distinct keys in the existing map operations. Scalar and List
+printing support Symbols, and a missing Symbol key retains its type in the
+lookup Outcome context. See the
+[Symbol implementation and conformance boundary](docs/r31-cpp2-symbols.md).
+
 ## Pinned contract
 
 | | |
 |---|---|
 | `genia-2026` contract revision | [`8ad371551b0de2ada39bf39266066e918b966200`](https://github.com/m0smith/genia-2026/commit/8ad371551b0de2ada39bf39266066e918b966200) |
 | E16-1 adapter-protocol version | `1` |
-| Represents | R31 X Part B ordinary-call none propagation (genia-2026 #1347). Of 1,197 shared cases, 352 pass and 845 are unsupported, with zero failures. See [X Part B scope and evidence](docs/r31-xb-none-propagation.md). The earlier [CPP-1 re-pin](docs/r31-cpp1-repin.md) established explicit `sheet_values` non-support. |
+| Represents | R31 X Part B ordinary-call none propagation (genia-2026 #1347) and CPP-2 Symbol support (genia-2026 #1330). Of 1,197 shared cases, 353 pass and 844 are unsupported, with zero failures. See [X Part B scope and evidence](docs/r31-xb-none-propagation.md). The earlier [CPP-1 re-pin](docs/r31-cpp1-repin.md) established explicit `sheet_values` non-support. |
 
 This is a **pinned-conformance declaration** in the sense E16-4 defines it
 (`genia-2026`'s `tools/spec_runner/revision.py`): this repository's
