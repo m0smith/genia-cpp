@@ -22,7 +22,9 @@ local guess.
 | `nil` | The bare literal evaluates to the absence `none("nil")`, the portable lowering of the literal. It is therefore equal to `none("nil")`, becomes `none("nil")` inside lists and maps, and follows ordinary absence propagation and `unwrap_or`. `nil(...)`, bare `none` and a bare `some` stay unsupported. |
 | `unwrap_or(default, option)` | The Some payload, or the default for an absence Outcome. Any other second argument is the reference error `unwrap_or expected an option value, received <type>`, including `err` and the internal null a missing absence context binds. |
 | Outcome `==` / `!=` | Constructor kinds compare first. Some compares its payload, none and err their reason, then each compares its context. An absent context equals only an absent context, never an empty Map. Payloads use the same exact numeric and structural relation, so `some(1) == some(1.0)`. |
-| Represented `==` / `!=` | Equal facet and equal carried value. Layer order and duplicate layers participate. Native function references compare equal when they name the same native, because the reference host has one entity per native. Comparison nesting is bounded; a deeper value is answered unsupported. |
+| Represented `==` / `!=` | Equal facet and equal carried value. Layer order and duplicate layers participate. |
+| Native function references | References to the same native compare equal, because the reference host has one entity per native. |
+| Comparison depth | Equality nesting is bounded at 10,000 levels and a deeper value is answered unsupported. This bound is looser than the reference host's own recursion limit (about 1,000 levels for Some chains), so between those depths this host answers where the reference reports a recursion error. |
 | `length(list)` | The element count, computed without recursion, so lists past the prelude depth bound work. Any other value is the reference no-match error `No matching case for function length_acc/2 with arguments [<value>, 0]` when the value has a deterministic rendering. |
 | `filter(predicate, list)` | Eager. The predicate is invoked raw, so an absence element reaches it. Only a Boolean `true` verdict keeps an item. A non-list, non-Flow source is the Seq-compatibility error. Flow `filter` is unchanged. A user definition named `filter` still wins. |
 | `map_keys(map)`, `map_values(map)` | Keys or values in insertion order, with the stored original key values. Any other value is `map_items expected a map as first argument, received <type>`, now also raised by `map_items`. |
@@ -172,7 +174,10 @@ Some-aware, `unwrap_or` accepting a missing context, a missing context stored as
 present none, and fresh closures for native references breaking identity
 equality) plus an unbounded-recursion crash and a `some` pattern binding `false`
 for a missing context. They were reproduced as 21 `review` cases first
-(`docs/evidence/cpp3-red2`), then corrected. Group `review` is part of
+(`docs/evidence/cpp3-red2`), then corrected; two of those cases were then marked
+honest-`unsupported` (a Some piped into a non-Some-aware lambda or named stage), since
+pipeline lifting is not implemented. A second review of the correction passed with
+non-blocking findings, recorded here and in the handoff. Group `review` is part of
 `genia-cpp3-check`.
 
 ## Remaining limitations
@@ -187,4 +192,7 @@ defects that exist unchanged on the baseline and are not corrected here:
 internal null as a context, redefining a function after an autoloaded native of
 the same name has been used, `json_encode` of Some values, equality of stdin
 sources, Float64 exponent rendering, and unbounded recursion when rendering or
-destroying very deep lists.
+destroying any very deeply nested value (lists, Outcomes, Represented values; printing a
+40,000-level Some chain crashes, as the baseline does for lists). Because `some(...)`
+and the missing-context binding make them easier to reach, `err("e", <missing
+context>)` stores the internal null as a context where the reference stores none.
