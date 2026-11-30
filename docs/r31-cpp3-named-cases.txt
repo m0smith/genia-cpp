@@ -1,0 +1,37 @@
+# R31 CPP-3 named shared cases (m0smith/genia-2026#1330).
+#
+# The accepted design (docs/design/r31-relational-sheet-design.md, slice CPP-3)
+# names the prerequisite primitives and says the RED evidence is "named cases",
+# but it does not list the case identifiers. These are the existing shared cases
+# whose source exercises a CPP-3 prerequisite and no unimplemented
+# construct beyond it. They are ungated and counted by the ordinary runner.
+# Sheet-gated cases that also need these primitives are accounted separately in
+# docs/r31-cpp3-primitives.md; they stay unsupported until CPP-4.
+
+# some
+option-some-render-basic
+outcome-some-context-render
+error-outcome-some-invalid-arity
+error-outcome-some-zero-arg
+representation-display-values
+representation-debug-repr-values
+format-display-option-some
+# unwrap_or / nil
+stdlib-map-option-elements
+stdlib-reduce-none-elements
+# Outcome and Represented equality
+r18-equality-kind-separation
+r18-equality-structural-contents
+r18-equality-inequality-is-negation
+r18-identity-bearing-equality
+# filter
+stdlib-filter-list-basic
+stdlib-filter-list-no-match
+stdlib-filter-option-elements
+seq-compatible-filter-nonseq-error
+# map_keys / map_values
+map-keys
+map-values
+map-put-replace-existing-key-preserves-order
+map-remove-then-reinsert-appends-at-end
+r18-map-equal-keys-share-every-operation

@@ -1,0 +1,140 @@
+FAIL some-basic: expected {"exit_code":0,"stderr":"","stdout":"some(1)\n"}, got unsupported
+FAIL some-context: expected {"exit_code":0,"stderr":"","stdout":"some(42, {source: \"cache\"})\n"}, got unsupported
+FAIL some-non-map-context: expected {"exit_code":0,"stderr":"","stdout":"some(1, 2)\n"}, got unsupported
+FAIL some-nested: expected {"exit_code":0,"stderr":"","stdout":"some(some(1))\n"}, got unsupported
+FAIL some-of-nil: expected {"exit_code":0,"stderr":"","stdout":"some(none(\"nil\"))\n"}, got unsupported
+FAIL some-in-list: expected {"exit_code":0,"stderr":"","stdout":"[some(1), some(\"x\", {k: 1}), none(\"a\")]\n"}, got unsupported
+FAIL some-zero-arguments: expected {"exit_code":1,"stderr":"Error: some(...) expects 1 or 2 arguments\n","stdout":""}, got unsupported
+FAIL some-three-arguments: expected {"exit_code":1,"stderr":"Error: some(...) expects 1 or 2 arguments\n","stdout":""}, got unsupported
+FAIL some-predicates: expected {"exit_code":0,"stderr":"","stdout":"[true, false, false, true]\n"}, got unsupported
+FAIL some-display: expected {"exit_code":0,"stderr":"","stdout":"\"[1, x, true, none(\\\"missing-key\\\", {key: name}), some(ok)]\"\n"}, got unsupported
+FAIL some-debug-repr: expected {"exit_code":0,"stderr":"","stdout":"\"[some(\\\"x\\\"), false]\"\n"}, got unsupported
+FAIL nil-top-level: expected {"exit_code":0,"stderr":"","stdout":""}, got unsupported
+FAIL nil-assigned-print: expected {"exit_code":0,"stderr":"","stdout":""}, got unsupported
+FAIL nil-in-list: expected {"exit_code":0,"stderr":"","stdout":"[none(\"nil\")]\n"}, got unsupported
+FAIL nil-in-map-value: expected {"exit_code":0,"stderr":"","stdout":"{a: none(\"nil\")}\n"}, got unsupported
+FAIL nil-equality: expected {"exit_code":0,"stderr":"","stdout":"[true, false, true, true, true, true]\n"}, got unsupported
+FAIL nil-predicates: expected {"exit_code":0,"stderr":"","stdout":"[true, false]\n"}, got unsupported
+FAIL nil-unwrap-or: expected {"exit_code":0,"stderr":"","stdout":"7\n"}, got unsupported
+FAIL nil-function-return: expected {"exit_code":0,"stderr":"","stdout":"[none(\"nil\"), true]\n"}, got unsupported
+FAIL nil-ordinary-call-propagates: expected {"exit_code":0,"stderr":"","stdout":""}, got unsupported
+FAIL nil-raw-delivery: expected {"exit_code":0,"stderr":"","stdout":"true\n"}, got unsupported
+FAIL nil-none-pattern: expected {"exit_code":0,"stderr":"","stdout":"\"nil\"\n"}, got unsupported
+FAIL nil-in-callback: expected {"exit_code":0,"stderr":"","stdout":"[1, 0, 0]\n"}, got unsupported
+FAIL unwrap-or-some: expected {"exit_code":0,"stderr":"","stdout":"5\n"}, got unsupported
+FAIL unwrap-or-some-context: expected {"exit_code":0,"stderr":"","stdout":"5\n"}, got unsupported
+FAIL unwrap-or-nested: expected {"exit_code":0,"stderr":"","stdout":"some(3)\n"}, got unsupported
+FAIL unwrap-or-nil-default: expected {"exit_code":0,"stderr":"","stdout":"3\n"}, got unsupported
+FAIL unwrap-or-some-default-kept: expected {"exit_code":0,"stderr":"","stdout":"some(1)\n"}, got unsupported
+FAIL unwrap-or-err: expected {"exit_code":1,"stderr":"Error: unwrap_or expected an option value, received err\n","stdout":""}, got unsupported
+FAIL unwrap-or-int: expected {"exit_code":1,"stderr":"Error: unwrap_or expected an option value, received int\n","stdout":""}, got unsupported
+FAIL unwrap-or-string: expected {"exit_code":1,"stderr":"Error: unwrap_or expected an option value, received string\n","stdout":""}, got unsupported
+FAIL unwrap-or-list: expected {"exit_code":1,"stderr":"Error: unwrap_or expected an option value, received list\n","stdout":""}, got unsupported
+FAIL unwrap-or-map: expected {"exit_code":1,"stderr":"Error: unwrap_or expected an option value, received map\n","stdout":""}, got unsupported
+FAIL unwrap-or-symbol: expected {"exit_code":1,"stderr":"Error: unwrap_or expected an option value, received symbol\n","stdout":""}, got unsupported
+FAIL unwrap-or-represented: expected {"exit_code":1,"stderr":"Error: unwrap_or expected an option value, received represented\n","stdout":""}, got unsupported
+FAIL unwrap-or-pipeline-some: expected {"exit_code":0,"stderr":"","stdout":"5\n"}, got unsupported
+FAIL unwrap-or-pipeline-int: expected {"exit_code":1,"stderr":"Error: pipeline stage 1 failed in Value mode at unwrap_or(7) [<command>:1]: stage received int; unwrap_or expected an option value, received int\n","stdout":""}, got unsupported
+FAIL unwrap-or-map-option-elements: expected {"exit_code":0,"stderr":"","stdout":"[0, 2, 0]\n"}, got unsupported
+FAIL unwrap-or-reduce-none-elements: expected {"exit_code":0,"stderr":"","stdout":"4\n"}, got unsupported
+FAIL outcome-eq-kinds: expected {"exit_code":0,"stderr":"","stdout":"[true, false, false, false, false, false, false]\n"}, got unsupported
+FAIL outcome-eq-numeric-payload: expected {"exit_code":0,"stderr":"","stdout":"[true, true]\n"}, got unsupported
+FAIL outcome-eq-contexts: expected {"exit_code":0,"stderr":"","stdout":"[true, false, false, false]\n"}, got unsupported
+FAIL outcome-eq-none: expected {"exit_code":0,"stderr":"","stdout":"[true, false, false, true, false]\n"}, got ok {"exit_code":0,"stderr":"","stdout":"[false, false, false, false, false]\n"}
+FAIL outcome-eq-err: expected {"exit_code":0,"stderr":"","stdout":"[true, false, true, false]\n"}, got ok {"exit_code":0,"stderr":"","stdout":"[false, false, false, false]\n"}
+FAIL outcome-eq-inequality: expected {"exit_code":0,"stderr":"","stdout":"[false, true, false, true, true]\n"}, got unsupported
+FAIL outcome-eq-nested: expected {"exit_code":0,"stderr":"","stdout":"[true, true, true, true, false]\n"}, got unsupported
+FAIL outcome-eq-map-lookup-miss: expected {"exit_code":0,"stderr":"","stdout":"[true, true, true]\n"}, got unsupported
+FAIL outcome-eq-identity-bearing-payload: expected {"exit_code":0,"stderr":"","stdout":"[true, false]\n"}, got unsupported
+FAIL outcome-eq-filter-callback: expected {"exit_code":0,"stderr":"","stdout":"[some(1)]\n"}, got unsupported
+FAIL represented-eq-basic: expected {"exit_code":0,"stderr":"","stdout":"[true, false, false, false, false, true]\n"}, got ok {"exit_code":0,"stderr":"","stdout":"[false, false, false, false, false, true]\n"}
+FAIL represented-eq-numeric-payload: expected {"exit_code":0,"stderr":"","stdout":"true\n"}, got ok {"exit_code":0,"stderr":"","stdout":"false\n"}
+FAIL represented-eq-layers: expected {"exit_code":0,"stderr":"","stdout":"[true, false, false]\n"}, got ok {"exit_code":0,"stderr":"","stdout":"[false, false, false]\n"}
+FAIL represented-eq-in-collections: expected {"exit_code":0,"stderr":"","stdout":"[true, true, true]\n"}, got unsupported
+FAIL represented-eq-json-decode: expected {"exit_code":0,"stderr":"","stdout":"true\n"}, got ok {"exit_code":0,"stderr":"","stdout":"false\n"}
+FAIL length-lists: expected {"exit_code":0,"stderr":"","stdout":"[3, 0, 2, 2]\n"}, got unsupported
+FAIL length-pipeline: expected {"exit_code":0,"stderr":"","stdout":"3\n"}, got unsupported
+FAIL length-over-300-elements: expected {"exit_code":0,"stderr":"","stdout":"1000\n"}, got unsupported
+FAIL length-nil-propagates: expected {"exit_code":0,"stderr":"","stdout":""}, got unsupported
+FAIL length-non-list-int: expected {"exit_code":1,"stderr":"Error: No matching case for function length_acc/2 with arguments [1, 0]\n","stdout":""}, got unsupported
+FAIL length-non-list-string: expected {"exit_code":1,"stderr":"Error: No matching case for function length_acc/2 with arguments [\"abc\", 0]\n","stdout":""}, got unsupported
+FAIL length-non-list-map: expected {"exit_code":1,"stderr":"Error: No matching case for function length_acc/2 with arguments [{}, 0]\n","stdout":""}, got unsupported
+FAIL length-non-list-bool: expected {"exit_code":1,"stderr":"Error: No matching case for function length_acc/2 with arguments [true, 0]\n","stdout":""}, got unsupported
+FAIL length-non-list-symbol: expected {"exit_code":1,"stderr":"Error: No matching case for function length_acc/2 with arguments [x, 0]\n","stdout":""}, got unsupported
+FAIL length-non-list-outcome: expected {"exit_code":1,"stderr":"Error: No matching case for function length_acc/2 with arguments [some(1), 0]\n","stdout":""}, got unsupported
+FAIL length-non-list-err: expected {"exit_code":1,"stderr":"Error: No matching case for function length_acc/2 with arguments [err(\"x\"), 0]\n","stdout":""}, got unsupported
+FAIL length-non-list-bytes: expected {"exit_code":1,"stderr":"Error: No matching case for function length_acc/2 with arguments [<bytes 2>, 0]\n","stdout":""}, got unsupported
+FAIL length-non-list-decimal: expected {"exit_code":1,"stderr":"Error: No matching case for function length_acc/2 with arguments [1.5, 0]\n","stdout":""}, got unsupported
+FAIL length-non-list-pipeline: expected {"exit_code":1,"stderr":"Error: pipeline stage 1 failed in Value mode at length [<command>:1]: stage received string; No matching case for function length_acc/2 with arguments [\"abc\", 0]\n","stdout":""}, got unsupported
+FAIL filter-list-basic: expected {"exit_code":0,"stderr":"","stdout":"[2, 4]\n"}, got unsupported
+FAIL filter-list-no-match: expected {"exit_code":0,"stderr":"","stdout":"[]\n"}, got unsupported
+FAIL filter-list-empty: expected {"exit_code":0,"stderr":"","stdout":"[]\n"}, got unsupported
+FAIL filter-list-direct: expected {"exit_code":0,"stderr":"","stdout":"[2, 3]\n"}, got unsupported
+FAIL filter-only-boolean-true-keeps: expected {"exit_code":0,"stderr":"","stdout":"[true, true]\n"}, got unsupported
+FAIL filter-non-boolean-verdict-drops: expected {"exit_code":0,"stderr":"","stdout":"[]\n"}, got unsupported
+FAIL filter-option-elements: expected {"exit_code":0,"stderr":"","stdout":"[some(1), some(3)]\n"}, got unsupported
+FAIL filter-raw-delivery-of-none: expected {"exit_code":0,"stderr":"","stdout":"[none(\"x\")]\n"}, got unsupported
+FAIL filter-absence-or-err-verdict-drops: expected {"exit_code":0,"stderr":"","stdout":"[]\n"}, got unsupported
+FAIL filter-callback-order: expected {"exit_code":0,"stderr":"","stdout":"1\n2\n[1, 2]\n"}, got unsupported
+FAIL filter-callback-error-propagates: expected {"exit_code":1,"stderr":"Error: exact division by zero\n","stdout":""}, got unsupported
+FAIL filter-nil-source-propagates: expected {"exit_code":0,"stderr":"","stdout":""}, got unsupported
+FAIL filter-non-seq-int: expected {"exit_code":1,"stderr":"Error: pipeline stage 1 failed in Value mode at filter((x) -> ...) [<command>:1]: stage received int; filter expected a Seq-compatible value (list or Flow); received int.\n","stdout":""}, got unsupported
+FAIL filter-non-seq-direct-string: expected {"exit_code":1,"stderr":"Error: filter expected a Seq-compatible value (list or Flow); received string.\n","stdout":""}, got unsupported
+FAIL filter-non-seq-direct-map: expected {"exit_code":1,"stderr":"Error: filter expected a Seq-compatible value (list or Flow); received map.\n","stdout":""}, got unsupported
+FAIL map-keys-basic: expected {"exit_code":0,"stderr":"","stdout":"[\"a\", \"b\"]\n"}, got unsupported
+FAIL map-values-basic: expected {"exit_code":0,"stderr":"","stdout":"[1, 2]\n"}, got unsupported
+FAIL map-keys-values-empty: expected {"exit_code":0,"stderr":"","stdout":"[[], []]\n"}, got unsupported
+FAIL map-keys-literal-order: expected {"exit_code":0,"stderr":"","stdout":"[[\"a\", \"b\"], [1, 2]]\n"}, got unsupported
+FAIL map-keys-original-key-kinds: expected {"exit_code":0,"stderr":"","stdout":"[[1, \"b\"], [\"one\", \"two\"], [1.0, \"b\"], [k], [true]]\n"}, got unsupported
+FAIL map-keys-replacement-keeps-position: expected {"exit_code":0,"stderr":"","stdout":"[\"a\", \"b\", \"c\"]\n"}, got unsupported
+FAIL map-keys-remove-reinsert: expected {"exit_code":0,"stderr":"","stdout":"[\"b\", \"a\"]\n"}, got unsupported
+FAIL map-values-nil-value: expected {"exit_code":0,"stderr":"","stdout":"[none(\"nil\")]\n"}, got unsupported
+FAIL map-keys-nil-propagates: expected {"exit_code":0,"stderr":"","stdout":"none(\"a\")\n"}, got unsupported
+FAIL map-keys-non-map-int: expected {"exit_code":1,"stderr":"Error: map_items expected a map as first argument, received int\n","stdout":""}, got unsupported
+FAIL map-keys-non-map-string: expected {"exit_code":1,"stderr":"Error: map_items expected a map as first argument, received string\n","stdout":""}, got unsupported
+FAIL map-keys-non-map-list: expected {"exit_code":1,"stderr":"Error: map_items expected a map as first argument, received list\n","stdout":""}, got unsupported
+FAIL map-values-non-map-err: expected {"exit_code":1,"stderr":"Error: map_items expected a map as first argument, received err\n","stdout":""}, got unsupported
+FAIL each-non-seq-decimal: expected {"exit_code":1,"stderr":"Error: each expected a Seq-compatible value (list or Flow); received decimal.\n","stdout":""}, got unsupported
+FAIL each-non-seq-rational: expected {"exit_code":1,"stderr":"Error: each expected a Seq-compatible value (list or Flow); received rational.\n","stdout":""}, got unsupported
+FAIL each-non-seq-float64: expected {"exit_code":1,"stderr":"Error: each expected a Seq-compatible value (list or Flow); received float.\n","stdout":""}, got unsupported
+FAIL each-non-seq-bytes: expected {"exit_code":1,"stderr":"Error: each expected a Seq-compatible value (list or Flow); received bytes.\n","stdout":""}, got unsupported
+FAIL each-non-seq-err: expected {"exit_code":1,"stderr":"Error: each expected a Seq-compatible value (list or Flow); received err.\n","stdout":""}, got unsupported
+FAIL each-non-seq-some: expected {"exit_code":1,"stderr":"Error: each expected a Seq-compatible value (list or Flow); received some(int).\n","stdout":""}, got unsupported
+FAIL each-non-seq-function: expected {"exit_code":1,"stderr":"Error: each expected a Seq-compatible value (list or Flow); received function.\n","stdout":""}, got unsupported
+FAIL each-non-seq-ref: expected {"exit_code":1,"stderr":"Error: each expected a Seq-compatible value (list or Flow); received ref.\n","stdout":""}, got unsupported
+FAIL each-non-seq-cell: expected {"exit_code":1,"stderr":"Error: each expected a Seq-compatible value (list or Flow); received GeniaCell.\n","stdout":""}, got unsupported
+FAIL each-non-seq-represented: expected {"exit_code":1,"stderr":"Error: each expected a Seq-compatible value (list or Flow); received represented.\n","stdout":""}, got unsupported
+FAIL each-non-seq-decimal-pipeline: expected {"exit_code":1,"stderr":"Error: pipeline stage 1 failed in Value mode at each((x) -> ...) [<command>:1]: stage received decimal; each expected a Seq-compatible value (list or Flow); received decimal.\n","stdout":""}, got unsupported
+FAIL each-non-seq-bytes-pipeline: expected {"exit_code":1,"stderr":"Error: pipeline stage 1 failed in Value mode at each((x) -> ...) [<command>:1]: stage received bytes; each expected a Seq-compatible value (list or Flow); received bytes.\n","stdout":""}, got unsupported
+FAIL each-non-seq-ref-pipeline: expected {"exit_code":1,"stderr":"Error: pipeline stage 1 failed in Value mode at each((x) -> ...) [<command>:1]: stage received ref; each expected a Seq-compatible value (list or Flow); received ref.\n","stdout":""}, got unsupported
+FAIL each-non-seq-nil-propagates: expected {"exit_code":0,"stderr":"","stdout":""}, got unsupported
+FAIL scan-non-seq-decimal: expected {"exit_code":1,"stderr":"Error: scan expected a Seq-compatible value (list or Flow); received decimal.\n","stdout":""}, got unsupported
+FAIL scan-non-seq-rational: expected {"exit_code":1,"stderr":"Error: scan expected a Seq-compatible value (list or Flow); received rational.\n","stdout":""}, got unsupported
+FAIL scan-non-seq-float64: expected {"exit_code":1,"stderr":"Error: scan expected a Seq-compatible value (list or Flow); received float.\n","stdout":""}, got unsupported
+FAIL scan-non-seq-bytes: expected {"exit_code":1,"stderr":"Error: scan expected a Seq-compatible value (list or Flow); received bytes.\n","stdout":""}, got unsupported
+FAIL scan-non-seq-err: expected {"exit_code":1,"stderr":"Error: scan expected a Seq-compatible value (list or Flow); received err.\n","stdout":""}, got unsupported
+FAIL scan-non-seq-some: expected {"exit_code":1,"stderr":"Error: scan expected a Seq-compatible value (list or Flow); received some(int).\n","stdout":""}, got unsupported
+FAIL scan-non-seq-function: expected {"exit_code":1,"stderr":"Error: scan expected a Seq-compatible value (list or Flow); received function.\n","stdout":""}, got unsupported
+FAIL scan-non-seq-ref: expected {"exit_code":1,"stderr":"Error: scan expected a Seq-compatible value (list or Flow); received ref.\n","stdout":""}, got unsupported
+FAIL scan-non-seq-cell: expected {"exit_code":1,"stderr":"Error: scan expected a Seq-compatible value (list or Flow); received GeniaCell.\n","stdout":""}, got unsupported
+FAIL scan-non-seq-represented: expected {"exit_code":1,"stderr":"Error: scan expected a Seq-compatible value (list or Flow); received represented.\n","stdout":""}, got unsupported
+FAIL scan-non-seq-float64-pipeline: expected {"exit_code":1,"stderr":"Error: pipeline stage 1 failed in Value mode at scan((s, x) -> ..., 0) [<command>:1]: stage received float; scan expected a Seq-compatible value (list or Flow); received float.\n","stdout":""}, got unsupported
+FAIL scan-non-seq-nil-propagates: expected {"exit_code":0,"stderr":"","stdout":""}, got unsupported
+FAIL f1-json-decode-symbol: expected {"exit_code":1,"stderr":"Error: json_decode expected string or bytes, received symbol\n","stdout":""}, got ok {"exit_code":1,"stderr":"Error: json_decode expected string or bytes, received value\n","stdout":""}
+FAIL f1-json-decode-symbol-keyword-name: expected {"exit_code":1,"stderr":"Error: json_decode expected string or bytes, received symbol\n","stdout":""}, got ok {"exit_code":1,"stderr":"Error: json_decode expected string or bytes, received value\n","stdout":""}
+FAIL f1-json-decode-some: expected {"exit_code":1,"stderr":"Error: json_decode expected string or bytes, received some(int)\n","stdout":""}, got unsupported
+FAIL f1-json-decode-err: expected {"exit_code":1,"stderr":"Error: json_decode expected string or bytes, received err\n","stdout":""}, got ok {"exit_code":1,"stderr":"Error: json_decode expected string or bytes, received value\n","stdout":""}
+FAIL f1-json-decode-function: expected {"exit_code":1,"stderr":"Error: json_decode expected string or bytes, received function\n","stdout":""}, got ok {"exit_code":1,"stderr":"Error: json_decode expected string or bytes, received value\n","stdout":""}
+FAIL f1-json-decode-represented: expected {"exit_code":1,"stderr":"Error: json_decode expected string or bytes, received represented\n","stdout":""}, got ok {"exit_code":1,"stderr":"Error: json_decode expected string or bytes, received value\n","stdout":""}
+FAIL f2-map-get-miss-integer: expected {"exit_code":0,"stderr":"","stdout":"none(\"missing-key\", {key: 5})\n"}, got unsupported
+FAIL f2-map-get-miss-negative-integer: expected {"exit_code":0,"stderr":"","stdout":"none(\"missing-key\", {key: -3})\n"}, got unsupported
+FAIL f2-map-get-miss-string: expected {"exit_code":0,"stderr":"","stdout":"none(\"missing-key\", {key: \"zz\"})\n"}, got unsupported
+FAIL f2-map-get-miss-empty-string: expected {"exit_code":0,"stderr":"","stdout":"none(\"missing-key\", {key: \"\"})\n"}, got unsupported
+FAIL f2-map-get-miss-boolean: expected {"exit_code":0,"stderr":"","stdout":"none(\"missing-key\", {key: true})\n"}, got unsupported
+FAIL f2-map-get-miss-decimal-preserves-spelling: expected {"exit_code":0,"stderr":"","stdout":"none(\"missing-key\", {key: 2.5})\n"}, got unsupported
+FAIL f2-map-get-miss-rational: expected {"exit_code":0,"stderr":"","stdout":"none(\"missing-key\", {key: 5/3})\n"}, got unsupported
+FAIL f2-map-get-miss-float64: expected {"exit_code":0,"stderr":"","stdout":"none(\"missing-key\", {key: float64(1.5)})\n"}, got unsupported
+FAIL f2-map-get-miss-vs-hit-numeric-bridge: expected {"exit_code":0,"stderr":"","stdout":"[\"one\", none(\"missing-key\", {key: 2}), none(\"missing-key\", {key: 2.5}), none(\"missing-key\", {key: 1.25}), none(\"missing-key\", {key: true}), none(\"missing-key\", {key: \"zz\"}), none(\"missing-key\", {key: q})]\n"}, got unsupported
+FAIL f2-map-get-consistent-with-get: expected {"exit_code":0,"stderr":"","stdout":"[true, true, true, true, true, true, true]\n"}, got unsupported
+FAIL f2-map-get-miss-context-pattern: expected {"exit_code":0,"stderr":"","stdout":"[[\"missing-key\", 7], [\"missing-key\", \"7\"], [\"missing-key\", k]]\n"}, got unsupported
+FAIL f2-map-get-miss-composes: expected {"exit_code":0,"stderr":"","stdout":"[0, true]\n"}, got unsupported

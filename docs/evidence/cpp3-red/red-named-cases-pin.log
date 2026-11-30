@@ -1,0 +1,23 @@
+unsupported  format-display-option-some
+unsupported  map-keys
+unsupported  map-put-replace-existing-key-preserves-order
+unsupported  map-remove-then-reinsert-appends-at-end
+unsupported  map-values
+unsupported  option-some-render-basic
+unsupported  outcome-some-context-render
+unsupported  r18-equality-inequality-is-negation
+unsupported  r18-equality-kind-separation
+unsupported  r18-equality-structural-contents
+unsupported  r18-identity-bearing-equality
+unsupported  r18-map-equal-keys-share-every-operation
+unsupported  representation-debug-repr-values
+unsupported  representation-display-values
+unsupported  seq-compatible-filter-nonseq-error
+unsupported  stdlib-filter-list-basic
+unsupported  stdlib-filter-list-no-match
+unsupported  stdlib-filter-option-elements
+unsupported  stdlib-map-option-elements
+unsupported  stdlib-reduce-none-elements
+unsupported  error-outcome-some-invalid-arity
+unsupported  error-outcome-some-zero-arg
+SUMMARY {"unsupported": 22} cases 22
