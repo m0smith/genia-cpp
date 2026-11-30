@@ -1,0 +1,109 @@
+# Pre-fix differential: Python reference vs the unchanged CPP-3 candidate
+# reference host: genia-2026 86e8ae3095cdb653d790bfca035e83ee192f2dba (python3 hosts.python.adapter run_eval_subprocess)
+# C++ host: genia-cpp 63c5d584b1c97506718eab457daa1895aa46c8f9 built from src/ unmodified
+# 'WRONG ANSWER' = C++ status ok and its observable output differs from the reference.
+
+## closure forms x natives, Some piped (probe3)
+represent             named   ref=some(<represented>)                                     cpp=unsupported:
+represent             lambda  ref=some(<represented>)                                     cpp=unsupported:
+represent             open    ref=some(<represented>)                                     cpp=unsupported:
+represent             alias   ref=some(<represented>)                                     cpp=unsupported:
+representation_match  named   ref=none("representation-mismatch")                         cpp=unsupported:
+representation_match  lambda  ref=none("representation-mismatch")                         cpp=unsupported:
+representation_match  open    ref=none("representation-mismatch")                         cpp=unsupported:
+representation_match  alias   ref=none("representation-mismatch")                         cpp=unsupported:
+display               named   ref="some(1)"                                               cpp=ok:"some(1)"
+display               lambda  ref=some("1")                                               cpp=ok:"some(1)"  <== WRONG ANSWER
+display               open    ref="some(1)"                                               cpp=ok:"some(1)"
+display               alias   ref=some("1")                                               cpp=ok:"some(1)"  <== WRONG ANSWER
+debug_repr            named   ref="some(1)"                                               cpp=unsupported:
+debug_repr            lambda  ref=some("1")                                               cpp=unsupported:
+debug_repr            open    ref="some(1)"                                               cpp=unsupported:
+debug_repr            alias   ref=some("1")                                               cpp=unsupported:
+none?                 named   ref=false                                                   cpp=ok:false
+none?                 lambda  ref=false                                                   cpp=ok:false
+none?                 open    ref=false                                                   cpp=ok:false
+none?                 alias   ref=false                                                   cpp=ok:false
+some?                 named   ref=true                                                    cpp=ok:true
+some?                 lambda  ref=true                                                    cpp=ok:true
+some?                 open    ref=true                                                    cpp=ok:true
+some?                 alias   ref=true                                                    cpp=ok:true
+unwrap_or             named   ref=1                                                       cpp=ok:1
+unwrap_or             lambda  ref=1                                                       cpp=ok:1
+unwrap_or             open    ref=1                                                       cpp=ok:1
+unwrap_or             alias   ref=1                                                       cpp=ok:1
+json_encode           named   ref=some("1", {kind: json, operation: encode, status: encoded, reason: encoded}) cpp=unsupported:
+json_encode           lambda  ref=some("1", {kind: json, operation: encode, status: encoded, reason: encoded}) cpp=unsupported:
+json_encode           open    ref=some("1", {kind: json, operation: encode, status: encoded, reason: encoded}) cpp=unsupported:
+json_encode           alias   ref=some("1", {kind: json, operation: encode, status: encoded, reason: encoded}) cpp=unsupported:
+json_decode           named   ref=Error: pipeline stage 1 failed in Value mode at f [<command>:2]: pipeline value was some(int) (auto-unwrapped); json_dec cpp=unsupported:
+json_decode           lambda  ref=Error: pipeline stage 1 failed in Value mode at (x) -> ... [<command>:1]: pipeline value was some(int) (auto-unwrapped); cpp=unsupported:
+json_decode           open    ref=Error: pipeline stage 1 failed in Value mode at f [<command>:2]: pipeline value was some(int) (auto-unwrapped); json_dec cpp=unsupported:
+json_decode           alias   ref=Error: pipeline stage 1 failed in Value mode at g [<command>:2]: pipeline value was some(int) (auto-unwrapped); json_dec cpp=unsupported:
+err                   named   ref=err("e", 1)                                             cpp=unsupported:
+err                   lambda  ref=err("e", 1)                                             cpp=unsupported:
+err                   open    ref=err("e", 1)                                             cpp=unsupported:
+err                   alias   ref=err("e", 1)                                             cpp=unsupported:
+null?                 named   ref=false                                                   cpp=unsupported:
+null?                 lambda  ref=false                                                   cpp=unsupported:
+null?                 open    ref=false                                                   cpp=unsupported:
+null?                 alias   ref=false                                                   cpp=unsupported:
+pair?                 named   ref=false                                                   cpp=unsupported:
+pair?                 lambda  ref=false                                                   cpp=unsupported:
+pair?                 open    ref=false                                                   cpp=unsupported:
+pair?                 alias   ref=false                                                   cpp=unsupported:
+or_else               named   ref=1                                                       cpp=unsupported:
+or_else               lambda  ref=1                                                       cpp=unsupported:
+or_else               open    ref=1                                                       cpp=unsupported:
+or_else               alias   ref=1                                                       cpp=unsupported:
+map_some              named   ref=some(1)                                                 cpp=unsupported:
+map_some              lambda  ref=some(1)                                                 cpp=unsupported:
+map_some              open    ref=some(1)                                                 cpp=unsupported:
+map_some              alias   ref=some(1)                                                 cpp=unsupported:
+cons                  named   ref=(1 . some(1))                                           cpp=unsupported:
+cons                  lambda  ref=(1 . some(1))                                           cpp=unsupported:
+cons                  open    ref=(1 . some(1))                                           cpp=unsupported:
+cons                  alias   ref=(1 . some(1))                                           cpp=unsupported:
+inspect               named   ref=some(1)|some(1)                                         cpp=unsupported:
+inspect               lambda  ref=some(1)|some(1)                                         cpp=unsupported:
+inspect               open    ref=some(1)|some(1)                                         cpp=unsupported:
+inspect               alias   ref=some(1)|some(1)                                         cpp=unsupported:
+get                   named   ref=Error: pipeline stage 1 failed in Value mode at f [<command>:2]: pipeline value was some(int) (auto-unwrapped); get expe cpp=unsupported:
+get                   lambda  ref=Error: pipeline stage 1 failed in Value mode at (x) -> ... [<command>:1]: pipeline value was some(int) (auto-unwrapped); cpp=unsupported:
+get                   open    ref=Error: pipeline stage 1 failed in Value mode at f [<command>:2]: pipeline value was some(int) (auto-unwrapped); get expe cpp=unsupported:
+get                   alias   ref=Error: pipeline stage 1 failed in Value mode at g [<command>:2]: pipeline value was some(int) (auto-unwrapped); get expe cpp=unsupported:
+map_put               named   ref=Error: pipeline stage 1 failed in Value mode at f [<command>:2]: pipeline value was some(int) (auto-unwrapped); map_put  cpp=unsupported:
+map_put               lambda  ref=Error: pipeline stage 1 failed in Value mode at (x) -> ... [<command>:1]: pipeline value was some(int) (auto-unwrapped); cpp=unsupported:
+map_put               open    ref=Error: pipeline stage 1 failed in Value mode at f [<command>:2]: pipeline value was some(int) (auto-unwrapped); map_put  cpp=unsupported:
+map_put               alias   ref=Error: pipeline stage 1 failed in Value mode at g [<command>:2]: pipeline value was some(int) (auto-unwrapped); map_put  cpp=unsupported:
+reduce                named   ref=Error: pipeline stage 1 failed in Value mode at f [<command>:2]: pipeline value was some(int) (auto-unwrapped); reduce e cpp=ok:  <== WRONG ANSWER
+reduce                lambda  ref=Error: pipeline stage 1 failed in Value mode at (x) -> ... [<command>:1]: pipeline value was some(int) (auto-unwrapped); cpp=unsupported:
+reduce                open    ref=Error: pipeline stage 1 failed in Value mode at f [<command>:2]: pipeline value was some(int) (auto-unwrapped); reduce e cpp=ok:  <== WRONG ANSWER
+reduce                alias   ref=Error: pipeline stage 1 failed in Value mode at g [<command>:2]: pipeline value was some(int) (auto-unwrapped); reduce e cpp=ok:  <== WRONG ANSWER
+wrong answers: 5
+
+## state-dependent and alias paths (probe4)
+direct-call-represent        ref=<represented>                      cpp=('ok', '<represented>')
+repr-lambda-fresh            ref=some(<represented>)                cpp=('unsupported', '')
+repr-lambda-after-use        ref=some(<represented>)                cpp=('unsupported', '')
+repr-named-after-use         ref=some(<represented>)                cpp=('unsupported', '')
+repr-alias-native            ref=some(<represented>)                cpp=('unsupported', '')
+repr-alias-native-named      ref=some(<represented>)                cpp=('unsupported', '')
+rm-lambda-after-use          ref=some(1)                            cpp=('unsupported', '')
+rm-alias-named               ref=some(1)                            cpp=('unsupported', '')
+display-lambda-after-use     ref=some("1")                          cpp=('ok', '"some(1)"')
+display-named-fresh          ref="some(1)"                          cpp=('ok', '"some(1)"')
+display-alias-native         ref=some("1")                          cpp=('unsupported', '')
+display-alias-native-named   ref="some(1)"                          cpp=('unsupported', '')
+
+## None-admission side and call-shaped stages (probe5)
+none-display-lambda                ref=none("a")                          cpp=('ok', '"none(\\"a\\")"')
+none-display-named                 ref="none(\"a\")"                      cpp=('ok', '"none(\\"a\\")"')
+none-display-open                  ref="none(\"a\")"                      cpp=('ok', '"none(\\"a\\")"')
+none-display-pipe-lambda           ref=none("a")                          cpp=('ok', 'none("a")')
+none-nonep-lambda                  ref=true                               cpp=('ok', 'true')
+some-display-lambda-twoarg-stage   ref=some("1")                          cpp=('ok', '"some(1)"')
+some-display-lambda-grouped        ref=some("1")                          cpp=('ok', '"some(1)"')
+some-display-call-stage-named      ref="some(1)"                          cpp=('ok', '"some(1)"')
+some-display-call-stage-lambda     ref=some("1")                          cpp=('ok', '"some(1)"')
+some-none?-lambda                  ref=false                              cpp=('ok', 'false')

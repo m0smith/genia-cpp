@@ -1717,5 +1717,284 @@
   "stdout": "",
   "stderr": "Error: maximum recursion depth exceeded\n",
   "exit_code": 1
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-named",
+  "source": "f(x) = represent(\"a\", x)\nsome(1) |> f",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-lambda",
+  "source": "some(1) |> ((x) -> represent(\"a\", x))",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-lambda-alias",
+  "source": "g = (x) -> represent(\"a\", x)\nsome(1) |> g",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-open",
+  "source": "open f(x) = represent(\"a\", x)\nsome(1) |> f",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-call-stage",
+  "source": "f(a, x) = represent(a, x)\nsome(1) |> f(\"a\")",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-after-use",
+  "source": "y = represent(\"a\", 1)\nsome(1) |> ((x) -> represent(\"a\", x))",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-represent-native-alias",
+  "source": "g = represent\nf(x) = g(\"a\", x)\nsome(1) |> f",
+  "cpp": "unsupported",
+  "stdout": "some(<represented>)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-representation-match-named",
+  "source": "f(x) = representation_match(\"a\", x)\nsome(represent(\"a\", 1)) |> f",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-representation-match-lambda",
+  "source": "some(represent(\"a\", 1)) |> ((x) -> representation_match(\"a\", x))",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-representation-match-open",
+  "source": "open f(x) = representation_match(\"a\", x)\nsome(represent(\"a\", 1)) |> f",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-representation-match-call-stage",
+  "source": "f(a, x) = representation_match(a, x)\nsome(represent(\"a\", 1)) |> f(\"a\")",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-representation-match-native-alias",
+  "source": "g = representation_match\nf(x) = g(\"a\", x)\nsome(represent(\"a\", 1)) |> f",
+  "cpp": "unsupported",
+  "stdout": "some(1)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-lambda-stage",
+  "source": "some(1) |> ((x) -> display(x))",
+  "cpp": "unsupported",
+  "stdout": "some(\"1\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-lambda-alias",
+  "source": "g = (x) -> display(x)\nsome(1) |> g",
+  "cpp": "unsupported",
+  "stdout": "some(\"1\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-lambda-call-stage",
+  "source": "g = (a, x) -> display(x)\nsome(1) |> g(0)",
+  "cpp": "unsupported",
+  "stdout": "some(\"1\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-lambda-after-use",
+  "source": "y = display(1)\nsome(1) |> ((x) -> display(x))",
+  "cpp": "unsupported",
+  "stdout": "some(\"1\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-lambda-nested-group",
+  "source": "some(1) |> (((x) -> display(x)))",
+  "cpp": "unsupported",
+  "stdout": "some(\"1\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-named-is-some-aware",
+  "source": "f(x) = display(x)\nsome(1) |> f",
+  "cpp": "match",
+  "stdout": "\"some(1)\"\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-open-is-some-aware",
+  "source": "open f(x) = display(x)\nsome(1) |> f",
+  "cpp": "match",
+  "stdout": "\"some(1)\"\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-display-call-stage-named-is-some-aware",
+  "source": "f(a, x) = display(x)\nsome(1) |> f(0)",
+  "cpp": "match",
+  "stdout": "\"some(1)\"\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-public-name-lambda-none-predicate",
+  "source": "some(1) |> ((x) -> none?(x))",
+  "cpp": "match",
+  "stdout": "false\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-public-name-lambda-some-predicate",
+  "source": "some(1) |> ((x) -> some?(x))",
+  "cpp": "match",
+  "stdout": "true\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-public-name-lambda-unwrap-or",
+  "source": "some(1) |> ((x) -> unwrap_or(0, x))",
+  "cpp": "match",
+  "stdout": "1\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-public-name-named-unwrap-or",
+  "source": "f(x) = unwrap_or(0, x)\nsome(1) |> f",
+  "cpp": "match",
+  "stdout": "1\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-public-name-alias-lambda",
+  "source": "g = (x) -> some?(x)\nsome(1) |> g",
+  "cpp": "match",
+  "stdout": "true\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-none-display-named",
+  "source": "f(x) = display(x)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "\"none(\\\"a\\\")\"\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-none-display-open",
+  "source": "open f(x) = display(x)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "\"none(\\\"a\\\")\"\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-none-public-name-lambda",
+  "source": "f = (x) -> none?(x)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "true\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-none-public-name-pipeline",
+  "source": "none(\"a\") |> ((x) -> none?(x))",
+  "cpp": "match",
+  "stdout": "none(\"a\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-none-represent-lambda-propagates",
+  "source": "f = (x) -> represent(\"a\", x)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "none(\"a\")\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "review2",
+  "id": "c1-none-represent-named-propagates",
+  "source": "f(x) = represent(\"a\", x)\nf(none(\"a\"))",
+  "cpp": "match",
+  "stdout": "none(\"a\")\n",
+  "stderr": "",
+  "exit_code": 0
  }
 ]

@@ -241,6 +241,53 @@ CASES: list[tuple[str, str, str, str]] = [
     ("review", "b6-native-reference-filter", "length(filter((f) -> f == length, [length, map_keys]))", "match"),
     ("review", "n2-some-pattern-missing-context", "g = (some(x, c)) -> [x, c]\ng(some(5))", "match"),
     ("review", "n1-deep-some-equality-is-bounded", "x = evolve(1, (x) -> some(x)) |> drop(100000) |> take(1) |> collect\nx == x", "unsupported"),
+    # --- second independent review, finding C-1: Some admission by delegation ------
+    # The reference classifies a closure that ends in a call to an Option-aware callee
+    # (`callable.py` `_body_delegates_to_option_aware`). A named or open function
+    # consults its closure environment for natives carrying an awareness flag; an
+    # anonymous lambda is classified from its body alone, so only the public Option-aware
+    # name set counts. Neither `represent` nor `representation_match` is in that set or
+    # bound in the closure environment, so delegating to them is never Some-aware: the
+    # reference unwraps the Some, calls the stage and re-wraps. This host does not lift,
+    # so those stages must stay honestly `unsupported`.
+    ("review2", "c1-represent-named", 'f(x) = represent("a", x)\nsome(1) |> f', "unsupported"),
+    ("review2", "c1-represent-lambda", 'some(1) |> ((x) -> represent("a", x))', "unsupported"),
+    ("review2", "c1-represent-lambda-alias", 'g = (x) -> represent("a", x)\nsome(1) |> g', "unsupported"),
+    ("review2", "c1-represent-open", 'open f(x) = represent("a", x)\nsome(1) |> f', "unsupported"),
+    ("review2", "c1-represent-call-stage", 'f(a, x) = represent(a, x)\nsome(1) |> f("a")', "unsupported"),
+    ("review2", "c1-represent-after-use", 'y = represent("a", 1)\nsome(1) |> ((x) -> represent("a", x))', "unsupported"),
+    ("review2", "c1-represent-native-alias", 'g = represent\nf(x) = g("a", x)\nsome(1) |> f', "unsupported"),
+    ("review2", "c1-representation-match-named", 'f(x) = representation_match("a", x)\nsome(represent("a", 1)) |> f', "unsupported"),
+    ("review2", "c1-representation-match-lambda", 'some(represent("a", 1)) |> ((x) -> representation_match("a", x))', "unsupported"),
+    ("review2", "c1-representation-match-open", 'open f(x) = representation_match("a", x)\nsome(represent("a", 1)) |> f', "unsupported"),
+    ("review2", "c1-representation-match-call-stage", 'f(a, x) = representation_match(a, x)\nsome(represent("a", 1)) |> f("a")', "unsupported"),
+    ("review2", "c1-representation-match-native-alias", 'g = representation_match\nf(x) = g("a", x)\nsome(represent("a", 1)) |> f', "unsupported"),
+    # `display` is a registered native that the reference counts for a named or open
+    # function only; a lambda delegating to it is not Some-aware (reference `some("1")`),
+    # yet this host handed the lambda the Some unchanged and answered `"some(1)"`.
+    ("review2", "c1-display-lambda-stage", 'some(1) |> ((x) -> display(x))', "unsupported"),
+    ("review2", "c1-display-lambda-alias", 'g = (x) -> display(x)\nsome(1) |> g', "unsupported"),
+    ("review2", "c1-display-lambda-call-stage", 'g = (a, x) -> display(x)\nsome(1) |> g(0)', "unsupported"),
+    ("review2", "c1-display-lambda-after-use", 'y = display(1)\nsome(1) |> ((x) -> display(x))', "unsupported"),
+    ("review2", "c1-display-lambda-nested-group", 'some(1) |> (((x) -> display(x)))', "unsupported"),
+    # Controls that already matched the reference and must keep matching: a named or open
+    # function delegating to a registered native is Some-aware, and so is a lambda that
+    # delegates to a public Option-aware name.
+    ("review2", "c1-display-named-is-some-aware", 'f(x) = display(x)\nsome(1) |> f', "match"),
+    ("review2", "c1-display-open-is-some-aware", 'open f(x) = display(x)\nsome(1) |> f', "match"),
+    ("review2", "c1-display-call-stage-named-is-some-aware", 'f(a, x) = display(x)\nsome(1) |> f(0)', "match"),
+    ("review2", "c1-public-name-lambda-none-predicate", 'some(1) |> ((x) -> none?(x))', "match"),
+    ("review2", "c1-public-name-lambda-some-predicate", 'some(1) |> ((x) -> some?(x))', "match"),
+    ("review2", "c1-public-name-lambda-unwrap-or", 'some(1) |> ((x) -> unwrap_or(0, x))', "match"),
+    ("review2", "c1-public-name-named-unwrap-or", 'f(x) = unwrap_or(0, x)\nsome(1) |> f', "match"),
+    ("review2", "c1-public-name-alias-lambda", 'g = (x) -> some?(x)\nsome(1) |> g', "match"),
+    # None admission is a separate path and is deliberately unchanged by this correction.
+    ("review2", "c1-none-display-named", 'f(x) = display(x)\nf(none("a"))', "match"),
+    ("review2", "c1-none-display-open", 'open f(x) = display(x)\nf(none("a"))', "match"),
+    ("review2", "c1-none-public-name-lambda", 'f = (x) -> none?(x)\nf(none("a"))', "match"),
+    ("review2", "c1-none-public-name-pipeline", 'none("a") |> ((x) -> none?(x))', "match"),
+    ("review2", "c1-none-represent-lambda-propagates", 'f = (x) -> represent("a", x)\nf(none("a"))', "match"),
+    ("review2", "c1-none-represent-named-propagates", 'f(x) = represent("a", x)\nf(none("a"))', "match"),
 ]
 
 

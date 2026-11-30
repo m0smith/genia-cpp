@@ -1,0 +1,5 @@
+FAIL c1-display-lambda-stage: expected unsupported, got ok {"exit_code":0,"stderr":"","stdout":"\"some(1)\"\n"}
+FAIL c1-display-lambda-alias: expected unsupported, got ok {"exit_code":0,"stderr":"","stdout":"\"some(1)\"\n"}
+FAIL c1-display-lambda-call-stage: expected unsupported, got ok {"exit_code":0,"stderr":"","stdout":"\"some(1)\"\n"}
+FAIL c1-display-lambda-after-use: expected unsupported, got ok {"exit_code":0,"stderr":"","stdout":"\"some(1)\"\n"}
+FAIL c1-display-lambda-nested-group: expected unsupported, got ok {"exit_code":0,"stderr":"","stdout":"\"some(1)\"\n"}
