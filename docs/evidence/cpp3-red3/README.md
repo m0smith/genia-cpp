@@ -66,3 +66,16 @@ The first differential script compared only the C++ `stdout` with the reference'
 stdout plus stderr, which flagged four `reduce` rows as wrong answers. Re-run with both
 streams the C++ output equals the reference diagnostic, so those rows are not defects. The
 `WRONG ANSWER` markers on `reduce` rows in `pre-fix-differential.txt` are that artifact.
+
+## After the correction (GREEN `48b8b19`)
+
+| Check | Result |
+|---|---|
+| `genia-cpp3-check` | every group passes, `review2: 31/31` (was 26/31). The 12 `represent`/`representation_match` guards, the controls and the absence-admission cases are unchanged. |
+| `post-fix-differential.txt` | differs from `pre-fix-differential.txt` only on lambda-delegating-to-`display` rows, which moved from a wrong `ok` to `unsupported`. |
+| `generated-differential.py` / `generated-differential-result.json` | 26,460 generated programs (closure form x delegate name x argument shape x Some/None/plain value, pipeline and ordinary call). The reference was consulted on the 4,319 where either build answered `ok`. The correction fixed 9 wrong answers (all lambda `display` Some pipelines), added none, and changed no other `ok` result. |
+
+The 28 wrong answers that remain exist identically on `63c5d58` and fall in three classes,
+all of them outside this correction: `none(x)` accepting a non-String reason (18),
+`json_encode` of a Some value (9), and the deferred absence-admission lambda `display`
+case (1). None is a Some pipeline admission.

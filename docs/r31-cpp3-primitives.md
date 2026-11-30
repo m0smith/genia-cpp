@@ -8,7 +8,7 @@ It is tracked by [m0smith/genia-2026#1330](https://github.com/m0smith/genia-2026
 and changes no capability declaration, no contract pin and no Sheet gap:
 `sheet_values` and `sheet_relational` stay `unsupported`.
 
-Every behavior below is an observation of the Python reference host. The 191
+Every behavior below is an observation of the Python reference host. The 222
 regression cases in [`tests/cpp3_cases.json`](../tests/cpp3_cases.json) are
 generated from, and can be re-verified against, that host with
 `tests/tools/cpp3_cases.py` (`--generate` / `--verify`), so no expectation is a
@@ -44,7 +44,14 @@ local guess.
   Option-aware set and `err`; not `represent` or `representation_match`, which the
   reference unwraps for) and closures (explicit `some(...)` patterns or
   delegation to an Option-aware callee other than a one-argument `some(x)`) receive
-  it unchanged. A `some` pipeline stage is unsupported. Before this slice, a Some from `get` piped into a
+  it unchanged. Delegation is classified as the reference classifies it: a named or open
+  function counts a final call to a public Option-aware name or to a callee found through
+  its closure environment (a bound native reference or a registered native such as
+  `display`), while an anonymous lambda is classified from its body alone, so only the
+  public Option-aware names count. A lambda that ends in `display(x)` therefore is not
+  Some-aware and a piped Some is answered `unsupported`, where a named function with the
+  same body receives it unchanged. Delegating to `represent` or `representation_match`
+  is never Some-aware in any form. A `some` pipeline stage is unsupported. Before this slice, a Some from `get` piped into a
   plain stage could produce a wrong answer (`get("a", {a: [1, 2]}) |> ((x) -> x == [1, 2])`
   gave `false`, the reference gives `some(true)`); that now stays unsupported.
   The error wording for a failing stage that did receive a Some uses the
@@ -119,7 +126,9 @@ capabilities this host does not declare.
 | RED | `7c85c4e945a02dc74ac1c3b96fc168933bfe6dce` |
 | GREEN | `f2dff70d78b391f73ae0e9ce542d0b93f9661bd3` |
 | Review RED | `7151907f9f2e9e34e225e2b1096834b1e6de6c41` |
-| Review GREEN | the commit after Review RED (`fix(cpp3)`); the final candidate SHA is recorded on #1330 |
+| Review GREEN | `25c3b6b618e58d91841966b9312b15a978374949` |
+| Review 2 RED | `bb4e7779bb69cd39056493679cfc92b4699a4339` (`docs/evidence/cpp3-red3`) |
+| Review 2 GREEN | the commit after Review 2 RED (`fix(cpp3)`); the final candidate SHA is recorded on #1330 |
 
 | Corpus | Cases | Baseline pass / unsupported | Candidate pass / unsupported | Failure classes |
 |---|---:|---:|---:|---:|
@@ -179,6 +188,26 @@ honest-`unsupported` (a Some piped into a non-Some-aware lambda or named stage),
 pipeline lifting is not implemented. A second review of the correction passed with
 non-blocking findings, recorded here and in the handoff. Group `review` is part of
 `genia-cpp3-check`.
+
+A separate review of candidate `63c5d58` then blocked acceptance with finding C-1: Some
+admission for a closure ending in a call to a registered native consulted the
+absence-aware registration set. The finding named `represent` and `representation_match`.
+Re-observed on the reference host and the unchanged build (`docs/evidence/cpp3-red3`),
+every closure form delegating to those two natives already answered `unsupported`,
+because neither name is in the public set or the registered set, so those 12 cases are
+regression guards rather than failures. The shared delegation predicate did produce a wrong answer
+for a different native: an anonymous lambda ending in `display(x)` was handed a piped Some
+unchanged and answered `"some(1)"`, where the reference unwraps, calls and re-wraps
+(`some("1")`). The reference classifies a lambda from its body alone and consults the
+closure environment only for named and open functions. Group `review2` pins the five failing
+cases, the guards and the controls, and Some admission for a lambda now counts only the
+public Option-aware names. Absence admission is unchanged.
+
+Deferred, not changed here: the reference applies the same lambda rule to absence
+admission, and the predicate (present at the baseline `efbd6b5`) still consults the
+registered set for a lambda. `f = (x) -> display(x)` then `f(none("a"))` returns
+`none("a")` on the reference and calls `display` here. It needs its own review because
+it changes absence behavior outside this slice's authorization.
 
 ## Remaining limitations
 
