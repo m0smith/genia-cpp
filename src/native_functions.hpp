@@ -54,7 +54,7 @@ using value::Value;
 inline bool is_first_class(const std::string& name) {
   return name == "lines" || name == "collect" || name == "run" || name == "keep_some" ||
          name == "_pipe_run" || name == "upper" || name == "trim" || name == "parse_int" ||
-         name == "print";
+         name == "print" || name == "length" || name == "map_keys" || name == "map_values";
 }
 
 inline bool is_ascii(const std::string& text) {
@@ -208,6 +208,24 @@ inline Value missing_map_key(const Value& key) {
   return Value::make_outcome_none(Value::make_string("missing-key"), Value::make_map(context));
 }
 
+// The reference `map_items` contract: the entries of a Map as `[key, value]` pairs
+// in insertion order, with the original key values. Any other value is the
+// programmer-misuse diagnostic naming the received type (also raised by map_keys
+// and map_values, which the reference prelude defines over map_items). Throws
+// FlowError for misuse and UnsupportedError for an unnamed internal kind.
+inline std::vector<Value> map_entry_pairs(const Value& candidate) {
+  if (candidate.kind != value::Kind::Map) {
+    throw value::FlowError{"map_items expected a map as first argument, received " +
+                           flow::runtime_type_name(candidate)};
+  }
+  std::vector<Value> pairs;
+  pairs.reserve(candidate.map->count());
+  for (const auto& [key, mapped_value] : candidate.map->items()) {
+    pairs.push_back(Value::make_list({key, mapped_value}));
+  }
+  return pairs;
+}
+
 // Returns std::nullopt when `name`/arity is not one of this slice's
 // native callables, or when a call's arguments are shaped in a way
 // this slice cannot honestly evaluate (e.g. a map key of a kind that
@@ -216,6 +234,31 @@ inline Value missing_map_key(const Value& key) {
 // attempt a fallback value.
 inline std::optional<Value> call(const std::string& name, const std::vector<Value>& args) {
   if (auto support = call_flow_support(name, args); support.has_value()) return support;
+  if (name == "some") {
+    // `some(value[, context])`; the reference rejects any other argument count at
+    // call time. Absence payloads are wrapped, never propagated (some is aware).
+    if (args.size() == 1) return Value::make_outcome_some(args[0]);
+    if (args.size() == 2) return Value::make_outcome_some(args[0], args[1]);
+    throw value::FlowError{"some(...) expects 1 or 2 arguments"};
+  }
+  if (name == "length" && args.size() == 1) {
+    // The reference prelude counts through `length_acc(xs, 0)` whose clauses accept
+    // only a list; any other value fails with that helper's no-match diagnostic.
+    if (args[0].kind == value::Kind::List) {
+      return Value::make_integer(bignum::Integer::from_u64(args[0].list_items->size()));
+    }
+    auto rendered =
+        render::display(Value::make_list({args[0], Value::make_integer(bignum::Integer())}));
+    if (!rendered.has_value()) return std::nullopt;
+    throw value::FlowError{"No matching case for function length_acc/2 with arguments " +
+                           *rendered};
+  }
+  if ((name == "map_keys" || name == "map_values") && args.size() == 1) {
+    std::vector<Value> selected;
+    const size_t index = name == "map_keys" ? 0 : 1;
+    for (const auto& pair : map_entry_pairs(args[0])) selected.push_back((*pair.list_items)[index]);
+    return Value::make_list(std::move(selected));
+  }
   if (name == "none" && args.size() == 1) return Value::make_outcome_none(args[0]);
   if (name == "none" && args.size() == 2 && args[0].kind == value::Kind::String &&
       args[1].kind == value::Kind::Map)
@@ -371,12 +414,20 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
     if (found != nullptr) return Value::make_outcome_some(*found);
     return missing_map_key(args[0]);
   }
-  if (name == "unwrap_or" && args.size() == 2 && args[1].kind == value::Kind::Outcome &&
-      args[1].outcome_is_none)
-    return args[0];
-  if (name == "unwrap_or" && args.size() == 2 && args[1].kind == value::Kind::Outcome &&
-      !args[1].outcome_is_err && args[1].outcome_value != nullptr) {
-    return *args[1].outcome_value;
+  if (name == "unwrap_or" && args.size() == 2) {
+    // `unwrap_or(default, option)`: a some payload, or the default for any absence
+    // (including the internal null). Anything else is the reference misuse error.
+    const Value& option = args[1];
+    if (option.kind == value::Kind::Nil ||
+        (option.kind == value::Kind::Outcome && option.outcome_is_none && !option.outcome_is_err)) {
+      return args[0];
+    }
+    if (option.kind == value::Kind::Outcome && !option.outcome_is_err &&
+        option.outcome_value != nullptr) {
+      return *option.outcome_value;
+    }
+    throw value::FlowError{"unwrap_or expected an option value, received " +
+                           flow::runtime_type_name(option)};
   }
   if (name == "representation_match" && args.size() == 2 && args[0].kind == value::Kind::String) {
     if (args[1].kind == value::Kind::Represented && args[0].text == args[1].represented_facet) {
@@ -447,12 +498,9 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
       return std::nullopt;
     }
     const Value* found = args[0].map->get(*key_encoding);
-    if (found == nullptr) {
-      // CPP-2 delivers Symbol lookup misses. Other map_get miss paths
-      // retain the existing host boundary, and get handles typed misses.
-      if (args[1].kind == value::Kind::Symbol) return missing_map_key(args[1]);
-      return std::nullopt;
-    }
+    // A miss for any legal key is the shared typed Outcome (the same mechanism as
+    // `get`), carrying the exact original key. Illegal keys returned unsupported above.
+    if (found == nullptr) return missing_map_key(args[1]);
     return *found;
   }
   if (name == "map_has?" && args.size() == 2) {
@@ -484,15 +532,7 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
     return Value::make_integer(bignum::Integer::from_u64(args[0].map->count()));
   }
   if (name == "map_items" && args.size() == 1) {
-    if (args[0].kind != value::Kind::Map) {
-      return std::nullopt;
-    }
-    std::vector<Value> pairs;
-    pairs.reserve(args[0].map->count());
-    for (const auto& [key, mapped_value] : args[0].map->items()) {
-      pairs.push_back(Value::make_list({key, mapped_value}));
-    }
-    return Value::make_list(std::move(pairs));
+    return Value::make_list(map_entry_pairs(args[0]));
   }
   if (name == "err" && (args.size() == 1 || args.size() == 2)) {
     // The real prelude wrapper is `err(..args) = _err(..args)` -- a

@@ -91,6 +91,8 @@ inline std::optional<core_ir::Node> lower_node(const ast::Node& node) {
       }
       return core_ir::Node::unary(*op, std::move(*operand));
     }
+    case ast::Kind::Nil:
+      return core_ir::Node::nil();
     case ast::Kind::Quote:
     case ast::Kind::QuasiQuote: {
       auto inner = lower_node(*node.left);

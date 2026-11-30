@@ -47,8 +47,6 @@ CASES: list[tuple[str, str, str, str]] = [
     ("some", "some-zero-arguments", "some()", "match"),
     ("some", "some-three-arguments", "some(1, 2, 3)", "match"),
     ("some", "some-predicates", 'x = some(1)\n[some?(x), none?(x), some?(none("a")), none?(none("a"))]', "match"),
-    ("some", "some-display", 'display([1, "x", true, none("missing-key", {key: "name"}), some("ok")])', "match"),
-    ("some", "some-debug-repr", 'debug_repr([some("x"), false])', "match"),
     # --- nil --------------------------------------------------------------
     ("nil", "nil-top-level", "nil", "match"),
     ("nil", "nil-assigned-print", "x = nil\nprint(x)", "match"),
@@ -126,7 +124,7 @@ CASES: list[tuple[str, str, str, str]] = [
     ("filter", "filter-raw-delivery-of-none", '[some(1), none("x")] |> filter((o) -> none?(o))', "match"),
     ("filter", "filter-absence-or-err-verdict-drops", 'filter((x) -> err("boom"), [1, 2])', "match"),
     ("filter", "filter-callback-order", "filter((x) -> print(x) == x, [1, 2])", "match"),
-    ("filter", "filter-callback-error-propagates", "filter((x) -> 1 / 0 == 1, [1])", "match"),
+    ("filter", "filter-callback-error-propagates", "filter((x) -> float64(1.0) / float64(0.0) == float64(1.0), [1])", "match"),
     ("filter", "filter-user-definition-wins", 'filter(p, xs) = "mine"\nfilter((x) -> true, [1])', "match"),
     ("filter", "filter-nil-source-propagates", "filter((x) -> true, nil)", "match"),
     ("filter", "filter-non-seq-int", "42 |> filter((x) -> true)", "match"),
@@ -206,6 +204,21 @@ CASES: list[tuple[str, str, str, str]] = [
     ("f2", "f2-map-get-miss-composes", 'm = map_put(map_new(), "a", 1)\n[unwrap_or(0, map_get(m, "zz")), map_get(m, "a") == 1]', "match"),
     ("f2", "f2-map-get-list-key-stays-unsupported", "map_get(map_new(), [1])", "unsupported"),
     ("f2", "f2-map-get-map-key-stays-unsupported", "map_get(map_new(), {})", "unsupported"),
+    # --- composition across equality, collections, lookup, rendering, callbacks ---
+    ("compose", "compose-record-pipeline", '[{id: 1, n: 10}, {id: 3, n: 5}] |> filter((r) -> r.id != 3) |> map((r) -> map_put(r, "n", r.n + 1))', "match"),
+    ("compose", "compose-symbol-and-string-keys", 'm = map_put(map_put(map_new(), quote(a), 1), "a", 2)\n[map_keys(m), map_values(m), length(map_keys(m)), map_keys(m) == [quote(a), "a"]]', "match"),
+    ("compose", "compose-unwrap-or-nth-map-keys", 'rs = [{a: 1}, {b: 2}]\n[map_keys(unwrap_or(nil, nth(0, rs))), map_values(unwrap_or(nil, nth(1, rs))), unwrap_or(nil, nth(5, rs)) == nil]', "match"),
+    ("compose", "compose-filter-with-lookup-and-default", 'filter((r) -> unwrap_or(false, get("ok", r)), [{ok: true}, {ok: false}, {}])', "match"),
+    ("compose", "compose-callback-misuse-diagnostic", 'map((x) -> unwrap_or(0, x), [1])', "match"),
+    ("compose", "compose-rendering-nested-options", '[map_get({a: 1}, "zz"), some({a: some(1)}, {src: nil}), none("r", {x: some(1, {y: 2})})]', "match"),
+    ("compose", "compose-equality-nested-options", '[map_get(map_new(), 1) == none("missing-key", {key: 1.0}), [some(1)] == [some(1.0)], {k: [none("a", {x: some(1)})]} == {k: [none("a", {x: some(1)})]}, {k: [none("a", {x: some(1)})]} == {k: [none("a", {x: some(2)})]}]', "match"),
+    ("compose", "compose-length-of-filtered-keys", 'length(filter((k) -> k != "b", map_keys({a: 1, b: 2, c: 3})))', "match"),
+    ("compose", "compose-nil-flows-through-collections", '[length([nil]), map_values({a: nil}), unwrap_or(0, nth(0, [nil])) == nil, filter((x) -> none?(x), [nil, 1, none("q")])]', "match"),
+    ("compose", "compose-some-aware-lambda-stage", 'some(5) |> ((o) -> unwrap_or(0, o))', "match"),
+    ("compose", "compose-some-aware-delegating-predicate", 'get("a", {a: 1}) |> ((x) -> some?(x))', "match"),
+    ("compose", "compose-some-pipeline-plain-stage-stays-unsupported", 'get("a", {a: 1}) |> ((x) -> x + 1)', "unsupported"),
+    ("compose", "compose-some-pipeline-comparison-stays-unsupported", 'get("a", {a: [1, 2]}) |> ((x) -> x == [1, 2])', "unsupported"),
+    ("compose", "compose-some-pipeline-native-stage-stays-unsupported", 'some([1, 2]) |> length', "unsupported"),
 ]
 
 

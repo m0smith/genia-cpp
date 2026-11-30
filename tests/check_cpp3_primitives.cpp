@@ -27,16 +27,14 @@ using genia::protocol::json;
 // Send one eval or lower request through the same boundary the shared runner uses.
 json request(const std::string& operation, const std::string& source) {
   const json input = {{"source", source}, {"argv", nullptr}, {"stdin", nullptr}};
-  const json envelope = {{"protocol_version", "1"},
-                         {"case_id", "cpp3"},
-                         {"operation", operation},
-                         {"input", input}};
+  const json envelope = {
+      {"protocol_version", "1"}, {"case_id", "cpp3"}, {"operation", operation}, {"input", input}};
   return genia::adapter::handle_request(envelope.dump()).value_or(json::object());
 }
 
 // Read the reference-observation file; failure to open it is itself a failure.
 json load_cases() {
-  std::ifstream file(CPP3_CASES_PATH);
+  std::ifstream file{CPP3_CASES_PATH};
   if (!file) {
     std::cerr << "FAILED: cannot open " << CPP3_CASES_PATH << "\n";
     return json::array();
@@ -68,9 +66,11 @@ bool check_case(const json& row) {
   return false;
 }
 
-// Option constructors lower to portable nodes this host does not project, so
-// the lowering operation must stay honest rather than emit a generic call.
-bool check_lowering_boundary() {
+// `some(...)` and `nil` evaluate, but their portable lowering (IrOptionSome and
+// IrOptionNone) is not projected by this host, and the reference `Nil` parse shape is
+// not either, so those operations must stay honest rather than emit a generic call.
+// The reference `Call` parse shape for `some(1)` is the one projected syntax result.
+bool check_syntax_boundaries() {
   bool ok = true;
   for (const char* source : {"some(1)", "nil", "[some(1), nil]"}) {
     const auto response = request("lower", source);
@@ -78,6 +78,17 @@ bool check_lowering_boundary() {
       std::cerr << "FAIL lowering-boundary " << source << ": got " << response.dump() << "\n";
       ok = false;
     }
+  }
+  const auto nil_parse = request("parse", "x = nil");
+  if (nil_parse.value("status", "") != "unsupported") {
+    std::cerr << "FAIL parse-boundary nil: got " << nil_parse.dump() << "\n";
+    ok = false;
+  }
+  const auto some_parse = request("parse", "some(1)");
+  const json call_shape = {{"ast", {{"kind", "Call"}}}, {"kind", "ok"}};
+  if (some_parse.value("status", "") != "ok" || some_parse.at("result") != call_shape) {
+    std::cerr << "FAIL parse-shape some(1): got " << some_parse.dump() << "\n";
+    ok = false;
   }
   return ok;
 }
@@ -95,7 +106,7 @@ int main() {
     total.second += 1;
     ok &= passed;
   }
-  ok &= check_lowering_boundary();
+  ok &= check_syntax_boundaries();
   for (const auto& [group, total] : totals) {
     std::cout << group << ": " << total.first << "/" << total.second << " passed\n";
   }

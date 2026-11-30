@@ -222,11 +222,35 @@ inline std::string map_key_encoding(const value::Value& key) {
 // Compare this host's bounded Value subset without reading Ref/Cell/Process/Flow
 // contents: those handles compare by entity identity. Numbers use numeric_compare;
 // lists compare recursively in order and maps by encoded keys/recursive values,
-// independent of insertion order. Mismatched non-numeric kinds are false. Outcome,
-// Represented, StdinSource, Nil and Opaque branches return false (closures compare
-// by entity identity), so this
-// is not full portable equality coverage for those kinds. Require valid acyclic
-// containers/handles; recursion and allocation have no additional bound here.
+// independent of insertion order. Outcomes compare by constructor kind, payload or
+// reason and context; Represented values by facet and payload. Mismatched
+// non-numeric kinds are false. StdinSource and Opaque return false (closures compare
+// by entity identity), so this is not full portable equality coverage for those
+// kinds. Require valid acyclic containers/handles; recursion and allocation have no
+// additional bound here.
+inline bool structural_equal(const value::Value& a, const value::Value& b);
+
+// Compare two optional shared payload slots: both absent are equal, one absent is
+// unequal, otherwise the pointed-to Values compare structurally. No mutation.
+inline bool optional_slot_equal(const std::shared_ptr<value::Value>& left,
+                                const std::shared_ptr<value::Value>& right) {
+  if (left == nullptr || right == nullptr) return left == nullptr && right == nullptr;
+  return structural_equal(*left, *right);
+}
+
+// Outcomes compare by exact constructor kind first, so some, none and err never
+// equal one another because their contents resemble. Some compares its payload,
+// none and err their reason; every kind then compares its context, where an
+// absent context equals only another absent one (never an empty Map).
+inline bool outcome_equal(const value::Value& a, const value::Value& b) {
+  if (a.outcome_is_err != b.outcome_is_err || a.outcome_is_none != b.outcome_is_none) return false;
+  const bool is_some = !a.outcome_is_err && !a.outcome_is_none;
+  const bool payload_equal = is_some ? optional_slot_equal(a.outcome_value, b.outcome_value)
+                                     : optional_slot_equal(a.outcome_reason, b.outcome_reason);
+  return payload_equal && optional_slot_equal(a.outcome_context, b.outcome_context);
+}
+
+// Definition of structural_equal (declared above, where its contract is documented).
 inline bool structural_equal(const value::Value& a, const value::Value& b) {
   if (is_numeric_kind(a.kind) && is_numeric_kind(b.kind)) {
     return numeric_compare(a, b) == NumericOrder::Equal;
@@ -274,8 +298,11 @@ inline bool structural_equal(const value::Value& a, const value::Value& b) {
       return true;
     }
     case value::Kind::Outcome:
+      return outcome_equal(a, b);
     case value::Kind::Represented:
-      return false;
+      // Representation layers stay ordered: facet identity plus the carried value.
+      return a.represented_facet == b.represented_facet &&
+             optional_slot_equal(a.represented_value, b.represented_value);
     case value::Kind::Closure:
       // R18: functions are identity-bearing; one closure entity equals itself.
       return a.closure == b.closure;

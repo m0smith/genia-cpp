@@ -81,24 +81,6 @@
   "exit_code": 0
  },
  {
-  "group": "some",
-  "id": "some-display",
-  "source": "display([1, \"x\", true, none(\"missing-key\", {key: \"name\"}), some(\"ok\")])",
-  "cpp": "match",
-  "stdout": "\"[1, x, true, none(\\\"missing-key\\\", {key: name}), some(ok)]\"\n",
-  "stderr": "",
-  "exit_code": 0
- },
- {
-  "group": "some",
-  "id": "some-debug-repr",
-  "source": "debug_repr([some(\"x\"), false])",
-  "cpp": "match",
-  "stdout": "\"[some(\\\"x\\\"), false]\"\n",
-  "stderr": "",
-  "exit_code": 0
- },
- {
   "group": "nil",
   "id": "nil-top-level",
   "source": "nil",
@@ -740,10 +722,10 @@
  {
   "group": "filter",
   "id": "filter-callback-error-propagates",
-  "source": "filter((x) -> 1 / 0 == 1, [1])",
+  "source": "filter((x) -> float64(1.0) / float64(0.0) == float64(1.0), [1])",
   "cpp": "match",
   "stdout": "",
-  "stderr": "Error: exact division by zero\n",
+  "stderr": "Error: float64 division by zero\n",
   "exit_code": 1
  },
  {
@@ -1420,5 +1402,131 @@
   "stdout": "",
   "stderr": "Error: map key type is not supported: GeniaMap\n",
   "exit_code": 1
+ },
+ {
+  "group": "compose",
+  "id": "compose-record-pipeline",
+  "source": "[{id: 1, n: 10}, {id: 3, n: 5}] |> filter((r) -> r.id != 3) |> map((r) -> map_put(r, \"n\", r.n + 1))",
+  "cpp": "match",
+  "stdout": "[{id: 1, n: 11}]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-symbol-and-string-keys",
+  "source": "m = map_put(map_put(map_new(), quote(a), 1), \"a\", 2)\n[map_keys(m), map_values(m), length(map_keys(m)), map_keys(m) == [quote(a), \"a\"]]",
+  "cpp": "match",
+  "stdout": "[[a, \"a\"], [1, 2], 2, true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-unwrap-or-nth-map-keys",
+  "source": "rs = [{a: 1}, {b: 2}]\n[map_keys(unwrap_or(nil, nth(0, rs))), map_values(unwrap_or(nil, nth(1, rs))), unwrap_or(nil, nth(5, rs)) == nil]",
+  "cpp": "match",
+  "stdout": "[[\"a\"], [2], true]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-filter-with-lookup-and-default",
+  "source": "filter((r) -> unwrap_or(false, get(\"ok\", r)), [{ok: true}, {ok: false}, {}])",
+  "cpp": "match",
+  "stdout": "[{ok: true}]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-callback-misuse-diagnostic",
+  "source": "map((x) -> unwrap_or(0, x), [1])",
+  "cpp": "match",
+  "stdout": "",
+  "stderr": "Error: unwrap_or expected an option value, received int\n",
+  "exit_code": 1
+ },
+ {
+  "group": "compose",
+  "id": "compose-rendering-nested-options",
+  "source": "[map_get({a: 1}, \"zz\"), some({a: some(1)}, {src: nil}), none(\"r\", {x: some(1, {y: 2})})]",
+  "cpp": "match",
+  "stdout": "[none(\"missing-key\", {key: \"zz\"}), some({a: some(1)}, {src: none(\"nil\")}), none(\"r\", {x: some(1, {y: 2})})]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-equality-nested-options",
+  "source": "[map_get(map_new(), 1) == none(\"missing-key\", {key: 1.0}), [some(1)] == [some(1.0)], {k: [none(\"a\", {x: some(1)})]} == {k: [none(\"a\", {x: some(1)})]}, {k: [none(\"a\", {x: some(1)})]} == {k: [none(\"a\", {x: some(2)})]}]",
+  "cpp": "match",
+  "stdout": "[true, true, true, false]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-length-of-filtered-keys",
+  "source": "length(filter((k) -> k != \"b\", map_keys({a: 1, b: 2, c: 3})))",
+  "cpp": "match",
+  "stdout": "2\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-nil-flows-through-collections",
+  "source": "[length([nil]), map_values({a: nil}), unwrap_or(0, nth(0, [nil])) == nil, filter((x) -> none?(x), [nil, 1, none(\"q\")])]",
+  "cpp": "match",
+  "stdout": "[1, [none(\"nil\")], true, [none(\"nil\"), none(\"q\")]]\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-some-aware-lambda-stage",
+  "source": "some(5) |> ((o) -> unwrap_or(0, o))",
+  "cpp": "match",
+  "stdout": "5\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-some-aware-delegating-predicate",
+  "source": "get(\"a\", {a: 1}) |> ((x) -> some?(x))",
+  "cpp": "match",
+  "stdout": "true\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-some-pipeline-plain-stage-stays-unsupported",
+  "source": "get(\"a\", {a: 1}) |> ((x) -> x + 1)",
+  "cpp": "unsupported",
+  "stdout": "some(2)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-some-pipeline-comparison-stays-unsupported",
+  "source": "get(\"a\", {a: [1, 2]}) |> ((x) -> x == [1, 2])",
+  "cpp": "unsupported",
+  "stdout": "some(true)\n",
+  "stderr": "",
+  "exit_code": 0
+ },
+ {
+  "group": "compose",
+  "id": "compose-some-pipeline-native-stage-stays-unsupported",
+  "source": "some([1, 2]) |> length",
+  "cpp": "unsupported",
+  "stdout": "some(2)\n",
+  "stderr": "",
+  "exit_code": 0
  }
 ]

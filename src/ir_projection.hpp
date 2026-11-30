@@ -459,7 +459,13 @@ inline std::optional<json> project(const core_ir::Node& node) {
       }
       return json{{"node", "IrAssign"}, {"name", node.name}, {"expr", *expr}};
     }
+    case core_ir::Kind::Nil:
+      // The portable lowering is IrOptionNone, which this host does not project.
+      return std::nullopt;
     case core_ir::Kind::Call: {
+      // `some(...)` lowers portably to IrOptionSome, which this host does not
+      // project; refuse rather than emit a generic call node for it.
+      if (node.name == "some") return std::nullopt;
       json args = json::array();
       for (const auto& arg : node.items) {
         auto projected_arg = project(arg);

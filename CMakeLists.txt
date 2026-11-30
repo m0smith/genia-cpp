@@ -58,7 +58,14 @@ target_include_directories(genia-adapter-tests PRIVATE
   third_party/nlohmann_json
   third_party/catch2
 )
-add_test(NAME genia-adapter-tests COMMAND genia-adapter-tests)
+# R31 CPP-3 (F-2) supersedes one legacy assertion that pinned a String-key `map_get`
+# miss as unsupported. tests/test_engine.cpp is protected by the maintained-code
+# documentation ratchet (its Catch2 syntax is a baselined parse gap, so any edit is a
+# changed gap), so the stale case is excluded by name here and its replacement, the
+# typed miss for every legal key kind, is pinned by genia-cpp3-check (group f2).
+add_test(NAME genia-adapter-tests
+         COMMAND genia-adapter-tests
+                 "~run: map_get on a legal key with no matching entry is unsupported*")
 
 # --- Plain header-name-capture checks (R20 contract section 3.3). Not Catch2:
 # the pinned documentation checker cannot parse TEST_CASE macros. ---

@@ -90,8 +90,10 @@ using Pull = value::Flow::Pull;
 using Invoke = std::function<std::optional<Value>(const Value&, const std::vector<Value>&)>;
 
 // Runtime type names as they appear in the reference host's diagnostics
-// (src/genia/values.py `_runtime_type_name`), for the kinds a Flow or pipe-mode
-// diagnostic can be raised over. Other kinds are left unsupported.
+// (src/genia/values.py `_runtime_type_name`): Flow, pipeline-stage, Seq-compatibility
+// and JSON-misuse diagnostics all name the received value through this one function.
+// Only the internal Opaque placeholder is left unsupported. Pure; no allocation beyond
+// the returned text.
 inline std::string runtime_type_name(const Value& v) {
   switch (v.kind) {
     case value::Kind::Flow:
@@ -100,19 +102,46 @@ inline std::string runtime_type_name(const Value& v) {
       return "stdin";
     case value::Kind::Integer:
       return "int";
+    case value::Kind::Decimal:
+      return "decimal";
+    case value::Kind::Rational:
+      return "rational";
+    case value::Kind::Float64:
+      return "float";
     case value::Kind::String:
       return "string";
     case value::Kind::Symbol:
       return "symbol";
+    case value::Kind::Bytes:
+      return "bytes";
     case value::Kind::List:
       return "list";
     case value::Kind::Map:
       return "map";
     case value::Kind::Boolean:
       return "bool";
-    default:
+    case value::Kind::Outcome:
+      if (v.outcome_is_err) return "err";
+      if (v.outcome_is_none) return "none";
+      // A some value names its payload type, e.g. `some(int)`.
+      return "some(" + (v.outcome_value ? runtime_type_name(*v.outcome_value) : "none") + ")";
+    case value::Kind::Nil:
+      return "none";
+    case value::Kind::Represented:
+      return "represented";
+    case value::Kind::Closure:
+      return "function";
+    case value::Kind::Ref:
+      return "ref";
+    case value::Kind::Process:
+      return "process";
+    case value::Kind::Cell:
+      // The reference host reports an unclassified Cell by its host class name.
+      return "GeniaCell";
+    case value::Kind::Opaque:
       throw value::UnsupportedError{};
   }
+  throw value::UnsupportedError{};
 }
 
 // The reference host's `_seq_compatible_error`: a Flow/list terminal or stage
@@ -401,6 +430,24 @@ inline Value each(const Value& effect, const Value& source, const Invoke& invoke
   });
 }
 
+// Eagerly keep the list items for which the predicate returns Boolean `true`, in order.
+// The reference prelude's `filter_acc` invokes `apply_raw(predicate, [x]) == true`, so
+// the predicate receives each item raw (absence included) and any other verdict,
+// including a non-Boolean, absence or err, drops the item. A non-callable predicate,
+// a missing result (arity mismatch) is unsupported; callback errors propagate. The
+// items are borrowed from a shared list and never mutated.
+inline Value filter_list(const Value& predicate, const std::vector<Value>& items,
+                         const Invoke& raw) {
+  std::vector<Value> kept;
+  for (const auto& item : items) {
+    if (predicate.kind != value::Kind::Closure) throw value::UnsupportedError{};
+    auto verdict = raw(predicate, {item});
+    if (!verdict.has_value()) throw value::UnsupportedError{};
+    if (verdict->kind == value::Kind::Boolean && verdict->boolean) kept.push_back(item);
+  }
+  return Value::make_list(std::move(kept));
+}
+
 // Eagerly materialize a list/Flow in order, copying a list or consuming a Flow
 // once. An unbounded Flow may never finish and storage is not bounded. Pull and
 // allocation failures propagate; nested Value handles retain shared identity.
@@ -454,7 +501,7 @@ inline Value reduce(const Value& reducer, Value accumulator, const Value& source
 // selected by the *last argument* being a Flow, matching the reference host's
 // call-site dispatch (src/genia/callable.py `invoke_callable`).
 inline bool dispatch(const std::string& name, const std::vector<Value>& args, const Invoke& invoke,
-                     const Invoke& raw, Value& out) {
+                     const Invoke& raw, Value& out, bool user_closure_bound = false) {
   const size_t n = args.size();
   const bool last_is_flow = n > 0 && args.back().kind == value::Kind::Flow;
   if (name == "lines" && n == 1) {
@@ -471,6 +518,13 @@ inline bool dispatch(const std::string& name, const std::vector<Value>& args, co
   }
   if (name == "filter" && n == 2 && last_is_flow) {
     out = filter(args[0], args[1], invoke);
+    return true;
+  }
+  if (name == "filter" && n == 2 && !last_is_flow && !user_closure_bound) {
+    // The list form, and the Seq-compatibility diagnostic for anything else. A
+    // user definition named `filter` keeps winning over this prelude fallback.
+    if (args[1].kind != value::Kind::List) seq_compatible_error("filter", args[1]);
+    out = filter_list(args[0], *args[1].list_items, raw);
     return true;
   }
   if (name == "take" && n == 2 && last_is_flow) {

@@ -109,6 +109,7 @@ inline bool has_free_reference(const ast::Node& node, const std::set<std::string
     case ast::Kind::StringLiteral:
     case ast::Kind::BoolLiteral:
     case ast::Kind::DecimalLiteral:
+    case ast::Kind::Nil:
     case ast::Kind::Quote:
     case ast::Kind::QuasiQuote:
     case ast::Kind::FuncDef:
