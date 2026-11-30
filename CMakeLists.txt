@@ -108,3 +108,8 @@ add_test(NAME genia-model-b-malformed-ir-check COMMAND genia-model-b-malformed-i
 add_executable(genia-none-dispatch-check tests/check_none_dispatch.cpp)
 target_include_directories(genia-none-dispatch-check PRIVATE third_party/nlohmann_json)
 add_test(NAME genia-none-dispatch-check COMMAND genia-none-dispatch-check)
+
+# Portable Symbol coverage through the adapter without Sheet dependencies.
+add_executable(genia-symbol-check tests/check_symbols.cpp)
+target_include_directories(genia-symbol-check PRIVATE third_party/nlohmann_json)
+add_test(NAME genia-symbol-check COMMAND genia-symbol-check)
