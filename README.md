@@ -123,7 +123,9 @@ or semantic contract pin.
 
 `quote(identifier)` and `quasiquote(identifier)` produce Symbols without
 looking up the name. Symbols render as bare names, compare by exact name,
-and work as distinct keys in the existing map operations. See the
+and work as distinct keys in the existing map operations. Scalar and List
+printing support Symbols, and a missing Symbol key retains its type in the
+lookup Outcome context. See the
 [Symbol implementation and conformance boundary](docs/r31-cpp2-symbols.md).
 
 ## Pinned contract

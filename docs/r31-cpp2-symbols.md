@@ -2,7 +2,8 @@
 
 The C++ host implements the identifier and scalar-literal subset of
 `quote(...)` and `quasiquote(...)`. An identifier in the supported C++
-grammar becomes a Symbol without environment lookup. Integer, Decimal,
+grammar becomes a Symbol without environment lookup. Bare special-form
+names such as `quote` and `unquote` also become Symbols in this position. Integer, Decimal,
 Boolean and String literals retain their runtime types. The lowering
 projection uses the existing `IrQuote` and `IrQuasiQuote` nodes with the
 portable quoted syntax shape. Compound quote, Pair construction, unquote
@@ -17,6 +18,11 @@ Booleans and numeric values. Updating an existing Symbol key replaces its
 value in place in iteration order, with the input map preserved. Display of
 a Symbol key uses the bare name. `map_items` returns the original key kinds,
 including where Symbol and String keys have the same display spelling.
+`print` writes bare Symbol names for scalar Symbols and in the existing
+supported List display path, then returns its original argument.
+A `map_get` miss for a Symbol returns `none("missing-key", {key: <original key>})`.
+The existing `get` path also preserves the typed key in the miss context.
+Non-Symbol `map_get` misses remain outside the C++ subset.
 Strict JSON's diagnostic labels use Symbols and its encoder rejects Symbol
 values and Symbol keys with the reference error category and value type.
 
