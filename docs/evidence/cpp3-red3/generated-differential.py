@@ -1,12 +1,26 @@
 """Generated admission differential: closure forms x delegate names x arg shapes x values.
-C++ runs on the full space; the Python reference runs only where a C++ build answered ok."""
+
+C++ runs on the full space; the Python reference runs only where a C++ build answered
+ok, which is where a wrong answer can occur. A wrong answer is a C++ status of ok whose
+stdout plus stderr differs from the reference's.
+
+Usage, from a genia-2026 checkout (the reference host), with absolute paths:
+
+    python3 generated-differential.py PREV_ADAPTER NEW_ADAPTER EVALUATOR_HPP
+
+PREV_ADAPTER and NEW_ADAPTER are the two genia-adapter builds to compare, and
+EVALUATOR_HPP is src/evaluator.hpp, which supplies the Option-aware name sets. The JSON
+report goes to stdout. It has no side effects beyond running the adapters and the
+reference host as subprocesses.
+"""
 import sys, re, json, subprocess, itertools, collections
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path.cwd())); sys.path.insert(0, str(Path.cwd() / "src"))
 from hosts.python.adapter import run_eval_subprocess
-SRC = Path("/home/user/genia-cpp/src/evaluator.hpp").read_text()
+SRC = Path(sys.argv[3]).read_text()
 def names_in(fn):
+    """Return the quoted names in the evaluator set returned by function `fn`."""
     m = re.search(r"inline bool %s\(const std::string& name\) \{.*?names = \{(.*?)\};" % fn, SRC, re.S)
     return re.findall(r'"([^"]+)"', m.group(1))
 names = sorted(set(names_in("public_handles_none")) | set(names_in("registered_handles_none")) |
@@ -23,8 +37,12 @@ forms = {
  "lambda2": lambda c, v, p: f"g = (a, x) -> {c}\n{p('g(0)', v)}",
 }
 vals = {"some1": "some(1)", "somenone": 'some(none("a"))', "somectx": "some(1, {k: 1})", "none": 'none("a")', "plain": "[1, 2]"}
-def pipe(stage, v): return f"{v} |> {stage}"
-def call(stage, v): return f"{stage}({v})"
+def pipe(stage, v):
+    """Source that pipes value `v` into `stage`."""
+    return f"{v} |> {stage}"
+def call(stage, v):
+    """Source that calls `stage` ordinarily with value `v`."""
+    return f"{stage}({v})"
 progs = []
 for n, (ak, at), (fk, fm), (vk, v) in itertools.product(names, args.items(), forms.items(), vals.items()):
     c = at.format(n=n)
@@ -33,6 +51,7 @@ for n, (ak, at), (fk, fm), (vk, v) in itertools.product(names, args.items(), for
     if fk in ("named", "open", "alias"):
         progs.append((f"{n}|{ak}|{fk}|{vk}|call", fm(c, v, call)))
 def cpp(adapter, s):
+    """Evaluate source `s` on a C++ adapter; return (status, stdout plus stderr)."""
     env = {"protocol_version": "1", "case_id": "g", "operation": "eval", "input": {"source": s, "argv": None, "stdin": None}}
     try:
         p = subprocess.run([adapter], input=json.dumps(env) + "\n", capture_output=True, text=True, timeout=20)
@@ -42,6 +61,7 @@ def cpp(adapter, s):
     res = r.get("result") or {}
     return (r["status"], ((res.get("stdout") or "") + (res.get("stderr") or "")).strip())
 def ref(s):
+    """Evaluate source `s` on the Python reference host; return stdout plus stderr."""
     r = run_eval_subprocess(s, None, (), None, ()); return (r["stdout"] + r["stderr"]).strip()
 builds = {"prev": sys.argv[1], "new": sys.argv[2]}
 with ThreadPoolExecutor(8) as ex:
