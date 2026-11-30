@@ -8,7 +8,7 @@ It is tracked by [m0smith/genia-2026#1330](https://github.com/m0smith/genia-2026
 and changes no capability declaration, no contract pin and no Sheet gap:
 `sheet_values` and `sheet_relational` stay `unsupported`.
 
-Every behavior below is an observation of the Python reference host. The 170
+Every behavior below is an observation of the Python reference host. The 191
 regression cases in [`tests/cpp3_cases.json`](../tests/cpp3_cases.json) are
 generated from, and can be re-verified against, that host with
 `tests/tools/cpp3_cases.py` (`--generate` / `--verify`), so no expectation is a
@@ -18,11 +18,11 @@ local guess.
 
 | Binding | C++ behavior |
 |---|---|
-| `some(value[, context])` | Constructs a Some Outcome. Any other argument count is the reference error `some(...) expects 1 or 2 arguments`. An absence payload is wrapped, not propagated (`some(nil)` is `some(none("nil"))`). A present context renders after the payload. |
+| `some(value[, context])` | Constructs a Some Outcome. Any other argument count is the reference error `some(...) expects 1 or 2 arguments`. An absence payload is wrapped, not propagated (`some(nil)` is `some(none("nil"))`). A present context renders after the payload, and the internal null a missing absence context binds means no context. The reference lowers a one-argument `some(x)` to the Option constructor, so no binding shadows it and it is never delegation to an Option-aware callee; a user binding of `some` used with another argument count is answered unsupported. |
 | `nil` | The bare literal evaluates to the absence `none("nil")`, the portable lowering of the literal. It is therefore equal to `none("nil")`, becomes `none("nil")` inside lists and maps, and follows ordinary absence propagation and `unwrap_or`. `nil(...)`, bare `none` and a bare `some` stay unsupported. |
-| `unwrap_or(default, option)` | The Some payload, or the default for any absence. A non-option second argument is the reference error `unwrap_or expected an option value, received <type>`, including for `err`. |
+| `unwrap_or(default, option)` | The Some payload, or the default for an absence Outcome. Any other second argument is the reference error `unwrap_or expected an option value, received <type>`, including `err` and the internal null a missing absence context binds. |
 | Outcome `==` / `!=` | Constructor kinds compare first. Some compares its payload, none and err their reason, then each compares its context. An absent context equals only an absent context, never an empty Map. Payloads use the same exact numeric and structural relation, so `some(1) == some(1.0)`. |
-| Represented `==` / `!=` | Equal facet and equal carried value. Layer order and duplicate layers participate. |
+| Represented `==` / `!=` | Equal facet and equal carried value. Layer order and duplicate layers participate. Native function references compare equal when they name the same native, because the reference host has one entity per native. Comparison nesting is bounded; a deeper value is answered unsupported. |
 | `length(list)` | The element count, computed without recursion, so lists past the prelude depth bound work. Any other value is the reference no-match error `No matching case for function length_acc/2 with arguments [<value>, 0]` when the value has a deterministic rendering. |
 | `filter(predicate, list)` | Eager. The predicate is invoked raw, so an absence element reaches it. Only a Boolean `true` verdict keeps an item. A non-list, non-Flow source is the Seq-compatibility error. Flow `filter` is unchanged. A user definition named `filter` still wins. |
 | `map_keys(map)`, `map_values(map)` | Keys or values in insertion order, with the stored original key values. Any other value is `map_items expected a map as first argument, received <type>`, now also raised by `map_items`. |
@@ -38,9 +38,11 @@ local guess.
 - **Some in pipelines.** The reference host auto-unwraps a Some for an
   ordinary stage and re-wraps the result. This slice does not implement that
   lifting, and `some(...)` makes the case reachable, so a Some piped into a stage
-  that is not Some-aware is answered `unsupported`. Some-aware natives and
-  closures (explicit `some(...)` patterns or delegation to an Option-aware
-  callee) receive it unchanged. Before this slice, a Some from `get` piped into a
+  that is not Some-aware is answered `unsupported`. Some-aware natives (the public
+  Option-aware set and `err`; not `represent` or `representation_match`, which the
+  reference unwraps for) and closures (explicit `some(...)` patterns or
+  delegation to an Option-aware callee other than a one-argument `some(x)`) receive
+  it unchanged. A `some` pipeline stage is unsupported. Before this slice, a Some from `get` piped into a
   plain stage could produce a wrong answer (`get("a", {a: [1, 2]}) |> ((x) -> x == [1, 2])`
   gave `false`, the reference gives `some(true)`); that now stays unsupported.
   The error wording for a failing stage that did receive a Some uses the
@@ -114,6 +116,8 @@ capabilities this host does not declare.
 | Provider comparison baseline | `86e8ae3095cdb653d790bfca035e83ee192f2dba` |
 | RED | `7c85c4e945a02dc74ac1c3b96fc168933bfe6dce` |
 | GREEN | `f2dff70d78b391f73ae0e9ce542d0b93f9661bd3` |
+| Review RED | `7151907f9f2e9e34e225e2b1096834b1e6de6c41` |
+| Review GREEN | the commit after Review RED (`fix(cpp3)`); the final candidate SHA is recorded on #1330 |
 
 | Corpus | Cases | Baseline pass / unsupported | Candidate pass / unsupported | Failure classes |
 |---|---:|---:|---:|---:|
@@ -135,9 +139,10 @@ differs from the previous file only in its pass and unsupported counts.
 `tests/test_engine.cpp` holds one assertion that pinned a String-key `map_get`
 miss as unsupported, which F-2 supersedes. The file's Catch2 syntax is a
 baselined parse gap in the maintained-code documentation ratchet, so any edit
-to it counts as a changed gap. CMake therefore excludes that single test by name
-and the replacement is group `f2` of `genia-cpp3-check`. Moving the excluded
-test's removal into a ratchet-compatible change is left to the maintainers. No
+to it counts as a changed gap. CMake therefore excludes that single test by name,
+keeps it visible as the `WILL_FAIL` target `genia-cpp3-superseded-map-get-miss`, and
+the replacement is group `f2` of `genia-cpp3-check`. Removing the stale test in a
+ratchet-compatible change is left to the maintainers. No
 baseline debt was added or retired; the 242 legacy gaps are unchanged.
 
 ## Provider-side documentation updates for scheduled integration
@@ -158,9 +163,28 @@ C++ baseline, so no provider document should claim this behavior yet.
   reference behavior.
 - `spec/known_host_gaps.json`: no entry changes; the Sheet gaps remain.
 
+## Independent review
+
+The first independent review of `41bb491` failed the candidate on six wrong
+answers that no earlier case exposed (a one-argument `some(x)` body counted as
+delegation, shadowable `some`, `represent` and `representation_match` treated as
+Some-aware, `unwrap_or` accepting a missing context, a missing context stored as a
+present none, and fresh closures for native references breaking identity
+equality) plus an unbounded-recursion crash and a `some` pattern binding `false`
+for a missing context. They were reproduced as 21 `review` cases first
+(`docs/evidence/cpp3-red2`), then corrected. Group `review` is part of
+`genia-cpp3-check`.
+
 ## Remaining limitations
 
-`display` and `debug_repr` container rendering, bare `none`, general `format`
-templates, pipeline Some lifting, `scan` over a list, List and Map key lookups,
-projection of the Option constructors, and everything Sheet-related are not
-part of this slice.
+`display` and `debug_repr` container rendering (so a Some inside a displayed
+container can still render nested Strings in debug form, as any container does),
+bare `none`, general `format` templates, pipeline Some lifting, `scan` over a
+list, List and Map key lookups, projection of the Option constructors and
+everything Sheet-related are not part of this slice. The review also recorded
+defects that exist unchanged on the baseline and are not corrected here:
+`none` accepting a non-String reason, `err("q", <missing context>)` storing the
+internal null as a context, redefining a function after an autoloaded native of
+the same name has been used, `json_encode` of Some values, equality of stdin
+sources, Float64 exponent rendering, and unbounded recursion when rendering or
+destroying very deep lists.

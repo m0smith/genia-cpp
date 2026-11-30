@@ -123,8 +123,25 @@ inline std::string runtime_type_name(const Value& v) {
     case value::Kind::Outcome:
       if (v.outcome_is_err) return "err";
       if (v.outcome_is_none) return "none";
-      // A some value names its payload type, e.g. `some(int)`.
-      return "some(" + (v.outcome_value ? runtime_type_name(*v.outcome_value) : "none") + ")";
+      {
+        // A some value names its payload type, e.g. `some(int)`. Nested some values
+        // are unwrapped iteratively so a very deep chain cannot exhaust the stack.
+        size_t depth = 0;
+        const Value* inner = &v;
+        while (inner->kind == value::Kind::Outcome && !inner->outcome_is_err &&
+               !inner->outcome_is_none && inner->outcome_value != nullptr) {
+          ++depth;
+          inner = inner->outcome_value.get();
+        }
+        std::string name;
+        for (size_t i = 0; i < depth; ++i) name += "some(";
+        // The chain ends at a non-some value (a some without a payload names none).
+        const bool payloadless_some = inner->kind == value::Kind::Outcome &&
+                                      !inner->outcome_is_err && !inner->outcome_is_none;
+        name += payloadless_some ? std::string("none") : runtime_type_name(*inner);
+        name.append(depth, ')');
+        return name;
+      }
     case value::Kind::Nil:
       return "none";
     case value::Kind::Represented:

@@ -284,12 +284,12 @@ inline std::optional<Bindings> match_atom(const pattern::Pattern& pattern,
       }
       auto value_binding = match_atom(pattern.items[0], *arg.outcome_value);
       if (!value_binding.has_value()) return std::nullopt;
-      // A 1-argument `some(value)` has no context; match its wildcard-
-      // shaped second slot against `nil` (genia's own absent-context
-      // sentinel; `_`/a bind pattern both accept it unconditionally, the
-      // only shapes any pinned case uses here).
+      // A 1-argument `some(value)` has no context; match its second slot
+      // against the internal null, the reference host's absent-context sentinel
+      // (a bound name then holds that null, which the call boundary and
+      // `unwrap_or` treat as the reference host's host-null).
       const value::Value context_value =
-          arg.outcome_context != nullptr ? *arg.outcome_context : value::Value::make_boolean(false);
+          arg.outcome_context != nullptr ? *arg.outcome_context : value::Value::make_nil();
       auto context_binding = match_atom(pattern.items[1], context_value);
       if (!context_binding.has_value()) return std::nullopt;
       if (!merge_bindings(*value_binding, std::move(*context_binding))) return std::nullopt;

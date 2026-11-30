@@ -1560,7 +1560,7 @@
   "group": "review",
   "id": "b1-some-delegation-pipeline-lambda",
   "source": "some(1) |> ((x) -> some(x))",
-  "cpp": "match",
+  "cpp": "unsupported",
   "stdout": "some(1)\n",
   "stderr": "",
   "exit_code": 0
@@ -1569,7 +1569,7 @@
   "group": "review",
   "id": "b1-some-delegation-pipeline-named",
   "source": "f(x) = some(x)\nsome(1, {c: 1}) |> f",
-  "cpp": "match",
+  "cpp": "unsupported",
   "stdout": "some(1)\n",
   "stderr": "",
   "exit_code": 0

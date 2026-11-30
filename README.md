@@ -137,9 +137,10 @@ returned by `map_get` for every legal key kind exactly as `get` returns it.
 `length`, list `filter`, `map_keys` and `map_values` are native, each/scan and the
 JSON misuse diagnostic name every value kind (including a Symbol) with the
 reference type name, and a Some piped into a stage that is not Some-aware is
-reported unsupported instead of answered differently. Syntax projections of
-`nil` and `some(...)` stay unsupported, and no Sheet capability, pin or gap
-changed. See the [implementation and conformance boundary](docs/r31-cpp3-primitives.md).
+reported unsupported instead of answered differently. The `lower` projection of
+`nil` and `some(...)` and the `parse` projection of `nil` stay unsupported (`parse`
+of `some(1)` reports the reference `Call` shape), and no Sheet capability, pin or
+gap changed. See the [implementation and conformance boundary](docs/r31-cpp3-primitives.md).
 
 ## Pinned contract
 

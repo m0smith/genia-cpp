@@ -29,6 +29,7 @@
 #include <utility>
 
 #include "bignum.hpp"
+#include "flow.hpp"
 #include "value.hpp"
 
 namespace genia::equality {
@@ -230,6 +231,41 @@ inline std::string map_key_encoding(const value::Value& key) {
 // additional bound here.
 inline bool structural_equal(const value::Value& a, const value::Value& b);
 
+// Recursion bound for structural_equal. The reference host fails on very deep values
+// with a recursion error, so a bounded refusal is honest; the native stack is not.
+constexpr int kMaxEqualityDepth = 10000;
+// Per-thread nesting counter for structural_equal.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
+inline thread_local int g_equality_depth = 0;
+
+// True when `candidate` nests containers or Outcomes deeper than `limit` levels. The
+// walk stops at `limit`, so its own recursion is bounded by that limit. Pure.
+inline bool nesting_exceeds(const value::Value& candidate, int limit) {
+  if (limit < 0) return true;
+  auto exceeds = [&](const std::shared_ptr<value::Value>& child) {
+    return child != nullptr && nesting_exceeds(*child, limit - 1);
+  };
+  switch (candidate.kind) {
+    case value::Kind::List:
+      for (const auto& item : *candidate.list_items) {
+        if (nesting_exceeds(item, limit - 1)) return true;
+      }
+      return false;
+    case value::Kind::Map:
+      for (const auto& [key, mapped] : candidate.map->items()) {
+        if (nesting_exceeds(key, limit - 1) || nesting_exceeds(mapped, limit - 1)) return true;
+      }
+      return false;
+    case value::Kind::Outcome:
+      return exceeds(candidate.outcome_value) || exceeds(candidate.outcome_reason) ||
+             exceeds(candidate.outcome_context);
+    case value::Kind::Represented:
+      return exceeds(candidate.represented_value);
+    default:
+      return false;
+  }
+}
+
 // Compare two optional shared payload slots: both absent are equal, one absent is
 // unequal, otherwise the pointed-to Values compare structurally. No mutation.
 inline bool optional_slot_equal(const std::shared_ptr<value::Value>& left,
@@ -250,8 +286,9 @@ inline bool outcome_equal(const value::Value& a, const value::Value& b) {
   return payload_equal && optional_slot_equal(a.outcome_context, b.outcome_context);
 }
 
-// Definition of structural_equal (declared above, where its contract is documented).
-inline bool structural_equal(const value::Value& a, const value::Value& b) {
+// The comparison itself; see structural_equal for the contract. Recursive calls go
+// through structural_equal so every nesting level is counted against the bound.
+inline bool structural_equal_unbounded(const value::Value& a, const value::Value& b) {
   if (is_numeric_kind(a.kind) && is_numeric_kind(b.kind)) {
     return numeric_compare(a, b) == NumericOrder::Equal;
   }
@@ -304,8 +341,12 @@ inline bool structural_equal(const value::Value& a, const value::Value& b) {
       return a.represented_facet == b.represented_facet &&
              optional_slot_equal(a.represented_value, b.represented_value);
     case value::Kind::Closure:
-      // R18: functions are identity-bearing; one closure entity equals itself.
-      return a.closure == b.closure;
+      // R18: functions are identity-bearing; one closure entity equals itself. Every
+      // reference to the same native binding denotes that one entity in the reference
+      // host, while this host materializes a closure per reference, so references
+      // with the same native name compare equal.
+      return a.closure == b.closure ||
+             (!a.closure->native_name.empty() && a.closure->native_name == b.closure->native_name);
     case value::Kind::Ref:
       return a.ref == b.ref;
     case value::Kind::Cell:
@@ -322,6 +363,24 @@ inline bool structural_equal(const value::Value& a, const value::Value& b) {
       return false;
   }
   return false;
+}
+
+// Definition of structural_equal (declared above, where its contract is documented):
+// counts one nesting level, refusing with UnsupportedError past kMaxEqualityDepth, and
+// restores the count on every exit including exceptions.
+inline bool structural_equal(const value::Value& a, const value::Value& b) {
+  if (++g_equality_depth > kMaxEqualityDepth) {
+    --g_equality_depth;
+    throw value::UnsupportedError{};
+  }
+  try {
+    const bool equal = structural_equal_unbounded(a, b);
+    --g_equality_depth;
+    return equal;
+  } catch (...) {
+    --g_equality_depth;
+    throw;
+  }
 }
 
 }  // namespace genia::equality

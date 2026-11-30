@@ -305,6 +305,14 @@ inline bool direct_native_handles_none(const std::string& name) {
          name == "representation_match" || name == "_seq_reduce";
 }
 
+// Natives that receive a complete Some value unchanged. The reference marks fewer
+// natives Some-aware than absence-aware (for example `represent` and
+// `representation_match` unwrap a piped Some), so only the public Option-aware set
+// and `err` qualify.
+inline bool direct_native_handles_some(const std::string& name) {
+  return public_handles_none(name) || name == "err";
+}
+
 // Recognize final-expression delegation without executing or autoloading
 // the callee. A lexical binding shadows a flagged native registration.
 inline bool delegates_to_none_aware(const core_ir::Node* body, const EnvPtr& env) {
@@ -312,6 +320,9 @@ inline bool delegates_to_none_aware(const core_ir::Node* body, const EnvPtr& env
     body = &body->items.back();
   if (body && body->kind == core_ir::Kind::ExprStmt) body = body->left.get();
   if (!body || body->kind != core_ir::Kind::Call) return false;
+  // The reference lowers a one-argument `some(x)` to the Option constructor node, not
+  // to a call, so it is never delegation to an Option-aware callee.
+  if (body->name == "some" && body->items.size() == 1) return false;
   if (public_handles_none(body->name)) return true;
   auto binding = env->lookup(body->name);
   if (!binding) return registered_handles_none(body->name);
@@ -364,6 +375,7 @@ inline bool closure_handles_none(const value::Closure& closure, size_t arity) {
 // Some admission for the selected fixed stratum: an explicit Some pattern or
 // delegation to an Option-aware callee, as the reference classifies it.
 inline bool closure_handles_some(const value::Closure& closure, size_t arity) {
+  if (!closure.native_name.empty()) return direct_native_handles_some(closure.native_name);
   return closure_handles_with(closure, arity, pattern_match::handles_some,
                               pattern_match::handles_some, pattern_match::handles_some);
 }
@@ -769,6 +781,13 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         args.push_back(std::move(*arg_value));
       }
       auto callee = env->lookup(node.name);
+      if (node.name == "some") {
+        // The reference lowers a one-argument `some(x)` to the Option constructor, which
+        // no binding can shadow. Any other argument count is an ordinary call, so a
+        // user binding of `some` there is not evaluated by this host.
+        if (args.size() == 1) return value::Value::make_outcome_some(args[0]);
+        if (callee.has_value()) throw value::UnsupportedError{};
+      }
       if (auto absence = propagated_none(args, callee ? &*callee : nullptr, node.name))
         return absence;
       if (node.name == "apply_raw" && args.size() == 2) {
@@ -1344,7 +1363,7 @@ inline void require_some_aware_stage(const value::Value& stage_value,
   if (!is_some_outcome(stage_value)) return;
   if (user_closure != nullptr) {
     if (closure_handles_some(*user_closure, arity)) return;
-  } else if (!native_name.empty() && direct_native_handles_none(native_name)) {
+  } else if (!native_name.empty() && direct_native_handles_some(native_name)) {
     return;
   }
   throw value::UnsupportedError{};
@@ -1370,6 +1389,8 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
       args.push_back(std::move(*arg_value));
     }
     args.push_back(stage_value);
+    // A `some` stage is not an evidenced pipeline shape; answer unsupported.
+    if (stage.name == "some") throw value::UnsupportedError{};
     auto callee = env->lookup(stage.name);
     if (auto absence = propagated_none(args, callee ? &*callee : nullptr, stage.name))
       return absence;

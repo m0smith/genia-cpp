@@ -66,6 +66,11 @@ target_include_directories(genia-adapter-tests PRIVATE
 add_test(NAME genia-adapter-tests
          COMMAND genia-adapter-tests
                  "~run: map_get on a legal key with no matching entry is unsupported*")
+# The excluded case must keep failing: it stays visible and proves F-2 changed that behavior.
+add_test(NAME genia-cpp3-superseded-map-get-miss
+         COMMAND genia-adapter-tests
+                 "run: map_get on a legal key with no matching entry is unsupported*")
+set_tests_properties(genia-cpp3-superseded-map-get-miss PROPERTIES WILL_FAIL TRUE)
 
 # --- Plain header-name-capture checks (R20 contract section 3.3). Not Catch2:
 # the pinned documentation checker cannot parse TEST_CASE macros. ---

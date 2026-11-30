@@ -238,7 +238,11 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
     // `some(value[, context])`; the reference rejects any other argument count at
     // call time. Absence payloads are wrapped, never propagated (some is aware).
     if (args.size() == 1) return Value::make_outcome_some(args[0]);
-    if (args.size() == 2) return Value::make_outcome_some(args[0], args[1]);
+    if (args.size() == 2) {
+      // The internal null (a missing absence context) means no context, not a none.
+      if (args[1].kind == value::Kind::Nil) return Value::make_outcome_some(args[0]);
+      return Value::make_outcome_some(args[0], args[1]);
+    }
     throw value::FlowError{"some(...) expects 1 or 2 arguments"};
   }
   if (name == "length" && args.size() == 1) {
@@ -247,6 +251,7 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
     if (args[0].kind == value::Kind::List) {
       return Value::make_integer(bignum::Integer::from_u64(args[0].list_items->size()));
     }
+    if (equality::nesting_exceeds(args[0], 1000)) return std::nullopt;
     auto rendered =
         render::display(Value::make_list({args[0], Value::make_integer(bignum::Integer())}));
     if (!rendered.has_value()) return std::nullopt;
@@ -415,11 +420,11 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
     return missing_map_key(args[0]);
   }
   if (name == "unwrap_or" && args.size() == 2) {
-    // `unwrap_or(default, option)`: a some payload, or the default for any absence
-    // (including the internal null). Anything else is the reference misuse error.
+    // `unwrap_or(default, option)`: a some payload, or the default for an absence
+    // Outcome. Anything else, including the internal null a missing absence context
+    // binds, is the reference misuse error.
     const Value& option = args[1];
-    if (option.kind == value::Kind::Nil ||
-        (option.kind == value::Kind::Outcome && option.outcome_is_none && !option.outcome_is_err)) {
+    if (option.kind == value::Kind::Outcome && option.outcome_is_none && !option.outcome_is_err) {
       return args[0];
     }
     if (option.kind == value::Kind::Outcome && !option.outcome_is_err &&
