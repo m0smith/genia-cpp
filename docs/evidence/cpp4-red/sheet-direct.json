@@ -1,0 +1,372 @@
+[
+  {
+    "name": "collect-sheet-core",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r18-conformance-sheet-structural-equality",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r18-surface-sheet-column-identity",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-existing-roundtrip-guards",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-records-callable-composition",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-records-cells-outcomes",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-records-immutable-update",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-records-ordered-raw-keys",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-records-validated-report",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-records-zero-shapes",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r30-sheet-columns",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r30-sheet-empty-shapes",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r30-sheet-validated-report",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "render-csv-core",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "row-get-core",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "sheet-derive-core",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "sheet-empty-core",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "sheet-select-immutable",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "sheet-shape-columns-rows",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "sheet-where-core",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-existing-list-flow-guards",
+    "kind": "unsupported",
+    "requires": [
+      "flow_phase_1",
+      "sheet_values"
+    ],
+    "category": "flow"
+  },
+  {
+    "name": "r29-records-bounded-downstream",
+    "kind": "unsupported",
+    "requires": [
+      "flow_phase_1",
+      "sheet_values"
+    ],
+    "category": "flow"
+  },
+  {
+    "name": "error-collect-sheet-missing-column",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-collect-sheet-not-seq",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-render-csv-not-sheet",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-render-csv-unsupported-cell",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-row-get-missing-column",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-row-get-not-row",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-sheet-derive-duplicate-column",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-sheet-select-missing-column",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-sheet-unequal-column-lengths",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-existing-sheet-not-seq-each",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-existing-sheet-not-seq-map",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-existing-sheet-not-seq-reduce",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-existing-sheet-not-seq-scan",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-records-arity-0",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-records-arity-2",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-records-not-sheet",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-attach-not-sheet",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-column-not-sheet",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-duplicate",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-long",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-missing",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-not-list",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-reserved",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-short",
+    "kind": "unsupported",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  }
+]
