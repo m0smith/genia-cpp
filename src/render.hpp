@@ -230,6 +230,27 @@ inline std::optional<std::string> display(const value::Value& value) {
       rendered += "}";
       return rendered;
     }
+    case value::Kind::Sheet: {
+      std::string text = "sheet([";
+      bool first_column = true;
+      for (const auto& column : value.sheet->columns) {
+        auto name = display(column.name);
+        if (!name) return std::nullopt;
+        if (!first_column) text += ", ";
+        first_column = false;
+        text += "[" + *name + ", [";
+        bool first = true;
+        for (const auto& cell : *column.cells) {
+          auto rendered = display(cell);
+          if (!rendered) return std::nullopt;
+          if (!first) text += ", ";
+          first = false;
+          text += *rendered;
+        }
+        text += "]]";
+      }
+      return text + "])";
+    }
     case value::Kind::Outcome: {
       if (value.outcome_is_none) {
         auto reason = display(*value.outcome_reason);

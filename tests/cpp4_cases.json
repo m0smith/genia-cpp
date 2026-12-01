@@ -259,5 +259,122 @@
       "stderr": "",
       "exit_code": 0
     }
+  },
+  {
+    "id": "overload-alias",
+    "source": "extract = column\ncolumn(x) = x + 1\ns = sheet([[\"n\", [7]]])\n[extract(1), extract(\"n\", s), s |> extract(\"n\")]",
+    "result": {
+      "stdout": "[2, [7], [7]]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "overload-arity",
+    "source": "extract = column\ncolumn(x) = x + 1\nextract()",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: No matching function: extract/0. Available: extract/1, extract/2\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "lambda-arity",
+    "source": "where((a, b) -> true, sheet([[\"a\", [1]]]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: lambda expected 2 args, got 1\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "named-arity",
+    "source": "p(x, y) = true\nwhere(p, sheet([[\"a\", [1]]]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: No matching function: p/1. Available: p/2\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "full-flow-before-validation",
+    "source": "f(x) = { print(x); x }\ncollect_sheet(map(f, take(3, evolve(0, (n) -> n + 1))))",
+    "result": {
+      "stdout": "0\n1\n2\n",
+      "stderr": "Error: collect_sheet expected map records; received int at index 0\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "flow-single-use",
+    "source": "f(x) = {a: x}\nfs = map(f, take(1, evolve(0, (n) -> n + 1)))\na = collect_sheet(fs)\ncollect_sheet(fs)",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: Flow has already been consumed\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "first-match-row",
+    "source": "row_get([[\"a\", 1], 99], \"a\")",
+    "result": {
+      "stdout": "1\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "bool-key-diagnostic",
+    "source": "row_get([], true)",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: row_get could not find column True\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "raw-callback-nested-error",
+    "source": "f(r) = row_get(r, \"missing\")\ns = sheet([[\"a\", [1]]])\ng(s) = s |> derive(\"b\", f)\ns |> g",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: row_get could not find column missing\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "display-sheet",
+    "source": "sheet([[quote(a), [some(1), 2]]])",
+    "result": {
+      "stdout": "sheet([[a, [some(1), 2]]])\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "open-callback-arity",
+    "source": "open p(0, 1) = true\nwhere(p, sheet([[\"a\", [1]]]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: No matching function: p/1. Available: p/2\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "open-callback-no-match",
+    "source": "open p(0) = true\nwhere(p, sheet([[\"a\", [1]]]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: No matching case for function p/1 with arguments [[[\"a\", 1]]]\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "lambda-pattern-no-match",
+    "source": "where(([x, y]) -> true, sheet([[\"a\", [1]]]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: No matching case for arguments [[[\"a\", 1]]]\n",
+      "exit_code": 1
+    }
   }
 ]

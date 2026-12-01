@@ -256,6 +256,14 @@ inline bool nesting_exceeds(const value::Value& candidate, int limit) {
         if (nesting_exceeds(key, limit - 1) || nesting_exceeds(mapped, limit - 1)) return true;
       }
       return false;
+    case value::Kind::Sheet:
+      for (const auto& column : candidate.sheet->columns) {
+        if (nesting_exceeds(column.name, limit - 1)) return true;
+        for (const auto& cell : *column.cells) {
+          if (nesting_exceeds(cell, limit - 1)) return true;
+        }
+      }
+      return false;
     case value::Kind::Outcome:
       return exceeds(candidate.outcome_value) || exceeds(candidate.outcome_reason) ||
              exceeds(candidate.outcome_context);
@@ -330,6 +338,21 @@ inline bool structural_equal_unbounded(const value::Value& a, const value::Value
         const value::Value* other_value = b.map->get(encoding);
         if (other_value == nullptr || !structural_equal(mapped_value, *other_value)) {
           return false;
+        }
+      }
+      return true;
+    }
+    case value::Kind::Sheet: {
+      const auto& left = *a.sheet;
+      const auto& right = *b.sheet;
+      if (left.row_count != right.row_count || left.columns.size() != right.columns.size())
+        return false;
+      for (size_t i = 0; i < left.columns.size(); ++i) {
+        const auto& first = left.columns[i];
+        const auto& second = right.columns[i];
+        if (first.key != second.key) return false;
+        for (size_t row = 0; row < left.row_count; ++row) {
+          if (!structural_equal((*first.cells)[row], (*second.cells)[row])) return false;
         }
       }
       return true;
