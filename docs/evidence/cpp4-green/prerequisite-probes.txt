@@ -1,0 +1,5 @@
+r29-existing-roundtrip-guards: original unsupported, isolated source variant pass
+r29-records-ordered-raw-keys: original unsupported, isolated source variant pass
+r29-records-callable-composition: original unsupported, isolated source variant pass
+r29-existing-list-flow-guards: original unsupported, isolated source variant pass
+r29-records-bounded-downstream: original unsupported, isolated source variant pass

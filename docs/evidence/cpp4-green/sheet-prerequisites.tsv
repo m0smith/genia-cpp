@@ -1,0 +1,47 @@
+case	direct result	prerequisites
+collect-sheet-core	pass	CPP-4 Sheet core
+error-collect-sheet-missing-column	pass	CPP-4 Sheet core
+error-collect-sheet-not-seq	pass	CPP-4 Sheet core
+error-render-csv-not-sheet	pass	CPP-4 Sheet core
+error-render-csv-unsupported-cell	pass	CPP-4 Sheet core, CPP-2 Symbol
+error-row-get-missing-column	pass	CPP-4 Sheet core, CPP-2 Symbol
+error-row-get-not-row	pass	CPP-4 Sheet core, CPP-2 Symbol
+error-sheet-derive-duplicate-column	pass	CPP-4 Sheet core, CPP-2 Symbol
+error-sheet-select-missing-column	pass	CPP-4 Sheet core, CPP-2 Symbol
+error-sheet-unequal-column-lengths	pass	CPP-4 Sheet core, CPP-2 Symbol
+r18-conformance-sheet-structural-equality	pass	CPP-4 Sheet core
+r18-surface-sheet-column-identity	pass	CPP-4 Sheet core
+r29-existing-list-flow-guards	unsupported	CPP-4 Sheet core, CPP-3 primitives, Flow phase 1, inc prelude autoload (#1018)
+r29-existing-roundtrip-guards	unsupported	CPP-4 Sheet core, CPP-2 Symbol, CPP-3 primitives, canonical List keys (F5 / CPP-7)
+r29-existing-sheet-not-seq-each	pass	CPP-4 Sheet core, CPP-3 primitives
+r29-existing-sheet-not-seq-map	pass	CPP-4 Sheet core
+r29-existing-sheet-not-seq-reduce	pass	CPP-4 Sheet core
+r29-existing-sheet-not-seq-scan	pass	CPP-4 Sheet core, CPP-3 primitives
+r29-records-arity-0	pass	CPP-4 Sheet core
+r29-records-arity-2	pass	CPP-4 Sheet core
+r29-records-bounded-downstream	unsupported	CPP-4 Sheet core, CPP-3 primitives, Flow phase 1, inc prelude autoload (#1018)
+r29-records-callable-composition	unsupported	CPP-4 Sheet core, CPP-2 Symbol, parenthesized-lambda invocation (CPP-5)
+r29-records-cells-outcomes	pass	CPP-4 Sheet core, CPP-3 primitives
+r29-records-immutable-update	pass	CPP-4 Sheet core, CPP-3 primitives
+r29-records-not-sheet	pass	CPP-4 Sheet core
+r29-records-ordered-raw-keys	unsupported	CPP-4 Sheet core, CPP-2 Symbol, CPP-3 primitives, canonical List keys (F5 / CPP-7)
+r29-records-validated-report	unsupported	CPP-4 Sheet core, validation trio (CPP-5)
+r29-records-zero-shapes	pass	CPP-4 Sheet core
+r30-sheet-attach-not-sheet	pass	CPP-4 Sheet core
+r30-sheet-column-not-sheet	pass	CPP-4 Sheet core, CPP-3 primitives
+r30-sheet-columns	pass	CPP-4 Sheet core, CPP-3 primitives
+r30-sheet-duplicate	pass	CPP-4 Sheet core
+r30-sheet-empty-shapes	pass	CPP-4 Sheet core
+r30-sheet-long	pass	CPP-4 Sheet core
+r30-sheet-missing	pass	CPP-4 Sheet core
+r30-sheet-not-list	pass	CPP-4 Sheet core
+r30-sheet-reserved	unsupported	CPP-4 Sheet core, F1 closed declaration (CPP-5 or CPP-5b)
+r30-sheet-short	pass	CPP-4 Sheet core
+r30-sheet-validated-report	unsupported	CPP-4 Sheet core, validation trio and map2 (CPP-5)
+render-csv-core	pass	CPP-4 Sheet core, CPP-2 Symbol
+row-get-core	pass	CPP-4 Sheet core, CPP-2 Symbol
+sheet-derive-core	pass	CPP-4 Sheet core, CPP-2 Symbol, CPP-3 primitives
+sheet-empty-core	pass	CPP-4 Sheet core
+sheet-select-immutable	pass	CPP-4 Sheet core, CPP-2 Symbol
+sheet-shape-columns-rows	pass	CPP-4 Sheet core, CPP-2 Symbol
+sheet-where-core	pass	CPP-4 Sheet core, CPP-2 Symbol

@@ -142,6 +142,15 @@ reported unsupported instead of answered differently. The `lower` projection of
 of `some(1)` reports the reference `Call` shape), and no Sheet capability, pin or
 gap changed. See the [implementation and conformance boundary](docs/r31-cpp3-primitives.md).
 
+## R31 CPP-4 Sheet core
+
+The bounded evaluator executes thirteen Sheet core bindings, including raw
+row callbacks, explicit record conversion, and scalar CSV rendering. Sheets
+preserve exact cells and ordered columns, including empty shapes. The shared
+`sheet_values` declaration remains unsupported. See
+[CPP-4 scope and evidence](docs/r31-cpp4-sheet-core.md).
+
+
 ## Pinned contract
 
 | | |
