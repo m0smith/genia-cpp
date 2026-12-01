@@ -108,3 +108,25 @@ metadata changes. The MCP language profile currently describes the reference
 host. Check its scope facts and projections if CPP-6 changes any profile
 claim. Apply the provider workflow pin updates, capability declaration and
 issue-backed Sheet gap removal together once the gated criteria are met.
+
+## B1 diagnostic correction
+
+An open function given as a column name is rejected with
+`sheet expected a legal column name: map key type is not supported: GeniaOpenFunction`.
+The shared name validator checks the open-function flag before classifying
+ordinary named functions, which continue to report `GeniaFunctionGroup`.
+Both kinds use the existing marked misuse path.
+
+[RED observations](evidence/cpp4-b1/red.json) compare stdout, stderr and exit
+code for four independent Python and reviewed-candidate runs after
+`open g(0) = 1`: `sheet([[g, [1]]])`, `row_get([], g)`,
+`select([g], sheet([]))` and `column(g, sheet([]))`. The ordinary
+named-function control matched before the correction. The five programs are
+included in the focused adapter suite. The provider's C++ Sheet capability
+status remains unsupported.
+
+The correction passed [all 47 focused programs](evidence/cpp4-b1/green-focused.txt).
+Both [gated corpora](evidence/cpp4-b1/conformance-comparison.txt) match the
+reviewed candidate case by case. The [direct probes](evidence/cpp4-b1/direct-summary.txt)
+reproduce 38 passing and 8 unsupported Sheet cases and 40 unsupported
+relational cases.
