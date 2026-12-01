@@ -111,6 +111,10 @@ inline std::string name_key(const Value& name) {
       reason = "map key type is not supported: GeniaStdinSource";
       break;
     case Kind::Closure:
+      if (name.closure->is_open) {
+        reason = "map key type is not supported: GeniaOpenFunction";
+        break;
+      }
       if (name.closure->is_named_definition || arity(name.closure->native_name) != 0) {
         reason = "map key type is not supported: GeniaFunctionGroup";
         break;
