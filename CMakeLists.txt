@@ -134,3 +134,10 @@ target_include_directories(genia-cpp3-check PRIVATE third_party/nlohmann_json)
 target_compile_definitions(genia-cpp3-check PRIVATE
   CPP3_CASES_PATH="${CMAKE_CURRENT_SOURCE_DIR}/tests/cpp3_cases.json")
 add_test(NAME genia-cpp3-check COMMAND genia-cpp3-check)
+
+# R31 CPP-4 Sheet core, using reference-observed eval fixtures.
+add_executable(genia-sheet-check tests/check_sheet.cpp)
+target_include_directories(genia-sheet-check PRIVATE third_party/nlohmann_json)
+target_compile_definitions(genia-sheet-check PRIVATE
+  CPP4_CASES_PATH="${CMAKE_CURRENT_SOURCE_DIR}/tests/cpp4_cases.json")
+add_test(NAME genia-sheet-check COMMAND genia-sheet-check)

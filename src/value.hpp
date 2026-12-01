@@ -51,6 +51,7 @@ enum class Kind : std::uint8_t {
   Bytes,
   List,
   Map,
+  Sheet,
   Outcome,
   Represented,
   Closure,
@@ -75,6 +76,8 @@ class Process;
 class Flow;
 // Runtime payload used by value containers and evaluator operations.
 struct Value;
+// Forward declaration for the immutable column storage owned by runtime Values.
+struct Sheet;
 
 // One clause of a local case/pattern-dispatch function body (E24-4's
 // `pattern_case_dispatch` category): tried in source order against the
@@ -146,6 +149,8 @@ struct Value {
   std::string text;      // String content, Symbol name, or raw Bytes
   std::shared_ptr<std::vector<Value>> list_items;  // valid when kind == List
   std::shared_ptr<OrderedMap> map;                 // valid when kind == Map
+
+  std::shared_ptr<const Sheet> sheet;  // valid when kind == Sheet
 
   // Outcome (`err(reason)` / `err(reason, context)`): `outcome_context`
   // is nullptr when the 1-argument form was used.
@@ -354,6 +359,20 @@ struct Value {
     value.kind = Kind::Opaque;
     return value;
   }
+};
+
+// Ordered column storage with an independent row count. A published Sheet is const;
+// shared cell sequences retain exact Value handles across projections and attachments.
+struct Sheet {
+  // Keep the original name, its canonical Map identity and immutable cell storage.
+  struct Column {
+    Value name;
+    std::string key;
+    std::shared_ptr<const std::vector<Value>> cells;
+  };
+
+  std::vector<Column> columns;
+  size_t row_count;
 };
 
 // The native in-house insertion-ordered map primitive (per

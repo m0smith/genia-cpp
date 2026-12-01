@@ -27,6 +27,7 @@
 // is caught and turned into that exact ok-result.
 #pragma once
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <string>
@@ -48,6 +49,7 @@
 #include "pattern_match.hpp"
 #include "render.hpp"
 #include "runtime_io.hpp"
+#include "sheet.hpp"
 #include "value.hpp"
 
 namespace genia::evaluator {
@@ -111,7 +113,8 @@ inline std::optional<value::Value> eval_callable_body(const core_ir::Node& body,
 // groups bind only arm patterns. Arity/pattern misses return nullopt, runtime
 // failures propagate; the call-depth guard prevents unbounded native recursion.
 inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
-                                                  const std::vector<value::Value>& args);
+                                                  const std::vector<value::Value>& args,
+                                                  bool sheet_callback = false);
 // Evaluate a supported stage with its positional pipeline input.
 inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stage,
                                                        const value::Value& stage_value,
@@ -348,7 +351,14 @@ template <typename HeaderPredicate, typename ParamPredicate, typename ArmPredica
 inline bool closure_handles_with(const value::Closure& closure, size_t arity,
                                  HeaderPredicate header_handles, ParamPredicate param_handles,
                                  ArmPredicate arm_handles, bool lambda_consults_environment) {
-  if (!closure.native_name.empty()) return direct_native_handles_none(closure.native_name);
+  if (!closure.native_name.empty()) {
+    for (const auto& overload : closure.overloads) {
+      if (overload->fixed_arity() == arity)
+        return closure_handles_with(*overload, arity, header_handles, param_handles, arm_handles,
+                                    lambda_consults_environment);
+    }
+    return direct_native_handles_none(closure.native_name);
+  }
   if (!closure.is_open && public_handles_none(closure.name)) return true;
   auto record_handles = [&](const value::Closure& record) {
     const bool consult_environment = lambda_consults_environment || record.is_named_definition;
@@ -389,7 +399,8 @@ inline bool closure_handles_none(const value::Closure& closure, size_t arity) {
 // is classified from its body alone, so only the public Option-aware names count and
 // a registered native such as `display` does not make a lambda Some-aware.
 inline bool closure_handles_some(const value::Closure& closure, size_t arity) {
-  if (!closure.native_name.empty()) return direct_native_handles_some(closure.native_name);
+  if (!closure.native_name.empty() && closure.overloads.empty())
+    return direct_native_handles_some(closure.native_name);
   return closure_handles_with(closure, arity, pattern_match::handles_some,
                               pattern_match::handles_some, pattern_match::handles_some, false);
 }
@@ -474,7 +485,7 @@ inline bool has_native_call(const std::string& name) {
                                                         "upper",
                                                         "utf8_decode",
                                                         "utf8_encode"};
-  return names.contains(name);
+  return names.contains(name) || sheet::arity(name) != 0;
 }
 
 // Return the first absence argument, including its original context, when
@@ -496,6 +507,100 @@ inline std::optional<value::Value> propagated_none(const std::vector<value::Valu
   return std::nullopt;
 }
 
+// Invoke a callable with evaluated arguments, bypassing ordinary absence admission.
+inline std::optional<value::Value> invoke_raw(const value::Value& fn,
+                                              const std::vector<value::Value>& args) {
+  if (fn.kind != value::Kind::Closure) return std::nullopt;
+  return invoke_closure(*fn.closure, args);
+}
+
+// Format a known fixed-arity miss without evaluating a callback or its arguments.
+[[noreturn]] inline void fixed_arity_error(const std::string& name, size_t actual,
+                                           std::vector<size_t> arities) {
+  std::sort(arities.begin(), arities.end());
+  arities.erase(std::unique(arities.begin(), arities.end()), arities.end());
+  std::string available;
+  for (const auto arity : arities) {
+    if (!available.empty()) available += ", ";
+    available += name + "/" + std::to_string(arity);
+  }
+  throw value::FlowError{"No matching function: " + name + "/" + std::to_string(actual) +
+                         ". Available: " + available};
+}
+
+// Use the existing governed value renderer for callback pattern misses.
+[[noreturn]] inline void sheet_callback_case_error(const value::Closure& closure,
+                                                   const std::vector<value::Value>& args) {
+  auto rendered = render::display(value::Value::make_list(args));
+  if (!rendered) throw value::UnsupportedError{};
+  const auto function = closure.name.empty() ? ""
+                                             : "function " + closure.name + "/" +
+                                                   std::to_string(args.size()) + " with ";
+  throw value::FlowError{"No matching case for " + function + "arguments " + *rendered};
+}
+
+// Translate supported callback dispatch misses, then invoke the ordinary raw
+// closure entry. Unsupported body evaluation remains distinct from a miss.
+inline std::optional<value::Value> invoke_sheet_callback(const value::Value& fn,
+                                                         const std::vector<value::Value>& args) {
+  const auto& closure = *fn.closure;
+  if (closure.native_name.empty()) {
+    if (closure.is_open) {
+      std::vector<size_t> arities;
+      for (const auto& clause : closure.case_clauses)
+        arities.push_back(clause.pattern.items.size());
+      if (std::find(arities.begin(), arities.end(), args.size()) == arities.end())
+        fixed_arity_error(closure.name, args.size(), std::move(arities));
+    } else if (closure.is_named_definition) {
+      if (!fixed_stratum(closure, args.size())) {
+        std::vector<size_t> arities{closure.fixed_arity()};
+        for (const auto& overload : closure.overloads) arities.push_back(overload->fixed_arity());
+        fixed_arity_error(closure.name, args.size(), std::move(arities));
+      }
+    } else if (closure.params.size() != args.size()) {
+      for (const auto& param : closure.params) {
+        if (param.kind != pattern::Kind::Bind) sheet_callback_case_error(closure, args);
+      }
+      throw value::FlowError{"lambda expected " + std::to_string(closure.params.size()) +
+                             " args, got " + std::to_string(args.size())};
+    }
+  }
+  return invoke_closure(closure, args, true);
+}
+
+// Invoke the host stratum or one of the bounded ordinary user strata of a
+// Sheet group. On an arity miss report the visible call name and all arities.
+inline std::optional<value::Value> invoke_sheet_group(const std::string& call_name,
+                                                      const value::Closure& group,
+                                                      const std::vector<value::Value>& args) {
+  const auto native_arity = sheet::arity(group.native_name);
+  if (args.size() == native_arity)
+    return sheet::dispatch(group.native_name, call_name, args, invoke_sheet_callback);
+  std::vector<size_t> arities{native_arity};
+  for (const auto& overload : group.overloads) {
+    if (overload->fixed_arity() == args.size()) {
+      auto result = invoke_closure(*overload, args);
+      if (!result) throw value::UnsupportedError{};
+      return result;
+    }
+    arities.push_back(overload->fixed_arity());
+  }
+  fixed_arity_error(call_name, args.size(), std::move(arities));
+}
+
+// Resolve CPP-4 natives after ordinary call admission, preserving the lexical
+// call name in arity diagnostics. A bound non-native shadows the fallback.
+inline std::optional<value::Value> dispatch_sheet(const std::string& call_name,
+                                                  const std::vector<value::Value>& args,
+                                                  const value::Value* callee = nullptr) {
+  if (!callee && sheet::arity(call_name) != 0)
+    return sheet::dispatch(call_name, call_name, args, invoke_sheet_callback);
+  if (callee && callee->kind == value::Kind::Closure &&
+      sheet::arity(callee->closure->native_name) != 0)
+    return invoke_sheet_group(call_name, *callee->closure, args);
+  return std::nullopt;
+}
+
 // R27 E27-1: routes a named call to the Flow kernel (flow.hpp) when the
 // call selects a Flow operation. Returns false to leave the call to ordinary
 // closure/native dispatch.
@@ -505,11 +610,7 @@ inline bool dispatch_flow(const std::string& name, const std::vector<value::Valu
     if (auto absence = propagated_none(a, &fn)) return absence;
     return invoke_closure(*fn.closure, a);
   };
-  const flow::Invoke raw = [](const value::Value& fn, const std::vector<value::Value>& a) {
-    if (fn.kind != value::Kind::Closure) return std::optional<value::Value>{};
-    return invoke_closure(*fn.closure, a);
-  };
-  return flow::dispatch(name, args, invoke, raw, out, user_closure_bound);
+  return flow::dispatch(name, args, invoke, invoke_raw, out, user_closure_bound);
 }
 
 // Calls a first-class native reference (for example `upper` passed to
@@ -707,7 +808,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       if (found.has_value()) {
         return found;
       }
-      if (native_functions::is_first_class(node.name)) {
+      if (native_functions::is_first_class(node.name) || sheet::arity(node.name) != 0) {
         return value::Value::make_native_ref(node.name);
       }
       if (genia2026_known_globals::is_known(node.name)) {
@@ -899,6 +1000,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         throw StatefulRuntimeError{"json_decode expected string or bytes, received " +
                                    flow::runtime_type_name(args[0])};
       }
+      if (auto result = dispatch_sheet(node.name, args, callee ? &*callee : nullptr)) return result;
       const bool bound_closure = callee.has_value() && callee->kind == value::Kind::Closure &&
                                  callee->closure->native_name.empty();
       value::Value flow_result;
@@ -970,6 +1072,20 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       // Validate before installing or extending a callable. Ordinary function
       // groups keep one shared identity so existing aliases observe new arities.
       auto existing = env->lookup(node.name);
+      if (existing && existing->kind == value::Kind::Closure &&
+          sheet::arity(existing->closure->native_name) != 0) {
+        if (closure->is_open || pattern_header) return std::nullopt;
+        auto& group = *existing->closure;
+        const auto arity = closure->fixed_arity();
+        if (arity == sheet::arity(group.native_name)) return existing;
+        for (const auto& overload : group.overloads) {
+          if (overload->fixed_arity() == arity)
+            throw StatefulRuntimeError{"Duplicate function definition: " + node.name + "/" +
+                                       std::to_string(arity)};
+        }
+        group.overloads.push_back(closure);
+        return existing;
+      }
       if (pattern_header && (existing ? existing->kind != value::Kind::Closure ||
                                             !existing->closure->is_named_definition ||
                                             existing->closure->name != node.name ||
@@ -1073,6 +1189,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         try {
           next = eval_pipeline_stage(stage, *stage_value, env);
         } catch (const value::FlowError& error) {
+          if (error.preserve_pipeline) throw;
           throw wrap_pipeline_stage_error(error, stage_index, stage, *stage_value);
         } catch (const UndefinedNameError& error) {
           // The reference host wraps every runtime error raised inside a
@@ -1270,28 +1387,25 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
   return std::nullopt;
 }
 
-// Invokes a closure (lambda or named function) with a fully-evaluated
-// argument list. A case-dispatch closure (non-empty `case_clauses`)
-// tries each clause's pattern against the whole argument list in
-// order, matching genia-2026's src/genia/evaluator.py `eval_case_expr`;
-// an ordinary closure binds each argument to its positional parameter
-// pattern directly. Returns std::nullopt for an arity mismatch or (for
-// a case-dispatch closure) when no clause matches -- genia-2026 raises
-// a diagnostic-worthy RuntimeError here, which this slice does not yet
-// normalize (no pinned evidence needs one), so it is honestly
-// unsupported rather than guessed at.
+// Invoke a closure with fully evaluated arguments. Try supported clauses in
+// dispatch order and propagate runtime failures. Return nullopt for unsupported
+// evaluation or unnormalized dispatch misses. At the Sheet boundary, use the
+// reference diagnostics for known callback misses. The depth guard bounds calls.
 inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
-                                                  const std::vector<value::Value>& args) {
+                                                  const std::vector<value::Value>& args,
+                                                  bool sheet_callback) {
   CallDepthGuard depth_guard;
   if (g_call_depth > kMaxCallDepth) {
     return std::nullopt;
   }
   if (!closure.native_name.empty()) {
+    if (sheet::arity(closure.native_name) != 0)
+      return invoke_sheet_group(closure.native_name, closure, args);
     return call_native_reference(closure.native_name, args);
   }
   if (closure.is_named_definition && !closure.is_open && closure.fixed_arity() != args.size()) {
     const auto* selected = fixed_stratum(closure, args.size());
-    return selected ? invoke_closure(*selected, args) : std::nullopt;
+    return selected ? invoke_closure(*selected, args, sheet_callback) : std::nullopt;
   }
   if (closure.header_pattern || !closure.same_arity_clauses.empty()) {
     // Select from the fixed stratum in declaration order. An ordinary
@@ -1306,7 +1420,7 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
       auto bindings = pattern_match::match(*closure.header_pattern, args);
       if (bindings) return invoke_record(closure, *bindings);
       for (const auto& record : closure.same_arity_clauses) {
-        if (!record->header_pattern) return invoke_closure(*record, args);
+        if (!record->header_pattern) return invoke_closure(*record, args, sheet_callback);
         bindings = pattern_match::match(*record->header_pattern, args);
         if (bindings) return invoke_record(*record, *bindings);
       }
@@ -1341,6 +1455,7 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
       }
       return eval_callable_body(*clause.result, child);
     }
+    if (sheet_callback) sheet_callback_case_error(closure, args);
     return std::nullopt;
   }
   if (closure.params.size() != args.size()) {
@@ -1350,6 +1465,7 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
   for (size_t i = 0; i < closure.params.size(); ++i) {
     auto bindings = pattern_match::match_atom(closure.params[i], args[i]);
     if (!bindings.has_value()) {
+      if (sheet_callback) sheet_callback_case_error(closure, args);
       return std::nullopt;
     }
     for (auto& binding : *bindings) {
@@ -1415,6 +1531,7 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
                                  ? callee->closure->native_name
                                  : stage.name,
                              args.size());
+    if (auto result = dispatch_sheet(stage.name, args, callee ? &*callee : nullptr)) return result;
     value::Value flow_result;
     if (flow_dispatch_applies(stage.name, bound_closure) &&
         dispatch_flow(stage.name, args, flow_result, bound_closure)) {
@@ -1434,6 +1551,9 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
   require_some_aware_stage(stage_value,
                            callee->closure->native_name.empty() ? callee->closure.get() : nullptr,
                            callee->closure->native_name, args.size());
+  if (stage.kind == core_ir::Kind::Var) {
+    if (auto result = dispatch_sheet(stage.name, args, &*callee)) return result;
+  }
   return invoke_closure(*callee->closure, args);
 }
 
@@ -1447,6 +1567,10 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
 inline EnvPtr new_session_environment() {
   auto env = std::make_shared<Environment>();
   env->define("print", value::Value::make_native_ref("print"));
+  for (const auto& binding : sheet::bindings) {
+    const std::string name(binding.first);
+    env->define(name, value::Value::make_native_ref(name));
+  }
   env->define("stdin", value::Value::make_stdin_source());
   // Install the small prelude-sourced closures (`sum`, `map`,
   // `map_acc`) through the real parse -> lower -> eval pipeline, never

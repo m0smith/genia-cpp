@@ -1,0 +1,425 @@
+[
+  {
+    "id": "control-none",
+    "source": "shape(none(\"hold\"))",
+    "result": {
+      "stdout": "none(\"hold\")\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "construction",
+    "source": "[shape(sheet([[\"a\", [1, 2]]])), rows(sheet([[\"a\", [1, 2]]]))]",
+    "result": {
+      "stdout": "[[[rows, 2], [columns, 1]], [[[\"a\", 1]], [[\"a\", 2]]]]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "bad-columns",
+    "source": "sheet(7)",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected a list of [name, values] column pairs\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "bad-pair",
+    "source": "sheet([[\"a\"]])",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected a list of [name, values] column pairs\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "bad-values",
+    "source": "sheet([[\"a\", 1]])",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected column values to be lists\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "canonical-duplicate",
+    "source": "sheet([[1, []], [1.0, []]])",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected unique column names\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "canonical-lookup",
+    "source": "column(1.0, sheet([[1, [7]]]))",
+    "result": {
+      "stdout": "[7]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "symbol-string",
+    "source": "s = sheet([[quote(x), [1]], [\"x\", [2]]])\n[column(quote(x), s), column(\"x\", s)]",
+    "result": {
+      "stdout": "[[1], [2]]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "order-and-immutability",
+    "source": "s = sheet([[\"a\", [1, 2]], [\"b\", [3, 4]]])\n[rows(select([\"b\", \"a\"], s)), rows(s)]",
+    "result": {
+      "stdout": "[[[[\"b\", 3], [\"a\", 1]], [[\"b\", 4], [\"a\", 2]]], [[[\"a\", 1], [\"b\", 3]], [[\"a\", 2], [\"b\", 4]]]]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "zero-columns",
+    "source": "s = select([], sheet([[\"a\", [1, 2]]]))\n[shape(s), rows(s), sheet_records(s), shape(collect_sheet(sheet_records(s)))]",
+    "result": {
+      "stdout": "[[[rows, 2], [columns, 0]], [[], []], [{}, {}], [[rows, 2], [columns, 0]]]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "zero-rows",
+    "source": "[shape(sheet([[\"a\", []]])), shape(collect_sheet(sheet_records(sheet([[\"a\", []]]))))]",
+    "result": {
+      "stdout": "[[[rows, 0], [columns, 1]], [[rows, 0], [columns, 0]]]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "cells",
+    "source": "s = sheet([[\"a\", [some(1), none(\"n\"), err(\"e\")]]])\n[column(\"a\", s), sheet_records(s)]",
+    "result": {
+      "stdout": "[[some(1), none(\"n\"), err(\"e\")], [{a: some(1)}, {a: none(\"n\")}, {a: err(\"e\")}]]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "identity",
+    "source": "r = ref(4)\ns = sheet([[\"r\", [r]]])\ncolumn(\"r\", s) == [r]",
+    "result": {
+      "stdout": "true\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "structural",
+    "source": "[sheet([[1, [some(2)]]]) == sheet([[1.0, [some(2.0)]]]), sheet([]) == select([], sheet([[\"a\", [1]]]))]",
+    "result": {
+      "stdout": "[true, false]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "derive-raw",
+    "source": "s = sheet([[\"a\", [some(1), none(\"n\"), err(\"e\")]]])\nf(r) = row_get(r, \"a\")\ncolumn(\"b\", derive(\"b\", f, s))",
+    "result": {
+      "stdout": "[some(1), none(\"n\"), err(\"e\")]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "where-order",
+    "source": "s = sheet([[\"a\", [1, 2, 3]]])\nf(r) = { print(row_get(r, \"a\")); row_get(r, \"a\") > 1 }\nrows(where(f, s))",
+    "result": {
+      "stdout": "1\n2\n3\n[[[\"a\", 2]], [[\"a\", 3]]]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "where-failure",
+    "source": "s = sheet([[\"a\", [1, 2, 3]]])\nf(r) = print(row_get(r, \"a\"))\ns |> where(f)",
+    "result": {
+      "stdout": "1\n",
+      "stderr": "Error: where expected predicate to return boolean\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "callback-error",
+    "source": "s = sheet([[\"a\", [1, 2]]])\nf(r) = row_get(r, \"missing\")\ns |> derive(\"b\", f)",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: row_get could not find column missing\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "marked-pipeline",
+    "source": "sheet([[\"a\", [1]]]) |> select([\"missing\"])",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: select could not find column missing\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "round-trip",
+    "source": "s = collect_sheet([{b: 2, a: some(1)}, {a: none(\"n\"), b: 3}])\n[columns(s), collect_sheet(sheet_records(s)) == s]",
+    "result": {
+      "stdout": "[[\"b\", \"a\"], true]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "records-extra",
+    "source": "collect_sheet([{a: 1}, {b: 2, a: 3}])",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: collect_sheet expected only column(s) from the first record; found unexpected column b at row 1\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "csv",
+    "source": "render_csv(sheet([[\"a,b\", [\" x \", \"x\\\"y\", \"x\\ny\"]], [quote(b), [nil, true, 2.50]]]))",
+    "result": {
+      "stdout": "\"\\\"a,b\\\",b\\n x ,\\n\\\"x\\\"\\\"y\\\",true\\n\\\"x\\ny\\\",2.5\\n\"\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "csv-numbers",
+    "source": "render_csv(sheet([[\"x\", [1, 1.50, rational(1, 3), float64(1), float64(10000000000000000)]]]))",
+    "result": {
+      "stdout": "\"x\\n1\\n1.5\\n1/3\\n1.0\\n1e+16\\n\"\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "csv-reject",
+    "source": "render_csv(sheet([[\"a\", [1, some(2)]]]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: render_csv expected CSV scalar cell at row 1, column 0; received some(int)\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "flow",
+    "source": "f(x) = {a: x}\nshape(collect_sheet(map(f, take(2, evolve(0, (n) -> n + 1)))))",
+    "result": {
+      "stdout": "[[rows, 2], [columns, 1]]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "no-implicit-seq",
+    "source": "collect(sheet([]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: collect expected a Seq-compatible value (list or Flow); received GeniaSheet.\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "alias",
+    "source": "convert = sheet_records\nconvert(sheet([[\"x\", [1]]]))",
+    "result": {
+      "stdout": "[{x: 1}]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "alias-arity",
+    "source": "convert = sheet_records\nconvert()",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: No matching function: convert/0. Available: convert/1\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "attachment",
+    "source": "s = sheet([[\"a\", [1]]])\n[rows(with_column(\"b\", [2], s)), rows(s)]",
+    "result": {
+      "stdout": "[[[[\"a\", 1], [\"b\", 2]]], [[[\"a\", 1]]]]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "overload-alias",
+    "source": "extract = column\ncolumn(x) = x + 1\ns = sheet([[\"n\", [7]]])\n[extract(1), extract(\"n\", s), s |> extract(\"n\")]",
+    "result": {
+      "stdout": "[2, [7], [7]]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "overload-arity",
+    "source": "extract = column\ncolumn(x) = x + 1\nextract()",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: No matching function: extract/0. Available: extract/1, extract/2\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "lambda-arity",
+    "source": "where((a, b) -> true, sheet([[\"a\", [1]]]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: lambda expected 2 args, got 1\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "named-arity",
+    "source": "p(x, y) = true\nwhere(p, sheet([[\"a\", [1]]]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: No matching function: p/1. Available: p/2\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "full-flow-before-validation",
+    "source": "f(x) = { print(x); x }\ncollect_sheet(map(f, take(3, evolve(0, (n) -> n + 1))))",
+    "result": {
+      "stdout": "0\n1\n2\n",
+      "stderr": "Error: collect_sheet expected map records; received int at index 0\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "flow-single-use",
+    "source": "f(x) = {a: x}\nfs = map(f, take(1, evolve(0, (n) -> n + 1)))\na = collect_sheet(fs)\ncollect_sheet(fs)",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: Flow has already been consumed\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "first-match-row",
+    "source": "row_get([[\"a\", 1], 99], \"a\")",
+    "result": {
+      "stdout": "1\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "bool-key-diagnostic",
+    "source": "row_get([], true)",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: row_get could not find column True\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "raw-callback-nested-error",
+    "source": "f(r) = row_get(r, \"missing\")\ns = sheet([[\"a\", [1]]])\ng(s) = s |> derive(\"b\", f)\ns |> g",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: row_get could not find column missing\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "display-sheet",
+    "source": "sheet([[quote(a), [some(1), 2]]])",
+    "result": {
+      "stdout": "sheet([[a, [some(1), 2]]])\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "open-callback-arity",
+    "source": "open p(0, 1) = true\nwhere(p, sheet([[\"a\", [1]]]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: No matching function: p/1. Available: p/2\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "open-callback-no-match",
+    "source": "open p(0) = true\nwhere(p, sheet([[\"a\", [1]]]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: No matching case for function p/1 with arguments [[[\"a\", 1]]]\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "lambda-pattern-no-match",
+    "source": "where(([x, y]) -> true, sheet([[\"a\", [1]]]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: No matching case for arguments [[[\"a\", 1]]]\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "b1-sheet",
+    "source": "open g(0) = 1\nsheet([[g, [1]]])",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaOpenFunction\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "b1-row-get",
+    "source": "open g(0) = 1\nrow_get([], g)",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaOpenFunction\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "b1-select",
+    "source": "open g(0) = 1\nselect([g], sheet([]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaOpenFunction\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "b1-column",
+    "source": "open g(0) = 1\ncolumn(g, sheet([]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaOpenFunction\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "b1-named-control",
+    "source": "g(x) = x\nsheet([[g, [1]]])",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaFunctionGroup\n",
+      "exit_code": 1
+    }
+  }
+]

@@ -1,0 +1,10 @@
+cpp4-baseline-pin.log checkout 8ad371551b0de2ada39bf39266066e918b966200 {'crash': 0, 'fail': 0, 'invalid': 0, 'pass': 375, 'protocol_error': 0, 'timeout': 0, 'unsupported': 822}
+pin.log checkout 8ad371551b0de2ada39bf39266066e918b966200 {'crash': 0, 'fail': 0, 'invalid': 0, 'pass': 375, 'protocol_error': 0, 'timeout': 0, 'unsupported': 822}
+Compared 1197 unique category/name/path identities. Changed outcomes: 0.
+Sheet-gated cases unsupported on both: 46.
+SHA-256 of both sorted case-outcome maps: 26007c08a70a942d3abef007408f9aa831a705d2137a735f88cd57932d69f514
+cpp4-baseline-provider.log checkout 86e8ae3095cdb653d790bfca035e83ee192f2dba {'crash': 0, 'fail': 0, 'invalid': 0, 'pass': 375, 'protocol_error': 0, 'timeout': 0, 'unsupported': 862}
+provider.log checkout 86e8ae3095cdb653d790bfca035e83ee192f2dba {'crash': 0, 'fail': 0, 'invalid': 0, 'pass': 375, 'protocol_error': 0, 'timeout': 0, 'unsupported': 862}
+Compared 1237 unique category/name/path identities. Changed outcomes: 0.
+Sheet-gated cases unsupported on both: 86.
+SHA-256 of both sorted case-outcome maps: 497c31d0cfcd94613b1d45dffec65247853cba668d0a2aea354286f6a34b3382

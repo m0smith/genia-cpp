@@ -49,6 +49,7 @@ namespace genia::value {
 // (for example "Flow has already been consumed").
 struct FlowError {
   std::string message;
+  bool preserve_pipeline = false;
 };
 
 // Thrown when a program leaves the evidenced Flow subset; the engine turns
@@ -118,6 +119,8 @@ inline std::string runtime_type_name(const Value& v) {
       return "list";
     case value::Kind::Map:
       return "map";
+    case value::Kind::Sheet:
+      return "GeniaSheet";
     case value::Kind::Boolean:
       return "bool";
     case value::Kind::Outcome:

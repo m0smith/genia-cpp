@@ -1,0 +1,76 @@
+{
+  "reviewed": "2cc45ac4a7f07839d6bc9783fa543d5320240ee6",
+  "provider": "86e8ae3095cdb653d790bfca035e83ee192f2dba",
+  "observations": [
+    {
+      "case": "b1-sheet",
+      "python": {
+        "stdout": "",
+        "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaOpenFunction\n",
+        "exit_code": 1
+      },
+      "reviewed_cpp": {
+        "exit_code": 1,
+        "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaFunctionGroup\n",
+        "stdout": ""
+      },
+      "match": false
+    },
+    {
+      "case": "b1-row-get",
+      "python": {
+        "stdout": "",
+        "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaOpenFunction\n",
+        "exit_code": 1
+      },
+      "reviewed_cpp": {
+        "exit_code": 1,
+        "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaFunctionGroup\n",
+        "stdout": ""
+      },
+      "match": false
+    },
+    {
+      "case": "b1-select",
+      "python": {
+        "stdout": "",
+        "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaOpenFunction\n",
+        "exit_code": 1
+      },
+      "reviewed_cpp": {
+        "exit_code": 1,
+        "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaFunctionGroup\n",
+        "stdout": ""
+      },
+      "match": false
+    },
+    {
+      "case": "b1-column",
+      "python": {
+        "stdout": "",
+        "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaOpenFunction\n",
+        "exit_code": 1
+      },
+      "reviewed_cpp": {
+        "exit_code": 1,
+        "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaFunctionGroup\n",
+        "stdout": ""
+      },
+      "match": false
+    },
+    {
+      "case": "b1-named-control",
+      "python": {
+        "stdout": "",
+        "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaFunctionGroup\n",
+        "exit_code": 1
+      },
+      "reviewed_cpp": {
+        "exit_code": 1,
+        "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaFunctionGroup\n",
+        "stdout": ""
+      },
+      "match": true
+    }
+  ]
+}
