@@ -154,7 +154,7 @@
   },
   {
     "id": "validation-lazy-flow",
-    "source": "f = lines([\"a\", \"b\"])\nv = validate_each(f, (x) -> some([print(x),x]))\nprint(\"before\")\ncollect_validated(v |> take(1))",
+    "source": "f = lines([\"a\", \"b\"])\nv = validate_each(f, (x) -> some([print(x),x]))\nprint(\"before\")\nshort = v |> take(1)\ncollect_validated(short)",
     "result": {
       "stdout": "before\na\n{clean: [[\"a\", \"a\"]], diagnostics: []}\n",
       "stderr": "",
@@ -163,7 +163,7 @@
   },
   {
     "id": "lambda-closure",
-    "source": "n = 4\n((f) -> f(n))((x) -> x + 1)",
+    "source": "n = 4\nr = ((f) -> f(n))((x) -> x + 1)\nr",
     "result": {
       "stdout": "5\n",
       "stderr": "",
