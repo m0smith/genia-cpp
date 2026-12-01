@@ -1,3 +1,6 @@
+// Implement the bounded Sheet bindings with immutable column storage and
+// reference-compatible misuse diagnostics. Callback execution and finite Flow
+// consumption use the evaluator and Flow hooks supplied by this host.
 #pragma once
 
 #include <array>
@@ -131,6 +134,7 @@ inline std::string csv_float(double number) {
       std::to_chars(buffer, buffer + sizeof(buffer), number,
                     scientific ? std::chars_format::scientific : std::chars_format::fixed);
   if (error != std::errc()) throw value::UnsupportedError{};
+  // Copy the formatted characters before the temporary buffer expires.
   std::string text(buffer, end);
   if (!scientific && text.find('.') == std::string::npos) text += ".0";
   return text;
