@@ -1,3 +1,7 @@
+// CPP-5 validation primitives for the shared validation prelude. List
+// callbacks run synchronously; derived Flows own their upstream and callback
+// until consumed. Programmer misuse propagates through the adapter's normal
+// runtime diagnostic path, and generated diagnostics retain source order.
 #pragma once
 
 #include "equality.hpp"

@@ -151,6 +151,13 @@ preserve exact cells and ordered columns, including empty shapes. The shared
 [CPP-4 scope and evidence](docs/r31-cpp4-sheet-core.md).
 
 
+## R31 CPP-5 Sheet prerequisites
+
+The adapter directly passes all 46 original Sheet cases with bounded
+`map2`, validation, parenthesized lambda calls, reserved-name rejection,
+recursive List keys and math prelude loading. Capability-gated status is
+tracked separately. See [CPP-5 scope and evidence](docs/r31-cpp5-sheet-prerequisites.md).
+
 ## Pinned contract
 
 | | |

@@ -1,0 +1,10 @@
+PASS standard
+PASS entry-before-autoload
+PASS entry-after-autoload
+PASS local-shadow
+PASS duplicate-user
+PASS captured-alias
+PASS capture-resolves-lexically
+PASS math-family-load
+PASS named-arity-load
+PASS loaded-alias-overload

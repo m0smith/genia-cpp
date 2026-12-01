@@ -1,0 +1,22 @@
+pass         apply-raw-basic-ordinary-value
+pass         collect-validated-flow-source
+unsupported  first-on-flow-type-error
+pass         map-keys
+unsupported  model-b-c-opt-pipe-lift
+pass         model-b-c-own-entry-prelude-name
+pass         r18-map-equal-keys-share-every-operation
+pass         r18-map-key-equivalence-is-equality
+pass         r22-numeric-map-key-cross-kind
+pass         r30-map2-callables
+pass         r30-map2-global-alias
+pass         r30-map2-outcomes
+pass         validate-each-preserves-none-and-err-results
+pass         validate-each-preserves-some-results
+pass         validation-helpers-feed-collect-validated
+unsupported  r18-map-key-nan-rejected-on-lookup
+unsupported  r18-map-key-nan-rejected
+unsupported  r18-map-key-nested-nan-rejected
+pass         r30-map2-arity
+pass         r30-map2-first-list
+pass         r30-map2-mismatch
+SUMMARY {"pass": 16, "unsupported": 5} cases 21
