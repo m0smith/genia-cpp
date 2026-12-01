@@ -625,8 +625,12 @@ TEST_CASE("run: a user-defined function recurses via a list-rest pattern, like m
   CHECK(result->stdout_text == "6\n");
 }
 
-TEST_CASE("run: a lambda called with the wrong arity is unsupported, never a crash") {
-  CHECK_FALSE(try_run("((x) -> x)(1, 2)").has_value());
+TEST_CASE("run: a parenthesized lambda called with the wrong arity reports misuse") {
+  const auto result = try_run("((x) -> x)(1, 2)");
+  REQUIRE(result.has_value());
+  CHECK(result->stdout_text.empty());
+  CHECK(result->stderr_text == "Error: lambda expected 1 args, got 2\n");
+  CHECK(result->exit_code == 1);
 }
 
 TEST_CASE("run: a case-dispatch function with no matching clause is unsupported") {
