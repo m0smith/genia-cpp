@@ -11,10 +11,11 @@ def main() -> int:
     """Run each fixture in an independent adapter process and report all differences."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("adapter", type=Path, help="path to the genia-adapter executable")
+    parser.add_argument("--fixtures", type=Path,
+                        default=Path(__file__).resolve().parents[1] / "cpp5_cases.json")
     options = parser.parse_args()
-    fixtures = Path(__file__).resolve().parents[1] / "cpp5_cases.json"
     failures = 0
-    for case in json.loads(fixtures.read_text()):
+    for case in json.loads(options.fixtures.read_text()):
         request = {
             "protocol_version": "1",
             "case_id": case["id"],
