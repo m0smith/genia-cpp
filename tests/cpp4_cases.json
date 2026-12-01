@@ -376,5 +376,50 @@
       "stderr": "Error: No matching case for arguments [[[\"a\", 1]]]\n",
       "exit_code": 1
     }
+  },
+  {
+    "id": "b1-sheet",
+    "source": "open g(0) = 1\nsheet([[g, [1]]])",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaOpenFunction\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "b1-row-get",
+    "source": "open g(0) = 1\nrow_get([], g)",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaOpenFunction\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "b1-select",
+    "source": "open g(0) = 1\nselect([g], sheet([]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaOpenFunction\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "b1-column",
+    "source": "open g(0) = 1\ncolumn(g, sheet([]))",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaOpenFunction\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "b1-named-control",
+    "source": "g(x) = x\nsheet([[g, [1]]])",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: sheet expected a legal column name: map key type is not supported: GeniaFunctionGroup\n",
+      "exit_code": 1
+    }
   }
 ]
