@@ -195,8 +195,8 @@ inline std::optional<std::string> numeric_map_key_encoding(const value::Value& k
   return "N:" + numerator.to_decimal_string() + "/" + denominator.to_decimal_string();
 }
 
-// Return an owned legal-key identity for numbers, Boolean, String or Symbol; reject NaN
-// and all other kinds with nullopt. Numeric cross-kind equality shares one reduced
+// Return an owned legal-key identity for numbers, Boolean, String, Symbol and recursive Lists;
+// reject NaN and all other kinds with nullopt. Numeric cross-kind equality shares one reduced
 // fraction identity; Boolean keys remain distinct. No caller diagnostic is raised.
 inline std::optional<std::string> map_key_encoding_checked(const value::Value& key) {
   if (is_numeric_kind(key.kind)) return numeric_map_key_encoding(key);
@@ -207,6 +207,15 @@ inline std::optional<std::string> map_key_encoding_checked(const value::Value& k
       return "S:" + key.text;
     case value::Kind::Symbol:
       return "Y:" + key.text;
+    case value::Kind::List: {
+      std::string encoding = "L:";
+      for (const auto& item : *key.list_items) {
+        auto child = map_key_encoding_checked(item);
+        if (!child) return std::nullopt;
+        encoding += std::to_string(child->size()) + ":" + *child;
+      }
+      return encoding;
+    }
     default:
       return std::nullopt;
   }

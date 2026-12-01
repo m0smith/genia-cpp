@@ -13,12 +13,15 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 
 #include "value.hpp"
 
 namespace genia::evaluator {
 
+// Own local bindings, retain the parent scope and record successful root
+// prelude loads. Lookup borrows no storage and never evaluates source.
 class Environment : public std::enable_shared_from_this<Environment> {
  public:
   explicit Environment(std::shared_ptr<Environment> parent = nullptr)
@@ -35,11 +38,25 @@ class Environment : public std::enable_shared_from_this<Environment> {
     return std::nullopt;
   }
 
+  // Entry programs run in the root environment; closures use child scopes.
+  bool is_entry_scope() const { return parent_ == nullptr; }
+
+  // Keep the root alive while prelude declarations capture it.
+  std::shared_ptr<Environment> root_scope() {
+    return parent_ ? parent_->root_scope() : shared_from_this();
+  }
+
+  // Track successful loads by source unit in the root scope.
+  bool prelude_loaded(const std::string& source) const { return prelude_sources_.contains(source); }
+  // Record a successful load; allocation errors propagate to the caller.
+  void mark_prelude_loaded(const std::string& source) { prelude_sources_.insert(source); }
+
   void define(const std::string& name, value::Value v) { bindings_[name] = std::move(v); }
 
  private:
   std::shared_ptr<Environment> parent_;
   std::unordered_map<std::string, value::Value> bindings_;
+  std::unordered_set<std::string> prelude_sources_;
 };
 
 using EnvPtr = std::shared_ptr<Environment>;

@@ -50,6 +50,7 @@
 #include "render.hpp"
 #include "runtime_io.hpp"
 #include "sheet.hpp"
+#include "validation.hpp"
 #include "value.hpp"
 
 namespace genia::evaluator {
@@ -613,10 +614,60 @@ inline bool dispatch_flow(const std::string& name, const std::vector<value::Valu
   return flow::dispatch(name, args, invoke, invoke_raw, out, user_closure_bound);
 }
 
+// Invoke the callback categories admitted by the reference validation and
+// map2 primitives. Map and String calls use the same canonical Map lookup;
+// closure calls retain the existing raw dispatch and error normalization.
+inline std::optional<value::Value> invoke_prerequisite_callback(
+    const value::Value& fn, const std::vector<value::Value>& args) {
+  using value::Kind;
+  if (fn.kind == Kind::Closure) return invoke_sheet_callback(fn, args);
+  if (args.empty() || args.size() > 2) {
+    const std::string category = fn.kind == Kind::Map ? "map callable" : "string projector";
+    throw value::FlowError{category + " expected 1 or 2 args, got " + std::to_string(args.size())};
+  }
+  const auto& target = fn.kind == Kind::Map ? fn : args[0];
+  const auto& key = fn.kind == Kind::Map ? args[0] : fn;
+  if (target.kind != Kind::Map)
+    throw value::FlowError{"string projector expected a map-like target as first argument"};
+  auto encoding = equality::map_key_encoding_checked(key);
+  if (!encoding) return std::nullopt;
+  if (auto item = target.map->get(*encoding)) return *item;
+  if (args.size() == 2) return args[1];
+  return native_functions::missing_map_key(key);
+}
+
+// Validate both Lists before invoking any callback, then retain each raw
+// result unchanged in index order. A callback failure stops the loop.
+inline value::Value map2(const std::vector<value::Value>& args) {
+  using value::Kind;
+  if (!validation::is_callable(args[0])) throw value::FlowError{"map2 expected a function"};
+  if (args[1].kind != Kind::List || args[2].kind != Kind::List)
+    throw value::FlowError{"map2 expected two Lists"};
+  const auto& left = *args[1].list_items;
+  const auto& right = *args[2].list_items;
+  if (left.size() != right.size())
+    throw value::FlowError{"map2 expected equal lengths; received " + std::to_string(left.size()) +
+                           " and " + std::to_string(right.size())};
+  std::vector<value::Value> results;
+  results.reserve(left.size());
+  for (size_t index = 0; index < left.size(); ++index) {
+    auto result = invoke_prerequisite_callback(args[0], {left[index], right[index]});
+    if (!result) throw value::UnsupportedError{};
+    results.push_back(std::move(*result));
+  }
+  return value::Value::make_list(std::move(results));
+}
+
 // Calls a first-class native reference (for example `upper` passed to
 // `map`) by name.
 inline std::optional<value::Value> call_native_reference(const std::string& name,
                                                          const std::vector<value::Value>& args) {
+  if (name == "map2" && args.size() == 3) return map2(args);
+  if (name == "_validate_field" && args.size() == 4)
+    return validation::field(args, invoke_prerequisite_callback);
+  if (name == "_validate_each" && args.size() == 2)
+    return validation::each(args[0], args[1], invoke_prerequisite_callback);
+  if (name == "collect_validated" && args.size() == 1) return validation::collect(args[0]);
   value::Value flow_result;
   if (dispatch_flow(name, args, flow_result)) return flow_result;
   return native_functions::call(name, args);
@@ -745,6 +796,41 @@ inline bool guard_truthy(const value::Value& condition) {
   }
 }
 
+// Load the selected shared declarations through the regular evaluator in the
+// runtime scope. Record the unit only after successful declaration; declaration
+// errors propagate with the reference duplicate checks and effects.
+inline void autoload_prelude(const std::string& name, const EnvPtr& env) {
+  const char* source = global_env::autoload_source(name);
+  if (!source) return;
+  const auto root = env->root_scope();
+  if (root->prelude_loaded(source)) return;
+  const auto program = parser::parse_program(source);
+  if (!program) throw value::UnsupportedError{};
+  const auto ir = lowering::lower_program(*program);
+  if (!ir) throw value::UnsupportedError{};
+  for (const auto& stmt : *ir)
+    if (!eval_node(stmt, root)) throw value::UnsupportedError{};
+  root->mark_prelude_loaded(source);
+}
+
+// Search the lexical chain before trying the bounded runtime prelude. A named
+// call with no compatible arity can retry after ordinary absence admission.
+inline std::optional<value::Value> resolve_prelude_name(const std::string& name,
+                                                        const EnvPtr& env) {
+  if (auto existing = env->lookup(name)) return existing;
+  autoload_prelude(name, env);
+  return env->lookup(name);
+}
+
+// Retry only a named ordinary group whose requested arity is absent. Aliases
+// do not trigger another group's autoload and keep their existing identity.
+inline void retry_prelude_arity(const std::string& name, const EnvPtr& env,
+                                const std::optional<value::Value>& callee, size_t arity) {
+  if (callee && callee->kind == value::Kind::Closure && callee->closure->is_named_definition &&
+      !callee->closure->is_open && !fixed_stratum(*callee->closure, arity))
+    autoload_prelude(name, env);
+}
+
 // Evaluates one supported node in env. Declaration validation precedes mutation;
 // errors propagate to the engine and unsupported evaluation returns nullopt.
 // The declaration above documents the IO and environment ownership contract.
@@ -804,7 +890,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       return std::nullopt;
     }
     case core_ir::Kind::Var: {
-      auto found = env->lookup(node.name);
+      auto found = resolve_prelude_name(node.name, env);
       if (found.has_value()) {
         return found;
       }
@@ -895,7 +981,12 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         }
         args.push_back(std::move(*arg_value));
       }
-      auto callee = env->lookup(node.name);
+      auto callee = node.left ? eval_node(*node.left, env) : resolve_prelude_name(node.name, env);
+      if (node.left) {
+        if (!callee || callee->kind != value::Kind::Closure) return std::nullopt;
+        if (auto absence = propagated_none(args, &*callee)) return absence;
+        return invoke_sheet_callback(*callee, args);
+      }
       if (node.name == "some") {
         // The reference lowers a one-argument `some(x)` to the Option constructor, which
         // no binding can shadow. Any other argument count is an ordinary call, so a
@@ -905,6 +996,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       }
       if (auto absence = propagated_none(args, callee ? &*callee : nullptr, node.name))
         return absence;
+      retry_prelude_arity(node.name, env, callee, args.size());
       if (node.name == "apply_raw" && args.size() == 2) {
         // `apply_raw(proc, args)` invokes `proc` with `args` directly
         // (genia-2026's src/genia/builtins.py `apply_raw_fn`); it is
@@ -1024,8 +1116,13 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
     // Named ordinary groups retain header bindings and fixed-arity overloads.
     // Local explicit-open groups instead flatten arms and validate R20 keys.
     // Both retain captured environments; validation precedes group mutation.
-    case core_ir::Kind::ImmutableBind:
     case core_ir::Kind::ClosedFuncDef:
+      if (env->is_entry_scope() && genia2026_known_globals::is_known(node.name)) {
+        throw StatefulRuntimeError{"Cannot declare immutable binding " + node.name +
+                                   ": name is reserved by the runtime"};
+      }
+      return std::nullopt;
+    case core_ir::Kind::ImmutableBind:
       // genia-cpp#50: Model B carriers are parsed and lowered only. This host
       // declares none of immutable_bindings, default_open_functions or
       // closed_functions, so it never executes them (and never as `=`).
@@ -1521,7 +1618,7 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
     args.push_back(stage_value);
     // A `some` stage is not an evidenced pipeline shape; answer unsupported.
     if (stage.name == "some") throw value::UnsupportedError{};
-    auto callee = env->lookup(stage.name);
+    auto callee = resolve_prelude_name(stage.name, env);
     if (auto absence = propagated_none(args, callee ? &*callee : nullptr, stage.name))
       return absence;
     const bool bound_closure = callee.has_value() && callee->kind == value::Kind::Closure &&
@@ -1531,6 +1628,7 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
                                  ? callee->closure->native_name
                                  : stage.name,
                              args.size());
+    retry_prelude_arity(stage.name, env, callee, args.size());
     if (auto result = dispatch_sheet(stage.name, args, callee ? &*callee : nullptr)) return result;
     value::Value flow_result;
     if (flow_dispatch_applies(stage.name, bound_closure) &&
@@ -1552,6 +1650,7 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
                            callee->closure->native_name.empty() ? callee->closure.get() : nullptr,
                            callee->closure->native_name, args.size());
   if (stage.kind == core_ir::Kind::Var) {
+    retry_prelude_arity(stage.name, env, callee, args.size());
     if (auto result = dispatch_sheet(stage.name, args, &*callee)) return result;
   }
   return invoke_closure(*callee->closure, args);
@@ -1571,8 +1670,10 @@ inline EnvPtr new_session_environment() {
     const std::string name(binding.first);
     env->define(name, value::Value::make_native_ref(name));
   }
+  for (const std::string name : {"map2", "_validate_field", "_validate_each", "collect_validated"})
+    env->define(name, value::Value::make_native_ref(name));
   env->define("stdin", value::Value::make_stdin_source());
-  // Install the small prelude-sourced closures (`sum`, `map`,
+  // Install the small prelude-sourced closures (`count`, `map`,
   // `map_acc`) through the real parse -> lower -> eval pipeline, never
   // a native reimplementation -- see global_env.hpp's header comment.
   // This project's own fixed prelude source is expected to always

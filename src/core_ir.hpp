@@ -146,7 +146,7 @@ struct Node {
   int64_t decimal_exponent = 0;
 
   // Var: the referenced name. Assign: the target name. Call: the
-  // callee name (this slice only supports calling a name directly).
+  // callee name, or empty when left carries the lowered lambda.
   std::string name;
   // Host-local source line propagated from ast::Node (0 when unknown); never
   // projected into portable Core IR output.
