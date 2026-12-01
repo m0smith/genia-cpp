@@ -86,5 +86,12 @@ int main() {
                     "f(none(r, c)) = c\nf(none(\"x\"))", "");
   ok &= expect_eval("nested Flow run result propagates", "f(x) = 5\n[f(run(lines([\"a\"])))]",
                     "[none(\"nil\")]\n");
+  const auto lambda_arity = request("eval", "((x) -> x)(1, 2)");
+  const json expected_arity = {
+      {"stdout", ""}, {"stderr", "Error: lambda expected 1 args, got 2\n"}, {"exit_code", 1}};
+  if (lambda_arity.value("status", "") != "ok" || lambda_arity.at("result") != expected_arity) {
+    std::cerr << "FAILED: parenthesized lambda arity: " << lambda_arity << '\n';
+    ok = false;
+  }
   return ok ? 0 : 1;
 }
