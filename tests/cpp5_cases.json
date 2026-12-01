@@ -1,9 +1,9 @@
 [
   {
     "id": "map2-raw-order",
-    "source": "map2((a,b) -> [print(a), a,b], [none(\"a\"), some(3)], [err(\"b\"), 4])",
+    "source": "map2((a,b) -> [print(b), a], [none(\"a\"), some(3), err(\"c\")], [1,2,3])",
     "result": {
-      "stdout": "some(3)\n[[none(\"a\"), none(\"a\"), err(\"b\")], [some(3), some(3), 4]]\n",
+      "stdout": "1\n2\n3\n[[1, none(\"a\")], [2, some(3)], [3, err(\"c\")]]\n",
       "stderr": "",
       "exit_code": 0
     }
@@ -73,10 +73,10 @@
   },
   {
     "id": "map2-failure-effects",
-    "source": "map2((a,b) -> [print(a), a / b], [1,2,3], [1,0,1])",
+    "source": "map2((a,b) -> [print(a), columns(b)], [1,2,3], [sheet([]),0,sheet([])])",
     "result": {
       "stdout": "1\n2\n",
-      "stderr": "Error: exact division by zero\n",
+      "stderr": "Error: columns expected a Sheet\n",
       "exit_code": 1
     }
   },

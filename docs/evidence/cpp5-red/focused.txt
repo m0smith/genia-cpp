@@ -1,4 +1,4 @@
-FAIL map2-raw-order expected {'stdout': 'some(3)\n[[none("a"), none("a"), err("b")], [some(3), some(3), 4]]\n', 'stderr': '', 'exit_code': 0} received unsupported
+FAIL map2-raw-order expected {'stdout': '1\n2\n3\n[[1, none("a")], [2, some(3)], [3, err("c")]]\n', 'stderr': '', 'exit_code': 0} received unsupported
 FAIL map2-retains-outcomes expected {'stdout': '[none("a"), some(3), err("c")]\n', 'stderr': '', 'exit_code': 0} received unsupported
 FAIL map2-outer-none expected {'stdout': 'none("first")\n', 'stderr': '', 'exit_code': 0} received unsupported
 FAIL map2-category-first expected {'stdout': '', 'stderr': 'Error: map2 expected a function\n', 'exit_code': 1} received unsupported
@@ -6,7 +6,7 @@ FAIL map2-list-first expected {'stdout': '', 'stderr': 'Error: map2 expected two
 FAIL map2-list-second expected {'stdout': '', 'stderr': 'Error: map2 expected two Lists\n', 'exit_code': 1} received unsupported
 FAIL map2-length expected {'stdout': '', 'stderr': 'Error: map2 expected equal lengths; received 1 and 0\n', 'exit_code': 1} received unsupported
 FAIL map2-empty expected {'stdout': '[]\n', 'stderr': '', 'exit_code': 0} received unsupported
-FAIL map2-failure-effects expected {'stdout': '1\n2\n', 'stderr': 'Error: exact division by zero\n', 'exit_code': 1} received unsupported
+FAIL map2-failure-effects expected {'stdout': '1\n2\n', 'stderr': 'Error: columns expected a Sheet\n', 'exit_code': 1} received unsupported
 FAIL map2-flow-rejected expected {'stdout': '', 'stderr': 'Error: map2 expected two Lists\n', 'exit_code': 1} received unsupported
 FAIL validation-report expected {'stdout': '{clean: [{q: 2}], diagnostics: [{index: 0, kind: error, reason: "invalid field", context: some({row: 3, field: "q", expected: "positive", actual: -1, reason: "invalid field"})}, {index: 1, kind: skipped, reason: "skip", context: none("nil")}, {index: 2, kind: error, reason: "bad", context: none("nil")}]}\n', 'stderr': '', 'exit_code': 0} received unsupported
 FAIL validation-dotted expected {'stdout': '[some({a.b: 1, a: {b: 2}}), some({a: {b: 2}}), err("missing required field", {row: 4, field: "a.c", reason: "missing required field"})]\n', 'stderr': '', 'exit_code': 0} received unsupported
