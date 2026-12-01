@@ -202,7 +202,7 @@ CASES: list[tuple[str, str, str, str]] = [
     ("f2", "f2-map-get-consistent-with-get", 'm = map_put(map_new(), 1, "one")\n[map_get(m, 2) == get(2, m), unwrap_or(0, get(1.0, m)) == map_get(m, 1.0), map_get(m, "a") == get("a", m), map_get(m, true) == get(true, m), map_get(m, 2.50) == get(2.50, m), map_get(m, float64(0.5)) == get(float64(0.5), m), map_get(m, quote(q)) == get(quote(q), m)]', "match"),
     ("f2", "f2-map-get-miss-context-pattern", 'check(none(r, c)) = [r, map_get(c, "key")]\n[check(map_get(map_new(), 7)), check(map_get(map_new(), "7")), check(map_get(map_new(), quote(k)))]', "match"),
     ("f2", "f2-map-get-miss-composes", 'm = map_put(map_new(), "a", 1)\n[unwrap_or(0, map_get(m, "zz")), map_get(m, "a") == 1]', "match"),
-    ("f2", "f2-map-get-list-key-stays-unsupported", "map_get(map_new(), [1])", "unsupported"),
+    ("f2", "f2-map-get-miss-list-key", "map_get(map_new(), [1])", "match"),
     ("f2", "f2-map-get-map-key-stays-unsupported", "map_get(map_new(), {})", "unsupported"),
     # --- composition across equality, collections, lookup, rendering, callbacks ---
     ("compose", "compose-record-pipeline", '[{id: 1, n: 10}, {id: 3, n: 5}] |> filter((r) -> r.id != 3) |> map((r) -> map_put(r, "n", r.n + 1))', "match"),

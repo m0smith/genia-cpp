@@ -1387,9 +1387,9 @@
  },
  {
   "group": "f2",
-  "id": "f2-map-get-list-key-stays-unsupported",
+  "id": "f2-map-get-miss-list-key",
   "source": "map_get(map_new(), [1])",
-  "cpp": "unsupported",
+  "cpp": "match",
   "stdout": "none(\"missing-key\", {key: [1]})\n",
   "stderr": "",
   "exit_code": 0
