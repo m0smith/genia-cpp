@@ -1,0 +1,37 @@
+"""Re-run the committed B1–B3 protocol fixtures against an adapter."""
+
+import argparse
+import json
+from pathlib import Path
+import subprocess
+
+
+def main() -> int:
+    """Compare exact wire status and results, then fail on any difference."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("adapter", type=Path)
+    parser.add_argument("--recorded", choices=("reviewed", "cpp4", "expected"), default="expected")
+    args = parser.parse_args()
+    evidence = Path(__file__).resolve().parents[2] / "docs/evidence/cpp5-review-red"
+    failed = False
+    for group in ("b1", "b2", "b3"):
+        for case in json.loads((evidence / f"{group}.json").read_text()):
+            request = dict(
+                protocol_version="1", case_id=case["id"], operation="eval",
+                input=dict(source=case["source"], argv=None, stdin=None),
+            )
+            response = subprocess.run(
+                [str(args.adapter.resolve())], input=json.dumps(request) + "\n",
+                text=True, capture_output=True, timeout=10, check=True,
+            )
+            result = json.loads(response.stdout)
+            actual = {key: result[key] for key in ("status", "result")}
+            matches = not response.stderr and actual == case[args.recorded]
+            print(group, "PASS" if matches else "FAIL", case["id"],
+                  "" if matches else json.dumps(actual))
+            failed |= not matches
+    return int(failed)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
