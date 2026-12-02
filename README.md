@@ -155,8 +155,8 @@ preserve exact cells and ordered columns, including empty shapes. The shared
 
 The adapter directly passes all 46 original Sheet cases with bounded
 `map2`, validation, parenthesized lambda calls, reserved-name rejection,
-recursive List keys, bounded math and validation prelude loading, and nearest
-mutable-frame assignment. Capability-gated status is
+recursive List keys, bounded math, validation and List prelude loading at the
+reference autoload time, and nearest mutable-frame assignment. Capability-gated status is
 tracked separately. See [CPP-5 scope and evidence](docs/r31-cpp5-sheet-prerequisites.md).
 
 ## Pinned contract
@@ -428,9 +428,11 @@ JSON. Increment 10 completed the remaining required R22 shared evidence and fina
   `genia2026_known_globals.hpp`'s header comment for why that
   distinction matters: a reference to a real-but-unimplemented Genia
   global like `collect` or `sheet` must stay `unsupported`, never be
-  misreported as "undefined"). `global_env.hpp` installs `print` plus a
-  small, genuinely Genia-source-level prelude (`sum`, `map`, `map_acc`)
-  through the real parse -> lower -> eval pipeline -- never a native C++
+  misreported as "undefined"). `print` is bound at session start;
+  `global_env.hpp` selects bounded, genuinely Genia-source-level prelude
+  units (`src/cpp5_prelude.hpp`, including `sum`, `map` and `map_acc`) that
+  load at the reference autoload time through the real
+  parse -> lower -> eval pipeline -- never a native C++
   reimplementation of `map`'s dispatch/recursion, per
   `docs/design/r24/native-primitive-inventory.md`'s "list/map prelude
   helpers ... interpreted from the shared Genia prelude source" rule.

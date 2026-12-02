@@ -1,0 +1,80 @@
+[MATCH] param-count: 'f(count) = count([1, 2]); f((x) -> 9)'
+    py    (0, '9\n', '')
+    green (0, '9\n', '')
+    cand  (0, '9\n', '')
+    base  (0, '9\n', '')
+[UNSUP] g-then-root-scalar: 'g() = count([1, 2]); count = 5; g()'
+    py    (1, '', 'Error: pipeline stage expected a callable value, received int\n')
+    green ('unsupported',)
+    cand  ('unsupported',)
+    base  ('unsupported',)
+[MATCH] root-scalar-then-filter: 'count = 5; filter((x) -> true, [1])'
+    py    (1, '', 'Error: Cannot define function count/1: name already bound to non-function value\n')
+    green (1, '', 'Error: Cannot define function count/1: name already bound to non-function value\n')
+    cand  (0, '[1]\n', '')
+    base  (0, '[1]\n', '')
+[MATCH] pipe-map-count: '[1, 2] |> map((x) -> x + 1) |> count'
+    py    (0, '2\n', '')
+    green (0, '2\n', '')
+    cand  (0, '2\n', '')
+    base  (0, '2\n', '')
+[MATCH] count-as-value: 'h = (f) -> f([1, 2, 3]); h(count)'
+    py    (0, '3\n', '')
+    green (0, '3\n', '')
+    cand  (0, '3\n', '')
+    base  (0, '3\n', '')
+[MATCH] capture-before-load: 'k() = { count = (xs) -> 7; () -> count([1]) }; c = k(); c()'
+    py    (0, '7\n', '')
+    green (0, '7\n', '')
+    cand  (0, '7\n', '')
+    base  (0, '7\n', '')
+[MATCH] repeat-load-fn: 'f() = { count = 1; count }; [f(), f(), count([1, 2])]'
+    py    (0, '[1, 1, 2]\n', '')
+    green (0, '[1, 1, 2]\n', '')
+    cand  ('unsupported',)
+    base  (0, '[1, 1, 2]\n', '')
+[MATCH] map-acc-after-map: 'map((x) -> x, [1]); map_acc((x) -> x * 2, [1, 2], [])'
+    py    (0, '[2, 4]\n', '')
+    green (0, '[2, 4]\n', '')
+    cand  (0, '[2, 4]\n', '')
+    base  (0, '[2, 4]\n', '')
+[MATCH] reduce-decl-before: 'reduce(f, acc, xs) = 99; reduce((a, b) -> a + b, 0, [1, 2])'
+    py    (0, '99\n', '')
+    green (0, '99\n', '')
+    cand  (1, '', 'Error: Duplicate function definition: reduce/3\n')
+    base  (1, '', 'Error: Duplicate function definition: reduce/3\n')
+[MATCH] reduce-decl-after: 'count([1]); reduce(f, acc, xs) = 99; reduce((a, b) -> a + b, 0, [1, 2])'
+    py    (1, '', 'Error: Duplicate function definition: reduce/3\n')
+    green (1, '', 'Error: Duplicate function definition: reduce/3\n')
+    cand  (1, '', 'Error: Duplicate function definition: reduce/3\n')
+    base  (1, '', 'Error: Duplicate function definition: reduce/3\n')
+[MATCH] pi-in-fn-then-inc: 'f() = { pi = 2; 0 }; f(); inc(1); pi'
+    py    (0, '2\n', '')
+    green (0, '2\n', '')
+    cand  (0, 'float64(3.141592653589793)\n', '')
+    base  ('unsupported',)
+[MATCH] pi-top-then-dec: 'pi = 4; dec(1); pi'
+    py    (0, '4\n', '')
+    green (0, '4\n', '')
+    cand  (0, '4\n', '')
+    base  ('unsupported',)
+[MATCH] pi-param: 'f(pi) = pi + 1; [f(1), inc(0)]'
+    py    (0, '[2, 1]\n', '')
+    green (0, '[2, 1]\n', '')
+    cand  (0, '[2, 1]\n', '')
+    base  ('unsupported',)
+[MATCH] count-flow: 'stdin |> lines |> count'
+    py    (0, '0\n', '')
+    green (0, '0\n', '')
+    cand  (0, '0\n', '')
+    base  (0, '0\n', '')
+[MATCH] sum-then-count: '[sum([1, 2]), count([1, 2])]'
+    py    (0, '[3, 2]\n', '')
+    green (0, '[3, 2]\n', '')
+    cand  (0, '[3, 2]\n', '')
+    base  (0, '[3, 2]\n', '')
+[UNSUP] nested-fn-assign-map: 'o() = { i() = { map = 3; map }; i() }; [o(), map((x) -> x, [5])]'
+    py    (1, '', 'Error: Assignment target must be a simple name\n')
+    green ('unsupported',)
+    cand  ('unsupported',)
+    base  ('unsupported',)

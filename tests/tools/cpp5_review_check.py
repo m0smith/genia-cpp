@@ -22,6 +22,10 @@ def main() -> int:
     failed = False
     for group in suites[args.suite]:
         path = evidence / f"cpp5-{args.suite}-red" / f"{group}.json"
+        # The corrected column is recorded after implementation, in the GREEN copy.
+        green = evidence / f"cpp5-{args.suite}-green" / f"{group}.json"
+        if args.recorded == "corrected" and green.exists():
+            path = green
         for case in json.loads(path.read_text()):
             request = dict(
                 protocol_version="1", case_id=case["id"], operation="eval",

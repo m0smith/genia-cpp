@@ -1,0 +1,4004 @@
+[
+  {
+    "id": "n1-count-callable-in-fn",
+    "source": "f() = { count = (xs) -> 99; count([1]) }; [f(), count([1, 2])]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 2]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 2]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 2]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 99]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 2]\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 2]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "n1-reduce-callable-in-fn",
+    "source": "f() = { reduce = (a, b, c) -> 99; reduce(0, 0, 0) }; [f(), reduce((a, x) -> a + x, 0, [1, 2])]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 3]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 3]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 3]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 99]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 3]\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 3]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "n1-map-callable-in-fn",
+    "source": "f() = { map = (g, xs) -> 99; map(0, 0) }; [f(), map((x) -> x, [1])]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, [1]]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, [1]]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, [1]]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 99]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, [1]]\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, [1]]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "n1-map-acc-scalar-in-fn",
+    "source": "f() = { map_acc = 1; map_acc }; [f(), map_acc]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: map_acc\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: map_acc\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: map_acc\n",
+        "stdout": ""
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: map_acc\n",
+        "stdout": ""
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "n1-count-local-tally",
+    "source": "tally(xs) = { count = 0; count = count + 1; count }; tally([1]); count([4, 5])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "n1-count-local-length",
+    "source": "f(xs) = { count = 0; count = count + length(xs); count }; [f([1, 2, 3]), count([4, 5])]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 2]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 2]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 2]\n"
+      }
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 2]\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 2]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "n1-map-local-map-new",
+    "source": "f() = { map = map_new(); map }; f(); map((x) -> x + 1, [1, 2])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "n1-map-acc-local-then-map",
+    "source": "f() = { map_acc = 1; 0 }; f(); map((x) -> x, [1, 2])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 2]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 2]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 2]\n"
+      }
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 2]\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 2]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "n2-pi-in-fn-compare",
+    "source": "f() = { pi = 3; pi }; [f(), inc(1), pi == 3]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 2, true]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 2, true]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 2, false]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 2, true]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 2, true]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "n2-pi-in-fn-display",
+    "source": "f() = { pi = 1; 0 }; f(); inc(1); pi",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "float64(3.141592653589793)\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "pi-preload",
+    "source": "pi",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "float64(3.141592653589793)\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "float64(3.141592653589793)\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "float64(3.141592653589793)\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "float64(3.141592653589793)\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "pi-after-load",
+    "source": "inc(1); pi",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "float64(3.141592653589793)\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "float64(3.141592653589793)\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "float64(3.141592653589793)\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "float64(3.141592653589793)\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "float64(3.141592653589793)\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "pi-top-before-load",
+    "source": "pi = 3; inc(1); pi",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "pi-top-after-load",
+    "source": "inc(1); pi = 3; pi",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "pi-in-fn-no-load",
+    "source": "f() = { pi = 1; 0 }; f(); pi",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "pi-in-fn-repeated",
+    "source": "f() = { pi = 2; pi }; [f(), f(), dec(pi)]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2, 1]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2, 1]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2, 1]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2, 1]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "pi-read-in-fn",
+    "source": "f() = pi; [f() == pi, inc(1)]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[true, 2]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[true, 2]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[true, 2]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[true, 2]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "pi-callback",
+    "source": "set(v) = { pi = v; v }; map(set, [5, 6]); [pi, inc(1), pi]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[6, 2, 6]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[6, 2, 6]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[6, 2, 6]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[6, 2, 6]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "pi-callable",
+    "source": "f() = { pi = (x) -> x + 1; 0 }; f(); inc(1); pi(1)",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "pi-decl-conflict",
+    "source": "pi(x) = x; inc(1)",
+    "classification": "baseline-debt",
+    "reason": "A top-level function declaration over an existing non-function value is silently accepted, as at CPP-4 for h-decl-over-value-call and pi-decl-call. Python rejects it. CPP-4 cannot run inc, so this case records the debt result rather than the CPP-4 one. Not corrected here.",
+    "debt_result": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function pi/1: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function pi/1: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-scalar-in-fn-before",
+    "source": "f() = { count = 1; 0 }; f(); count([1, 2])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-scalar-in-fn-after",
+    "source": "count([1]); f() = { count = 1; count }; [f(), count]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-repeated",
+    "source": "f() = { count = 1; count }; [f(), f(), count([1, 2])]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1, 2]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1, 2]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1, 2]\n"
+      }
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1, 2]\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1, 2]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-root-preexisting",
+    "source": "count = 1; f() = { count = count + 1; count }; [f(), count]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 1]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-root-then-sibling",
+    "source": "count = 0; map((x) -> x, [1])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function count/1: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function count/1: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function count/1: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function count/1: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-callback-root",
+    "source": "bump(v) = { total = total + v; v }; total = 0; [count(map(bump, [1, 2])), total]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 0]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-decl-before-use",
+    "source": "count(xs) = 42; count([1])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-decl-then-sibling",
+    "source": "count(xs) = 42; map((x) -> x, [1])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-decl-after-load",
+    "source": "map((x) -> x, [1]); count(xs) = 42",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-arity-retry",
+    "source": "count(a, b) = a + b; [count(1, 2), count([1, 2, 3])]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 3]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 3]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 3]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 3]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 3]\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 3]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-pipeline",
+    "source": "[1, 2, 3] |> count",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-value",
+    "source": "c = count; c([1, 2])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-after-sibling-trigger",
+    "source": "first([1]); f() = { count = 1; 0 }; f(); count",
+    "classification": "boundary",
+    "reason": "first is not implemented by the C++ host and answered unsupported at CPP-4 (first-alone). filter-trigger-then-count-assign covers the same trigger timing with an implemented list name.",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-after-length-trigger",
+    "source": "length([1]); f() = { count = 1; 0 }; f(); count",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "count-in-fn-lambda",
+    "source": "f() = { g = (xs) -> count(xs); g([1, 2]) }; f()",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "reduce-scalar-in-fn-before",
+    "source": "f() = { reduce = 1; 0 }; f(); reduce((a, x) -> a + x, 0, [1, 2])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "reduce-scalar-in-fn-after",
+    "source": "reduce((a, x) -> a + x, 0, [1]); f() = { reduce = 1; reduce }; [f(), reduce]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "reduce-decl-before-use",
+    "source": "reduce(f, a, x) = 42; reduce(1, 2, 3)",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: reduce/3\n",
+        "stdout": ""
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: reduce/3\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "reduce-root-then-sibling",
+    "source": "reduce = 5; count([1])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "reduce-flow",
+    "source": "reduce((a, x) -> a + 1, 0, lines([\"a\", \"b\"]))",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-scalar-in-fn-before",
+    "source": "f() = { map = 1; 0 }; f(); map((x) -> x + 1, [1])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2]\n"
+      }
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2]\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-scalar-in-fn-after",
+    "source": "map((x) -> x, [1]); f() = { map = 1; map }; [f(), map]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-callable-after-load",
+    "source": "map((x) -> x, [1]); f() = { map = (g, xs) -> 99; map(0, 0) }; [f(), map((x) -> x, [1])]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 99]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 99]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, [1]]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 99]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 99]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 99]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-decl-before-use",
+    "source": "map(f, xs) = 42; map(1, 2)",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: map/2\n",
+        "stdout": ""
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: map/2\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-arity-retry",
+    "source": "map(x) = x; [map(5), map((y) -> y + 1, [1])]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, [2]]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, [2]]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, [2]]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, [2]]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, [2]]\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, [2]]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-value",
+    "source": "g = map; g((x) -> x + 1, [1])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2]\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-pipeline",
+    "source": "[1, 2] |> map((x) -> x * 2)",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 4]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 4]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 4]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 4]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 4]\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 4]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-in-fn-callback-count",
+    "source": "seen = 0; tick(x) = { seen = seen + 1; x }; [map(tick, [1, 2, 3]), seen, count([1])]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[[1, 2, 3], 3, 1]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[[1, 2, 3], 3, 1]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[[1, 2, 3], 0, 1]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[[1, 2, 3], 3, 1]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[[1, 2, 3], 3, 1]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[[1, 2, 3], 3, 1]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-type-error",
+    "source": "map((x) -> x, 5)",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: map expected a Seq-compatible value (list or Flow); received int.\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: map expected a Seq-compatible value (list or Flow); received int.\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: map expected a Seq-compatible value (list or Flow); received int.\n",
+        "stdout": ""
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: map expected a Seq-compatible value (list or Flow); received int.\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: map expected a Seq-compatible value (list or Flow); received int.\n",
+        "stdout": ""
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: map expected a Seq-compatible value (list or Flow); received int.\n",
+        "stdout": ""
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-acc-preload",
+    "source": "map_acc",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: map_acc\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: map_acc\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: map_acc\n",
+        "stdout": ""
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: map_acc\n",
+        "stdout": ""
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-acc-after-load",
+    "source": "map((x) -> x, [1]); map_acc",
+    "classification": "boundary",
+    "reason": "Displays a function value. Function rendering is outside the bounded subset and was unsupported at CPP-4.",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "GeniaFunctionGroup(name='map_acc', functions={3: <function map_acc/3>}, docstring=None, metadata=<map 1>)\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "GeniaFunctionGroup(name='map_acc', functions={3: <function map_acc/3>}, docstring=None, metadata=<map 0>)\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-acc-call-after-load",
+    "source": "map((x) -> x, [1]); map_acc((x) -> x + 1, [1], [0])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[0, 2]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[0, 2]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[0, 2]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[0, 2]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[0, 2]\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[0, 2]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-acc-call-preload",
+    "source": "map_acc((x) -> x + 1, [1], [0])",
+    "classification": "boundary",
+    "reason": "Calling an unbound name answers unsupported in the C++ host, as for foo-call at CPP-4. CPP-4 and the reviewed candidate returned a wrong [0, 2] because map_acc was bound at session start.",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: map_acc\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: map_acc\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[0, 2]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[0, 2]\n"
+      }
+    },
+    "expected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-acc-decl-then-map",
+    "source": "map_acc(f, xs, acc) = 42; map((x) -> x, [1])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: map_acc/3\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: map_acc/3\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: map_acc/3\n",
+        "stdout": ""
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: map_acc/3\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: map_acc/3\n",
+        "stdout": ""
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: map_acc/3\n",
+        "stdout": ""
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-acc-decl-preload",
+    "source": "map_acc(f, xs, acc) = 42; map_acc(1, 2, 3)",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: map_acc/3\n",
+        "stdout": ""
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: map_acc/3\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-acc-assign-after-load",
+    "source": "map((x) -> x, [1]); f() = { map_acc = 1; map_acc }; [f(), map_acc]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-acc-root-then-map",
+    "source": "map_acc = 1; map((x) -> x, [1])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function map_acc/3: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function map_acc/3: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function map_acc/3: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function map_acc/3: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-acc-in-fn-after-load-breaks",
+    "source": "map((x) -> x, [1]); f() = { map_acc = 1; 0 }; f(); map((x) -> x, [1])",
+    "classification": "boundary",
+    "reason": "Calls a non-callable value from the loaded map helper. Calling a non-callable value was unsupported at CPP-4 (for example f = 1; f(2)).",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: pipeline stage expected a callable value, received int\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: pipeline stage expected a callable value, received int\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1]\n"
+      }
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "sum-in-fn-before",
+    "source": "f() = { sum = 1; 0 }; f(); sum([1, 2])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "inc-in-fn-before",
+    "source": "f() = { inc = 1; 0 }; f(); inc(1)",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "dec-in-fn-after",
+    "source": "inc(1); f() = { dec = 1; dec }; [f(), dec]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "vf-in-fn-after",
+    "source": "validate_each([], (x) -> some(x)); f() = { validate_field = 1; validate_field }; [f(), validate_field]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "print-in-fn",
+    "source": "f() = { print = 5; print }; [f(), print]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map2-in-fn",
+    "source": "f() = { map2 = 5; map2 }; [f(), map2]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "sheet-in-fn",
+    "source": "f() = { sheet = 5; sheet }; [f(), sheet]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "named-callback-root",
+    "source": "bump(v) = { total = total + v; v }; total = 0; map(bump, [1, 2, 3]); total",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "6\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "6\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "0\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "6\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "6\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "6\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "capture-then-root",
+    "source": "x = 1; make() = { f = (n) -> x + n; x = x + 1; f }; g = make(); [g(0), x]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 1]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "reduce-callback-root",
+    "source": "seen = 0; tick(acc, x) = { seen = seen + 1; acc + x }; [reduce(tick, 0, [1, 2, 3]), seen]",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[6, 3]\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[6, 3]\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[6, 0]\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[6, 3]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[6, 3]\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[6, 3]\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "filter-trigger-then-count-assign",
+    "source": "filter((x) -> true, [1]); f() = { count = 1; 0 }; f(); count",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "length-then-reduce-in-fn",
+    "source": "length([1]); f() = { reduce = (a, b, c) -> 7; 0 }; f(); reduce(0, 0, 0)",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "7\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "7\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: reduce expected a Seq-compatible value (list or Flow); received int.\n",
+        "stdout": ""
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "7\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "7\n"
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "7\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "user-length-then-count",
+    "source": "length(xs) = 99; count([1])",
+    "classification": "baseline-debt",
+    "reason": "Python's list unit also declares length, so loading it reports a duplicate. The bounded C++ list unit declares only reduce, map, map_acc and count. This is unchanged CPP-4 debt and is not corrected here.",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: length/1\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: length/1\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "map-root-then-first",
+    "source": "map = 5; first([1])",
+    "classification": "reference",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function map/2: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function map/2: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function map/2: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "cpp4_matches": false,
+    "reviewed_matches": false,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function map/2: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "h-decl-over-value-call",
+    "source": "h = 5; h(x) = x; h(3)",
+    "classification": "baseline-debt",
+    "reason": "Control: a top-level declaration over a non-function value is accepted at CPP-4. Python rejects it. Not corrected here.",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function h/1: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function h/1: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "pi-decl-call",
+    "source": "pi(x) = x; pi(2)",
+    "classification": "baseline-debt",
+    "reason": "Control: the same declaration debt for pi, runnable at CPP-4. Binding pi at session start does not change it.",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function pi/1: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function pi/1: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "first-alone",
+    "source": "first([1])",
+    "classification": "boundary",
+    "reason": "Control: first is not implemented by the C++ host.",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "some(1)\n"
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "some(1)\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "corrected_matches": true
+  },
+  {
+    "id": "foo-call",
+    "source": "foo(1)",
+    "classification": "boundary",
+    "reason": "Control: a call to an unbound name answers unsupported in the C++ host.",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: foo\n",
+        "stdout": ""
+      }
+    },
+    "pin": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: foo\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "cpp4_matches": true,
+    "reviewed_matches": true,
+    "corrected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "corrected_matches": true
+  }
+]
