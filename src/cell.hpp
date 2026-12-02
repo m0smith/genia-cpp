@@ -26,6 +26,14 @@ inline thread_local std::vector<std::function<void()>>* g_cell_staged_sends = nu
 // Private evidence-fixture switch; ordinary evaluation leaves it disabled.
 inline thread_local bool g_r25_fixture_enabled = false;
 
+// Forward declaration for the worker release marker below.
+class Cell;
+// The cell whose worker is releasing retired work on this thread. Only that
+// worker thread reads or writes it; see Cell::run and ~Cell.
+inline thread_local const Cell* g_releasing_cell = nullptr;
+// Whether that release destroyed the cell, so its worker must return at once.
+inline thread_local bool g_releasing_cell_destroyed = false;
+
 // Move an action into the active worker transaction, returning true if staged.
 // With no transaction return false and leave execution to the caller. Allocation
 // errors propagate; this helper does not invoke the action. Target lifetime
@@ -62,7 +70,10 @@ class Cell : public std::enable_shared_from_this<Cell> {
 
   // Request worker termination and join it; queued work need not be drained.
   // An active callback is not interrupted, so destruction can block indefinitely.
-  // Destruction must occur off the owned worker to avoid self-join.
+  // Destruction must otherwise occur off the owned worker to avoid self-join.
+  // The one exception is the worker's own release of retired work (see run()):
+  // a callback can own the last reference to this cell through a captured
+  // environment, so that release detaches the worker, which then returns at once.
   ~Cell() {
     {
       // Protect termination state before waking the worker.
@@ -70,7 +81,12 @@ class Cell : public std::enable_shared_from_this<Cell> {
       terminate_ = true;
     }
     condition_.notify_all();
-    if (worker_.joinable()) worker_.join();
+    if (g_releasing_cell == this) {
+      g_releasing_cell_destroyed = true;
+      worker_.detach();
+    } else if (worker_.joinable()) {
+      worker_.join();
+    }
     R25Quiescence::complete(queue_.size());
   }
 
@@ -226,6 +242,16 @@ class Cell : public std::enable_shared_from_this<Cell> {
         R25Quiescence::complete();
         idle_.notify_all();
       }
+      // Release the retired callback, its staged sends and its replacement
+      // outside every lock. If that dropped the last reference to this cell,
+      // the destructor ran here and the worker must not touch the cell again.
+      g_releasing_cell = this;
+      g_releasing_cell_destroyed = false;
+      work.update = nullptr;
+      staged.clear();
+      replacement.reset();
+      g_releasing_cell = nullptr;
+      if (g_releasing_cell_destroyed) return;
     }
   }
 
