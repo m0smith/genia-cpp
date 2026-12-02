@@ -27,8 +27,8 @@ def main() -> int:
             result = json.loads(response.stdout)
             actual = {key: result[key] for key in ("status", "result")}
             matches = not response.stderr and actual == case[args.recorded]
-            print(group, "PASS" if matches else "FAIL", case["id"],
-                  "" if matches else json.dumps(actual))
+            label = f"{group} {'PASS' if matches else 'FAIL'} {case['id']}"
+            print(label if matches else f"{label} {json.dumps(actual)}")
             failed |= not matches
     return int(failed)
 
