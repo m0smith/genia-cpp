@@ -46,20 +46,20 @@
 
 #include <string>
 
+#include "cpp5_prelude.hpp"
+
 namespace genia::global_env {
 
-// Match the supported names in math.genia to their shared source unit.
+// Find a registered trigger in either bounded shared source unit.
 inline const char* autoload_source(const std::string& name) {
-  if (name == "inc" || name == "sum") return "inc(x) = x + 1\nsum(xs) = _sum(xs)\n";
+  if (cpp5_prelude::math_triggers.contains(name)) return cpp5_prelude::math_source;
+  if (cpp5_prelude::validation_triggers.contains(name)) return cpp5_prelude::validation_source;
   return nullptr;
 }
 
 // Return the shared Genia declarations installed at session setup.
 inline const std::string& prelude_source() {
   static const std::string kPreludeSource =
-      "validate_each(source, validator) = _validate_each(source, validator)\n"
-      "validate_field(field, predicate, expected, record) = "
-      "_validate_field(field, predicate, expected, record)\n"
       "count(xs) = reduce((acc, _) -> acc + 1, 0, xs)\n"
       "reduce(f, acc, xs) = (f, acc, []) -> acc | (f, acc, [x, ..rest]) -> "
       "reduce(f, apply_raw(f, [acc, x]), rest) | (f, acc, xs) -> _seq_reduce(f, acc, xs)\n"

@@ -29,6 +29,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <numbers>
 #include <optional>
 #include <string>
 #include <unordered_set>
@@ -808,8 +809,23 @@ inline void autoload_prelude(const std::string& name, const EnvPtr& env) {
   if (!program) throw value::UnsupportedError{};
   const auto ir = lowering::lower_program(*program);
   if (!ir) throw value::UnsupportedError{};
-  for (const auto& stmt : *ir)
+  // The shared math unit starts with pi = pi. Supply the reference host's
+  // Float64 binding only for this unit and preserve any prior root assignment.
+  if (source == cpp5_prelude::math_source && !root->lookup("pi"))
+    root->define("pi", value::Value::make_float64(std::numbers::pi));
+  for (const auto& stmt : *ir) {
+    if (stmt.kind == core_ir::Kind::FuncDef) {
+      const auto existing = root->lookup(stmt.name);
+      if (existing && existing->kind != value::Kind::Closure)
+        throw StatefulRuntimeError{"Cannot define function " + stmt.name + "/" +
+                                   std::to_string(stmt.header_param_names.size()) +
+                                   ": name already bound to non-function value"};
+      if (existing && !existing->closure->is_open &&
+          (!existing->closure->is_named_definition || existing->closure->name != stmt.name))
+        throw value::UnsupportedError{};
+    }
     if (!eval_node(stmt, root)) throw value::UnsupportedError{};
+  }
   root->mark_prelude_loaded(source);
 }
 
@@ -1117,7 +1133,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
     // Local explicit-open groups instead flatten arms and validate R20 keys.
     // Both retain captured environments; validation precedes group mutation.
     case core_ir::Kind::ClosedFuncDef:
-      if (env->is_entry_scope() && genia2026_known_globals::is_known(node.name)) {
+      if (env->is_entry_scope() && cpp5_prelude::runtime_owned.contains(node.name)) {
         throw StatefulRuntimeError{"Cannot declare immutable binding " + node.name +
                                    ": name is reserved by the runtime"};
       }
