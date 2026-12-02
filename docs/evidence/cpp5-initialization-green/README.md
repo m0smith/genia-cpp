@@ -90,7 +90,37 @@ diagnostics for the reviewed candidate and 73 for the correction:
 
 ## Name sweep
 
-The GREEN name sweep against the corrected adapter is recorded in a follow-up commit.
+[`sweep.tsv`](sweep.tsv) reruns the RED sweep with a `corrected` column. The
+provider, pin, CPP-4 and reviewed columns reproduce the RED file exactly.
+
+| Column | Match | Unsupported | Diverge | Regressed | Reachable | Changed |
+| --- | --- | --- | --- | --- | --- | --- |
+| `cpp4` | 1,298 | 3,223 | 48 | — | — | — |
+| `reviewed` | 2,722 | 1,774 | 73 | 0 | 25 | 0 |
+| `corrected` | 2,732 | 1,784 | 53 | 0 | 8 | 0 |
+
+Divergences are classified against `cpp4`. Compared with the reviewed
+candidate:
+
+- **No program that matched Python stops matching.**
+- **10 programs now match.**
+  - `pi` with an in-function assignment, alone and followed by each unit
+    load.
+  - `map_acc` with an in-function assignment, alone and followed by the math
+    or validation unit, where Python reports an undefined name.
+  - `map`, `map_acc` and `reduce` assigned at top level and then the list
+    unit loaded, where Python reports the function-over-value conflict.
+- **13 programs become unsupported.** These are the N1 in-function assignments
+  to `count`, `map`, `reduce` and `map_acc`, where the reviewed candidate
+  printed the assigned `1`. As in Python, the swept name now resolves to the
+  loaded prelude function, and displaying a function is the existing CPP-4
+  unsupported boundary. The fixtures call these functions instead and match
+  Python.
+- **The 8 remaining reachable divergences are unchanged RED baseline debt:**
+  - `_execution_process`, `inner_join` and `sort_rows` assigned in a function
+    and followed by the math or validation unit
+  - `stdout` assigned at top level and followed by the math or validation
+    unit
 
 ## Remaining baseline debt
 
