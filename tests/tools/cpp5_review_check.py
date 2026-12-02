@@ -1,4 +1,4 @@
-"""Re-run the committed B1–B3 protocol fixtures against an adapter."""
+"""Re-run the committed CPP-5 correction protocol fixtures against an adapter."""
 
 import argparse
 import json
@@ -10,12 +10,16 @@ def main() -> int:
     """Compare exact wire status and results, then fail on any difference."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("adapter", type=Path)
-    parser.add_argument("--recorded", choices=("reviewed", "cpp4", "expected"), default="expected")
+    parser.add_argument("--suite", choices=("review", "assignment"), default="review")
+    parser.add_argument("--recorded", choices=("reviewed", "cpp4", "checkpoint", "expected"),
+                        default="expected")
     args = parser.parse_args()
-    evidence = Path(__file__).resolve().parents[2] / "docs/evidence/cpp5-review-red"
+    evidence = Path(__file__).resolve().parents[2] / "docs/evidence"
+    suites = {"review": ("b1", "b2", "b3"), "assignment": ("fixtures",)}
     failed = False
-    for group in ("b1", "b2", "b3"):
-        for case in json.loads((evidence / f"{group}.json").read_text()):
+    for group in suites[args.suite]:
+        path = evidence / f"cpp5-{args.suite}-red" / f"{group}.json"
+        for case in json.loads(path.read_text()):
             request = dict(
                 protocol_version="1", case_id=case["id"], operation="eval",
                 input=dict(source=case["source"], argv=None, stdin=None),
