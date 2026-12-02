@@ -10,12 +10,15 @@ def main() -> int:
     """Compare exact wire status and results, then fail on any difference."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("adapter", type=Path)
-    parser.add_argument("--suite", choices=("review", "assignment"), default="review")
-    parser.add_argument("--recorded", choices=("reviewed", "cpp4", "checkpoint", "expected"),
+    parser.add_argument("--suite", choices=("review", "assignment", "initialization"),
+                        default="review")
+    parser.add_argument("--recorded",
+                        choices=("reviewed", "cpp4", "checkpoint", "corrected", "expected"),
                         default="expected")
     args = parser.parse_args()
     evidence = Path(__file__).resolve().parents[2] / "docs/evidence"
-    suites = {"review": ("b1", "b2", "b3"), "assignment": ("fixtures",)}
+    suites = {"review": ("b1", "b2", "b3"), "assignment": ("fixtures",),
+              "initialization": ("fixtures",)}
     failed = False
     for group in suites[args.suite]:
         path = evidence / f"cpp5-{args.suite}-red" / f"{group}.json"
