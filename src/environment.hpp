@@ -53,6 +53,20 @@ class Environment : public std::enable_shared_from_this<Environment> {
 
   void define(const std::string& name, value::Value v) { bindings_[name] = std::move(v); }
 
+  // Update the nearest existing mutable binding. If the name is absent,
+  // define it in this frame. Parent frames stay alive through the chain,
+  // so closures already capturing a frame observe writes to it.
+  void assign(const std::string& name, value::Value assigned) {
+    for (auto* frame = this; frame != nullptr; frame = frame->parent_.get()) {
+      auto existing = frame->bindings_.find(name);
+      if (existing != frame->bindings_.end()) {
+        existing->second = std::move(assigned);
+        return;
+      }
+    }
+    define(name, std::move(assigned));
+  }
+
  private:
   std::shared_ptr<Environment> parent_;
   std::unordered_map<std::string, value::Value> bindings_;

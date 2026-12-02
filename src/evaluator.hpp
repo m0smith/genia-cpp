@@ -941,7 +941,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       if (!assigned_value.has_value()) {
         return std::nullopt;
       }
-      env->define(node.name, *assigned_value);
+      env->assign(node.name, *assigned_value);
       return assigned_value;
     }
     case core_ir::Kind::List: {
