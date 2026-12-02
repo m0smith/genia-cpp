@@ -4,8 +4,8 @@
 // list/map construction, assignment, lambdas, named-function
 // definitions (ordinary and local case/pattern-dispatch bodies),
 // pipelines, the `err(...)` Outcome constructor, and calls to this
-// slice's native functions plus the small set of prelude-sourced
-// functions installed by global_env.hpp.
+// slice's native functions plus the prelude-sourced functions that
+// global_env.hpp's bounded source units load on first use.
 //
 // Returns std::nullopt whenever the specific IR node cannot be honestly
 // evaluated by this slice (a non-numeric arithmetic operand, mixed
@@ -809,10 +809,6 @@ inline void autoload_prelude(const std::string& name, const EnvPtr& env) {
   if (!program) throw value::UnsupportedError{};
   const auto ir = lowering::lower_program(*program);
   if (!ir) throw value::UnsupportedError{};
-  // The shared math unit starts with pi = pi. Supply the reference host's
-  // Float64 binding only for this unit and preserve any prior root assignment.
-  if (source == cpp5_prelude::math_source && !root->lookup("pi"))
-    root->define("pi", value::Value::make_float64(std::numbers::pi));
   for (const auto& stmt : *ir) {
     if (stmt.kind == core_ir::Kind::FuncDef) {
       const auto existing = root->lookup(stmt.name);
@@ -1689,22 +1685,10 @@ inline EnvPtr new_session_environment() {
   for (const std::string name : {"map2", "_validate_field", "_validate_each", "collect_validated"})
     env->define(name, value::Value::make_native_ref(name));
   env->define("stdin", value::Value::make_stdin_source());
-  // Install the small prelude-sourced closures (`count`, `map`,
-  // `map_acc`) through the real parse -> lower -> eval pipeline, never
-  // a native reimplementation -- see global_env.hpp's header comment.
-  // This project's own fixed prelude source is expected to always
-  // parse/lower/evaluate successfully; if it somehow did not, those
-  // names would simply stay unbound (a later undefined-name error),
-  // never a fabricated result.
-  auto prelude_program = parser::parse_program(global_env::prelude_source());
-  if (prelude_program.has_value()) {
-    auto prelude_ir = lowering::lower_program(*prelude_program);
-    if (prelude_ir.has_value()) {
-      for (const auto& prelude_stmt : *prelude_ir) {
-        eval_node(prelude_stmt, env);
-      }
-    }
-  }
+  // The reference binds host `pi` before any prelude unit loads. Prelude
+  // functions are not installed here: global_env::autoload_source loads
+  // their bounded source units at the reference autoload time.
+  env->define("pi", value::Value::make_float64(std::numbers::pi));
   return env;
 }
 

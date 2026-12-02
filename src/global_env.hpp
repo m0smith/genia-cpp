@@ -11,27 +11,21 @@
 // used, followed by the literal `123`), never an actual call to
 // `print`.
 //
-// `kPreludeSource` is a small, genuinely-Genia-source-level
-// installation of exactly the prelude functions E24-4's pinned evidence
-// needs that are not trivial 1:1 native pass-throughs (see
-// native_functions.hpp's header comment for the trivial-wrapper cases,
-// and docs/design/r24/native-primitive-inventory.md's "Explicitly NOT
-// native" section: "List/map prelude helpers ... interpreted from the
-// shared Genia prelude source, same as every other host"). It is parsed,
-// lowered, and evaluated by evaluator.hpp's `eval_program` through the
-// exact same real pipeline as user source -- never a native C++
-// reimplementation of `map`'s dispatch/recursion.
-//
-// Copied verbatim (function signatures and bodies) from genia-2026's
-// real prelude source, with only the `@doc`/`@category` prefix
-// annotations stripped -- those are pure documentation metadata with no
-// evaluator-consulted runtime effect (verified: src/genia/evaluator.py
-// never inspects an IrAnnotation's content for `@doc`/`@category`,
-// beyond storing it as binding metadata nothing here reads), so omitting
-// them changes nothing observable:
-//   - `sum(xs) = _sum(xs)`: src/genia/std/prelude/math.genia, line 46.
-//   - `map(f, xs) = map_acc(f, xs, [])` and `map_acc`'s three case
-//     clauses: src/genia/std/prelude/list.genia, lines 132-137.
+// Genia-source prelude functions are never native C++ reimplementations
+// (docs/design/r24/native-primitive-inventory.md, "Explicitly NOT native").
+// `src/cpp5_prelude.hpp` is generated from genia-2026's shared prelude
+// declarations, with only `@doc`/`@category` metadata removed. It carries
+// three bounded source units that load lazily, at the reference autoload
+// time, the first time a registered trigger is not found lexically:
+//   - math.genia, whole (including `pi = pi`, which rebinds the session's
+//     initial host `pi` to itself and so keeps any earlier assignment);
+//   - validation.genia, whole;
+//   - list.genia, only the `reduce`, `map`, `map_acc` and `count`
+//     declarations, triggered by every name the reference registers for
+//     the list unit. The remaining list declarations stay with the
+//     existing native functions or remain unsupported.
+// No prelude function is bound at session start, so ordinary assignment
+// never reaches a prelude binding the reference has not yet loaded.
 //
 // `err(reason[, context])` is deliberately NOT sourced this way. Its
 // real prelude definition is `err(..args) = _err(..args)` -- a trivial
@@ -50,23 +44,12 @@
 
 namespace genia::global_env {
 
-// Find a registered trigger in either bounded shared source unit.
+// Find a registered trigger in one of the bounded shared source units.
 inline const char* autoload_source(const std::string& name) {
   if (cpp5_prelude::math_triggers.contains(name)) return cpp5_prelude::math_source;
   if (cpp5_prelude::validation_triggers.contains(name)) return cpp5_prelude::validation_source;
+  if (cpp5_prelude::list_triggers.contains(name)) return cpp5_prelude::list_source;
   return nullptr;
-}
-
-// Return the shared Genia declarations installed at session setup.
-inline const std::string& prelude_source() {
-  static const std::string kPreludeSource =
-      "count(xs) = reduce((acc, _) -> acc + 1, 0, xs)\n"
-      "reduce(f, acc, xs) = (f, acc, []) -> acc | (f, acc, [x, ..rest]) -> "
-      "reduce(f, apply_raw(f, [acc, x]), rest) | (f, acc, xs) -> _seq_reduce(f, acc, xs)\n"
-      "map(f, xs) = map_acc(f, xs, [])\n"
-      "map_acc(f, xs, acc) = (f, [], acc) -> acc | (f, [x, ..rest], acc) -> "
-      "map_acc(f, rest, [..acc, apply_raw(f, [x])]) | (f, xs, _) -> _seq_type_error(\"map\", xs)\n";
-  return kPreludeSource;
 }
 
 }  // namespace genia::global_env

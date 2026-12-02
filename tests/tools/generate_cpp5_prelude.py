@@ -23,7 +23,7 @@ names |= runtime_owned_manifest(r.prelude_paths)
 assert all(r.is_runtime_owned(name) for name in names)
 units = {unit: sorted({name for (name, _), path in r.autoloads.items()
                        if path == "std/prelude/" + unit + ".genia"})
-         for unit in ("math", "validation")}
+         for unit in ("math", "validation", "list")}
 print(json.dumps([sorted(names), units]))
 """
 
@@ -37,6 +37,31 @@ def declarations(source: str) -> str:
     """Remove the two metadata annotations used by these units, preserving declaration text."""
     return re.sub(r'^@(?:doc|category) (?:"""[\s\S]*?"""|"(?:\\.|[^"\n])*")\n', "",
                   source, flags=re.MULTILINE)
+
+
+# The list unit is loaded as a bounded declaration subset. Its triggers remain
+# the full reference registration so loading happens at the reference time.
+SUBSETS = {"list": ("reduce", "map", "map_acc", "count")}
+DECLARATION = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*[?!]?)\(")
+
+
+def subset(source: str, names: tuple[str, ...]) -> str:
+    """Keep the named top-level declarations in source order, each with its indented body."""
+    blocks, current = [], None
+    for line in source.splitlines():
+        match = DECLARATION.match(line)
+        if match:
+            current = [line] if match.group(1) in names else None
+            if current is not None:
+                blocks.append(current)
+        elif current is not None and line.startswith((" ", "\t")):
+            current.append(line)
+        else:
+            current = None
+    found = {DECLARATION.match(block[0]).group(1) for block in blocks}
+    if found != set(names):
+        raise ValueError(f"CPP-5 list declaration drift: {sorted(set(names) ^ found)}")
+    return "\n\n".join("\n".join(block) for block in blocks) + "\n"
 
 
 def main() -> None:
@@ -61,10 +86,13 @@ namespace genia::cpp5_prelude {
 """)
     for unit, names in current_units.items():
         filename = Path(f"src/genia/std/prelude/{unit}.genia")
-        source = (args.provider / filename).read_text()
-        if source != (args.pin / filename).read_text():
+        source = declarations((args.provider / filename).read_text())
+        pinned_source = declarations((args.pin / filename).read_text())
+        if unit in SUBSETS:
+            source = subset(source, SUBSETS[unit])
+            pinned_source = subset(pinned_source, SUBSETS[unit])
+        if source != pinned_source:
             raise ValueError(f"CPP-5 prelude source drift: {filename}")
-        source = declarations(source)
         if re.search(r"^@", source, re.MULTILINE) or ')GENIA"' in source:
             raise ValueError(f"CPP-5 prelude annotation or delimiter drift: {filename}")
         print(f'inline constexpr char {unit}_source[] = R"GENIA({source})GENIA";')

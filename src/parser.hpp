@@ -1659,8 +1659,8 @@ class Parser {
 
   // List-literal items, which (unlike call arguments) may be spread
   // (`..expr`) -- needed by this project's own embedded prelude source
-  // (see global_env.hpp's `map_acc`, which builds its accumulator via
-  // `[..acc, apply_raw(f, [x])]`).
+  // (see the list unit's `map_acc` in cpp5_prelude.hpp, which builds its
+  // accumulator via `[..acc, apply_raw(f, [x])]`).
   std::optional<std::vector<ast::Node>> parse_list_items() {
     std::vector<ast::Node> items;
     if (peek().kind == TokenKind::RBracket) {

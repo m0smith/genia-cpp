@@ -70,6 +70,25 @@ inline const std::unordered_set<std::string_view> validation_triggers = {
     "diagnostic_skipped", "validate_each",    "validate_field",
     "validate_optional",  "validate_record",  "validate_required"};
 
+inline constexpr char list_source[] = R"GENIA(reduce(f, acc, xs) =
+  (f, acc, []) -> acc |
+  (f, acc, [x, ..rest]) -> reduce(f, apply_raw(f, [acc, x]), rest) |
+  (f, acc, xs) -> _seq_reduce(f, acc, xs)
+
+map(f, xs) = map_acc(f, xs, [])
+
+map_acc(f, xs, acc) =
+  (f, [], acc) -> acc |
+  (f, [x, ..rest], acc) -> map_acc(f, rest, [..acc, apply_raw(f, [x])]) |
+  (f, xs, _) -> _seq_type_error("map", xs)
+
+count(xs) = reduce((acc, _) -> acc + 1, 0, xs)
+)GENIA";
+inline const std::unordered_set<std::string_view> list_triggers = {
+    "any?",      "append", "count",  "drop",   "empty?",  "filter", "find_opt", "first",
+    "first_opt", "head",   "last",   "length", "list",    "map",    "nil?",     "nth",
+    "nth_opt",   "range",  "reduce", "rest",   "reverse", "take"};
+
 // Runtime ownership under the C++ host's existing contract pin.
 inline const std::unordered_set<std::string_view> runtime_owned = {
     "Format",
