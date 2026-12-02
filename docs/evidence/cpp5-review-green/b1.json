@@ -1,0 +1,252 @@
+[
+  {
+    "id": "dec-duplicate",
+    "source": "inc(1)\ndec(x) = x - 10\ndec(5)",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: dec/1\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "-5\n"
+      }
+    },
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: dec/1\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: dec/1\n",
+        "stdout": ""
+      }
+    },
+    "matches": true
+  },
+  {
+    "id": "abs-duplicate",
+    "source": "print(inc(1))\nabs(x) = 99\nabs(5)",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: abs/1\n",
+        "stdout": "2\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n99\n"
+      }
+    },
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: abs/1\n",
+        "stdout": "2\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: abs/1\n",
+        "stdout": "2\n"
+      }
+    },
+    "matches": true
+  },
+  {
+    "id": "sum-loads-private",
+    "source": "sum([1])\nabs_impl(x) = 99\nabs_impl(5)",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: abs_impl/1\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "99\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "99\n"
+      }
+    },
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: abs_impl/1\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: abs_impl/1\n",
+        "stdout": ""
+      }
+    },
+    "matches": true
+  },
+  {
+    "id": "prior-conflict",
+    "source": "dec(x) = x\nprint(5)\ninc(1)",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: dec/1\n",
+        "stdout": "5\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "5\n2\n"
+      }
+    },
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: dec/1\n",
+        "stdout": "5\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: dec/1\n",
+        "stdout": "5\n"
+      }
+    },
+    "matches": true
+  },
+  {
+    "id": "plain-retry",
+    "source": "inc(x,y) = x+y\nf = inc\na = inc(2)\n[a,f(2,3),inc(3)]",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 5, 4]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 5, 4]\n"
+      }
+    },
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 5, 4]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 5, 4]\n"
+      }
+    },
+    "matches": true
+  },
+  {
+    "id": "alias-shadow",
+    "source": "f = inc\n[apply_raw((inc) -> inc(2), [(x) -> x+10]), f(2), inc(2)]",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[12, 3, 3]\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[12, 3, 3]\n"
+      }
+    },
+    "corrected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[12, 3, 3]\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[12, 3, 3]\n"
+      }
+    },
+    "matches": true
+  }
+]

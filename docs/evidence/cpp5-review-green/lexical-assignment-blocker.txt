@@ -1,0 +1,14 @@
+{
+  "protocol_version": "1",
+  "case_id": "cpp5-loaded-math-lexical-assignment",
+  "operation": "eval",
+  "input": {
+    "source": "inc(1); f() = {dec = (x) -> x + 5; dec(2)}; [f(), dec(9)]",
+    "argv": null,
+    "stdin": null
+  }
+}
+provider {"status": "ok", "result": {"exit_code": 0, "stderr": "", "stdout": "[7, 14]\n"}}
+cpp4 {"status": "unsupported", "result": null}
+reviewed {"status": "unsupported", "result": null}
+correction {"status": "ok", "result": {"exit_code": 0, "stderr": "", "stdout": "[7, 8]\n"}}
