@@ -1,0 +1,10 @@
+Clang-tidy 21.1.6, GCC 14.2 Release compile databases and identical source header filters.
+Reviewed 2e146ae71dd386bc33ff863d6f2c79c3ba4d665a vs local correction.
+Translation units: src/main.cpp src/adapter.hpp src/protocol.hpp. Both exited 0.
+Project diagnostics: 102 reviewed, 108 corrected.
+Added
+1 cpp5_prelude.hpp: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+2 cpp5_prelude.hpp: do not declare C-style arrays, use 'std::array' instead [cppcoreguidelines-avoid-c-arrays]
+1 evaluator.hpp: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+2 global_env.hpp: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+Removed

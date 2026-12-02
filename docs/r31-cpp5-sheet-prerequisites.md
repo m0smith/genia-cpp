@@ -24,13 +24,23 @@ promotion, provider synchronization and the corresponding parity evidence.
   Boolean and Symbol identities distinct from numeric and String identities.
   Collection APIs retain the original raw key values as required by their
   existing rules. Shared storage and protection boundaries continue to apply.
-- The bounded math prelude loads its shared `inc` and `sum` declarations on a
-  lookup miss, or on the applicable named-call arity retry. Lexical bindings
-  win lookup. A user `inc/1` before first use is callable. Once the math
-  source has loaded, a second `inc/1` is a duplicate. Previously captured
-  aliases retain their callable identity, and duplicate checks still use the
-  ordinary declaration path. The scope is the supported math declarations,
-  with broader prelude and module loading outside this slice.
+- Math and validation are lazily loaded as shared source units. Their
+  declarations are generated from the Python prelude with documentation
+  metadata removed. The declared triggers are taken from the reference registry
+  and loading preserves source order, file-level deduplication and real
+  duplicate checks. The existing `inc`, `sum`, `validate_field` and
+  `validate_each` cases keep their normal entry points. Validation bodies
+  that depend on other host primitives can still report unsupported.
+- The F1 check uses the generated runtime ownership set for the contract pin.
+  The known-globals catalogue keeps its existing lookup and discovery role.
+  Both reference revisions exclude `test` from runtime ownership.
+- Ordinary assignment searches the existing mutable frame chain and updates
+  the first matching binding. It defines a new binding in the active frame
+  when the name is absent. Parameters and function declarations still use
+  local definition. The change applies to the evaluator's existing lexical
+  frames, including a root binding installed by prelude loading. General
+  block scope, immutable and module assignment remain outside this slice.
+
 
 The maintainer moved the recursive List-key prerequisite forward from CPP-7
 and the bounded `inc` prerequisite forward from the #1018 prelude work.
@@ -50,3 +60,6 @@ Provider semantics and its current pinned-host claims remain governed by the
 existing provider revision.
 
 See the [full direct and gated evidence](evidence/cpp5-green/README.md).
+
+See the [B1–B3 correction evidence](evidence/cpp5-review-green/README.md)
+and the [subsequent lexical assignment correction](evidence/cpp5-assignment-green/README.md).
