@@ -31,15 +31,33 @@ promotion, provider synchronization and the corresponding parity evidence.
   duplicate checks. The existing `inc`, `sum`, `validate_field` and
   `validate_each` cases keep their normal entry points. Validation bodies
   that depend on other host primitives can still report unsupported.
-- The List unit holds only the `reduce`, `map`, `map_acc` and `count`
-  declarations from `list.genia`, in source order. The generator fails if
-  they drift. It loads on first lookup of any of the 22 names the reference
-  registers for `list.genia`. `map_acc` is not a trigger, so it is undefined
-  until another trigger loads the unit, as in the reference. The other List
-  declarations keep their existing native or unsupported behavior. A
-  user declaration that would collide with one of them in the reference, such
-  as `length` followed by `count`, does not raise the reference duplicate
-  error. That debt is recorded in the initialization fixtures.
+- The List unit sources only the `reduce`, `map`, `map_acc` and `count`
+  declarations from `list.genia`. The generator also emits every declaration
+  of each unit in reference order, with its arity, and fails if the sourced
+  ones drift or leave that order. The unit loads on first lookup of any of the
+  22 names the reference registers for `list.genia`. `map_acc` is not a
+  trigger, so it is undefined until another trigger loads the unit, as in the
+  reference. The other List declarations keep their existing native or
+  unsupported behavior.
+- Loading walks the reference declaration order. Sourced declarations run
+  through the evaluator. The others get the reference checks for a
+  non-function binding, a user declaration of the same arity and an earlier
+  load. The root records each declaration as it is made and marks the unit
+  loaded only at the end. After a failed load, a name the unit already
+  declared resolves without reloading, as it is bound in the reference. Any
+  other trigger, or an arity miss, reloads and fails on the first
+  declaration with `Duplicate function definition: list/0`. A later root
+  declaration of a natively served name and arity reports the reference
+  duplicate. The reference adds a missing arity to a same-named user group;
+  C++ leaves that group unchanged, so a call needing the unit arity stays
+  unsupported. The variadic `list(..xs)` does not occupy fixed arity 0.
+- `map_keys` and `map_values` stand in for reference bodies that call `map`.
+  A call through any form (direct, pipeline, `apply_raw`, callback or alias)
+  checks the argument with `map_items` and then resolves `map` in the root,
+  which loads the List unit. The native projection answers while that `map/2`
+  is the unit's own declaration. A user `map` receives the reference call, and
+  any other binding is unsupported. A first-class reference keeps the session
+  root weakly.
 - No prelude function is bound at session start. The session binds `print`,
   the bounded host natives, `stdin` and host `pi`, as the reference binds
   `pi` before any unit loads. The math unit's own `pi = pi` keeps an earlier
@@ -57,13 +75,17 @@ promotion, provider synchronization and the corresponding parity evidence.
   block scope, immutable and module assignment remain outside this slice.
 - A Cell callback may hold the last reference to the environment that binds
   its cell. The worker releases retired work at one point, outside every lock.
-  If that release destroys the cell, the worker detaches and returns instead
-  of joining itself. Without eager prelude closures the session root can now
+  If that release destroys the cell, the destructor detaches the worker, which
+  returns instead of joining itself. Every other destruction still joins, and
+  the R25 lifetime documents record this one exception. Without eager prelude closures the session root can now
   be released, which exposed this. CPP-4 already aborted intermittently when
   a function body created the cell.
 - Known baseline debt is unchanged. A function declaration over a non-function
   value is accepted. Python host bindings the C++ root lacks, such as
   `inner_join`, `sort_rows` and `_execution_process`, are assigned locally.
+  `stdout` follows the native output sink. Calling a name bound to a scalar,
+  such as `length = 0; length([1])`, still reaches the native function where
+  the reference reports that the value is not callable.
 
 
 The maintainer moved the recursive List-key prerequisite forward from CPP-7
@@ -90,3 +112,6 @@ and the [subsequent lexical assignment correction](evidence/cpp5-assignment-gree
 The [initialization RED](evidence/cpp5-initialization-red/README.md) and
 [GREEN](evidence/cpp5-initialization-green/README.md) evidence covers the
 prelude initialization correction.
+The [unit loading RED](evidence/cpp5-load-red/README.md) and
+[GREEN](evidence/cpp5-load-green/README.md) evidence covers the reference-order
+loading and `map_keys`/`map_values` correction.

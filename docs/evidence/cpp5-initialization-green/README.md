@@ -130,4 +130,8 @@ These are recorded and left unchanged:
 - Python host bindings the C++ root lacks are assigned locally.
 - `stdout` follows the native output sink.
 - The List unit is a subset, so a user `length` declaration followed by
-  `count` does not raise the reference duplicate error.
+  `count` does not raise the reference duplicate error. The later
+  [unit loading correction](../cpp5-load-green/README.md) resolves this: its
+  `ordered` column in [`fixtures.json`](fixtures.json) matches all 76
+  programs, and `user-length-then-count` is now classified as a reference
+  case.

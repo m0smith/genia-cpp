@@ -53,7 +53,16 @@
         "stdout": "[99, 2]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 2]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "n1-reduce-callable-in-fn",
@@ -109,7 +118,16 @@
         "stdout": "[99, 3]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 3]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "n1-map-callable-in-fn",
@@ -165,7 +183,16 @@
         "stdout": "[99, [1]]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, [1]]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "n1-map-acc-scalar-in-fn",
@@ -217,7 +244,16 @@
         "stdout": ""
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: map_acc\n",
+        "stdout": ""
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "n1-count-local-tally",
@@ -269,7 +305,16 @@
         "stdout": "2\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "n1-count-local-length",
@@ -321,7 +366,16 @@
         "stdout": "[3, 2]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 2]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "n1-map-local-map-new",
@@ -373,7 +427,16 @@
         "stdout": "[2, 3]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "n1-map-acc-local-then-map",
@@ -425,7 +488,16 @@
         "stdout": "[1, 2]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 2]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "n2-pi-in-fn-compare",
@@ -477,7 +549,16 @@
         "stdout": "[3, 2, true]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 2, true]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "n2-pi-in-fn-display",
@@ -529,7 +610,16 @@
         "stdout": "1\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "pi-preload",
@@ -577,7 +667,16 @@
         "stdout": "float64(3.141592653589793)\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "float64(3.141592653589793)\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "pi-after-load",
@@ -629,7 +728,16 @@
         "stdout": "float64(3.141592653589793)\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "float64(3.141592653589793)\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "pi-top-before-load",
@@ -681,7 +789,16 @@
         "stdout": "3\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "pi-top-after-load",
@@ -733,7 +850,16 @@
         "stdout": "3\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "pi-in-fn-no-load",
@@ -781,7 +907,16 @@
         "stdout": "1\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "pi-in-fn-repeated",
@@ -829,7 +964,16 @@
         "stdout": "[2, 2, 1]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2, 1]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "pi-read-in-fn",
@@ -877,7 +1021,16 @@
         "stdout": "[true, 2]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[true, 2]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "pi-callback",
@@ -925,7 +1078,16 @@
         "stdout": "[6, 2, 6]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[6, 2, 6]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "pi-callable",
@@ -973,7 +1135,16 @@
         "stdout": "2\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "pi-decl-conflict",
@@ -1034,7 +1205,16 @@
         "stdout": "2\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-scalar-in-fn-before",
@@ -1086,7 +1266,16 @@
         "stdout": "2\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-scalar-in-fn-after",
@@ -1138,7 +1327,16 @@
         "stdout": "[1, 1]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-repeated",
@@ -1190,7 +1388,16 @@
         "stdout": "[1, 1, 2]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1, 2]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-root-preexisting",
@@ -1246,7 +1453,16 @@
         "stdout": "[2, 2]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-root-then-sibling",
@@ -1302,7 +1518,16 @@
         "stdout": ""
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function count/1: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-callback-root",
@@ -1358,7 +1583,16 @@
         "stdout": "[2, 3]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-decl-before-use",
@@ -1414,7 +1648,16 @@
         "stdout": "42\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-decl-then-sibling",
@@ -1470,7 +1713,16 @@
         "stdout": ""
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-decl-after-load",
@@ -1526,7 +1778,16 @@
         "stdout": ""
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: count/1\n",
+        "stdout": ""
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-arity-retry",
@@ -1582,7 +1843,16 @@
         "stdout": "[3, 3]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[3, 3]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-pipeline",
@@ -1638,7 +1908,16 @@
         "stdout": "3\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-value",
@@ -1694,7 +1973,16 @@
         "stdout": "2\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-after-sibling-trigger",
@@ -1735,7 +2023,12 @@
       "status": "unsupported",
       "result": null
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "unsupported",
+      "result": null
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-after-length-trigger",
@@ -1787,7 +2080,16 @@
         "stdout": "1\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "count-in-fn-lambda",
@@ -1843,7 +2145,16 @@
         "stdout": "2\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "reduce-scalar-in-fn-before",
@@ -1895,7 +2206,16 @@
         "stdout": "3\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "reduce-scalar-in-fn-after",
@@ -1947,7 +2267,16 @@
         "stdout": "[1, 1]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "reduce-decl-before-use",
@@ -2003,7 +2332,16 @@
         "stdout": "42\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "reduce-root-then-sibling",
@@ -2051,7 +2389,16 @@
         "stdout": ""
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "reduce-flow",
@@ -2107,7 +2454,16 @@
         "stdout": "2\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-scalar-in-fn-before",
@@ -2159,7 +2515,16 @@
         "stdout": "[2]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-scalar-in-fn-after",
@@ -2211,7 +2576,16 @@
         "stdout": "[1, 1]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-callable-after-load",
@@ -2267,7 +2641,16 @@
         "stdout": "[99, 99]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[99, 99]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-decl-before-use",
@@ -2323,7 +2706,16 @@
         "stdout": "42\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-arity-retry",
@@ -2379,7 +2771,16 @@
         "stdout": "[5, [2]]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, [2]]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-value",
@@ -2435,7 +2836,16 @@
         "stdout": "[2]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-pipeline",
@@ -2491,7 +2901,16 @@
         "stdout": "[2, 4]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 4]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-in-fn-callback-count",
@@ -2547,7 +2966,16 @@
         "stdout": "[[1, 2, 3], 3, 1]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[[1, 2, 3], 3, 1]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-type-error",
@@ -2603,7 +3031,16 @@
         "stdout": ""
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: map expected a Seq-compatible value (list or Flow); received int.\n",
+        "stdout": ""
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-acc-preload",
@@ -2651,7 +3088,16 @@
         "stdout": ""
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: map_acc\n",
+        "stdout": ""
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-acc-after-load",
@@ -2692,7 +3138,12 @@
       "status": "unsupported",
       "result": null
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "unsupported",
+      "result": null
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-acc-call-after-load",
@@ -2748,7 +3199,16 @@
         "stdout": "[0, 2]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[0, 2]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-acc-call-preload",
@@ -2797,7 +3257,12 @@
       "status": "unsupported",
       "result": null
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "unsupported",
+      "result": null
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-acc-decl-then-map",
@@ -2853,7 +3318,16 @@
         "stdout": ""
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: map_acc/3\n",
+        "stdout": ""
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-acc-decl-preload",
@@ -2909,7 +3383,16 @@
         "stdout": "42\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-acc-assign-after-load",
@@ -2961,7 +3444,16 @@
         "stdout": "[1, 1]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-acc-root-then-map",
@@ -3009,7 +3501,16 @@
         "stdout": ""
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function map_acc/3: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-acc-in-fn-after-load-breaks",
@@ -3054,7 +3555,12 @@
       "status": "unsupported",
       "result": null
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "unsupported",
+      "result": null
+    },
+    "ordered_matches": true
   },
   {
     "id": "sum-in-fn-before",
@@ -3110,7 +3616,16 @@
         "stdout": "3\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "inc-in-fn-before",
@@ -3162,7 +3677,16 @@
         "stdout": "2\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "dec-in-fn-after",
@@ -3214,7 +3738,16 @@
         "stdout": "[1, 1]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "vf-in-fn-after",
@@ -3266,7 +3799,16 @@
         "stdout": "[1, 1]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[1, 1]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "print-in-fn",
@@ -3318,7 +3860,16 @@
         "stdout": "[5, 5]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map2-in-fn",
@@ -3370,7 +3921,16 @@
         "stdout": "[5, 5]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "sheet-in-fn",
@@ -3422,7 +3982,16 @@
         "stdout": "[5, 5]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[5, 5]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "named-callback-root",
@@ -3478,7 +4047,16 @@
         "stdout": "6\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "6\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "capture-then-root",
@@ -3534,7 +4112,16 @@
         "stdout": "[2, 2]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 2]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "reduce-callback-root",
@@ -3590,7 +4177,16 @@
         "stdout": "[6, 3]\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[6, 3]\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "filter-trigger-then-count-assign",
@@ -3642,7 +4238,16 @@
         "stdout": "1\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "length-then-reduce-in-fn",
@@ -3698,13 +4303,22 @@
         "stdout": "7\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "7\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "user-length-then-count",
     "source": "length(xs) = 99; count([1])",
-    "classification": "baseline-debt",
-    "reason": "Python's list unit also declares length, so loading it reports a duplicate. The bounded C++ list unit declares only reduce, map, map_acc and count. This is unchanged CPP-4 debt and is not corrected here.",
+    "classification": "reference",
+    "reason": "Recorded as baseline debt at 8b763b4 (the `corrected` column), because the four-declaration List unit did not check `length`. The unit loading correction walks every reference declaration and reports the reference duplicate, so the program is now a reference case.",
     "python": {
       "status": "ok",
       "result": {
@@ -3740,13 +4354,13 @@
     "expected": {
       "status": "ok",
       "result": {
-        "exit_code": 0,
-        "stderr": "",
-        "stdout": "1\n"
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: length/1\n",
+        "stdout": ""
       }
     },
-    "cpp4_matches": true,
-    "reviewed_matches": true,
+    "cpp4_matches": false,
+    "reviewed_matches": false,
     "corrected": {
       "status": "ok",
       "result": {
@@ -3755,7 +4369,16 @@
         "stdout": "1\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": false,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: length/1\n",
+        "stdout": ""
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "map-root-then-first",
@@ -3803,7 +4426,16 @@
         "stdout": ""
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot define function map/2: name already bound to non-function value\n",
+        "stdout": ""
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "h-decl-over-value-call",
@@ -3860,7 +4492,16 @@
         "stdout": "3\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "pi-decl-call",
@@ -3917,7 +4558,16 @@
         "stdout": "2\n"
       }
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n"
+      }
+    },
+    "ordered_matches": true
   },
   {
     "id": "first-alone",
@@ -3958,7 +4608,12 @@
       "status": "unsupported",
       "result": null
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "unsupported",
+      "result": null
+    },
+    "ordered_matches": true
   },
   {
     "id": "foo-call",
@@ -3999,6 +4654,11 @@
       "status": "unsupported",
       "result": null
     },
-    "corrected_matches": true
+    "corrected_matches": true,
+    "ordered": {
+      "status": "unsupported",
+      "result": null
+    },
+    "ordered_matches": true
   }
 ]

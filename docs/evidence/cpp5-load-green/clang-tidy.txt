@@ -1,0 +1,6 @@
+Local clang-tidy 18.1.3 (hosted CI uses LLVM 21), Release compile databases, header filter '^.*/src/[^/]+\.(hpp|cpp)$'.
+8b763b4458628987d7e7ae063a7495539d5da5bc vs ordered 593566a2dc86b7c672bfba326b32691028ee3e05. Translation units: src/main.cpp src/adapter.hpp src/protocol.hpp. Both exited 0.
+Project diagnostics: 73 for 8b763b4, 73 ordered.
+
+Diagnostic counts by file, message and check are identical:
+(no differences)
