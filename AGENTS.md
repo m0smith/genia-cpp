@@ -334,7 +334,10 @@ varargs patterns remain genuinely `unsupported` per case, never
 fabricated; see `#973`/`#974` for why `supported` rather than `partial`
 is the honest declaration here), plus R25 E25-1 `refs` and E25-2
 `cell_primitives` and E25-3 `process_primitives`, R26-1 `repl` (scripted
-sessions), and R26-2 `bytes_utf8` and `json_strict`.
+sessions), R26-2 `bytes_utf8` and `json_strict`, R27 `flow_phase_1` and
+`cli_pipe_mode`, and R31 CPP-6 `sheet_values` (all 46 cases that require it
+pass at the pin; `sheet_relational` is not declared, see
+`docs/r31-cpp6-sheet-capability.md`).
 Declared `partial`: `core_ir_eval`,
 `prelude_autoload` (only the bounded source-level prelude required by the floor),
 and `shared_spec_runner` (matching the Python adapter's partial precedent).
