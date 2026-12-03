@@ -174,6 +174,11 @@ inline std::optional<core_ir::Node> lower_node(const ast::Node& node) {
       }
       auto call_node = core_ir::Node::call(node.name, std::move(args));
       call_node.line = node.line;
+      if (node.left) {
+        auto callee = lower_node(*node.left);
+        if (!callee) return std::nullopt;
+        call_node.left = std::make_shared<core_ir::Node>(std::move(*callee));
+      }
       return call_node;
     }
     case ast::Kind::Lambda: {

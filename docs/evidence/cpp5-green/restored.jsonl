@@ -1,0 +1,8 @@
+{"case": "apply-raw-basic-ordinary-value", "python": {"stdout": "42\n", "stderr": "", "exit_code": 0}, "baseline": {"exit_code": 0, "stderr": "", "stdout": "42\n"}, "final": {"exit_code": 0, "stderr": "", "stdout": "42\n"}}
+{"case": "count-flow-basic", "python": {"stdout": "5\n", "stderr": "", "exit_code": 0}, "baseline": {"exit_code": 0, "stderr": "", "stdout": "5\n"}, "final": {"exit_code": 0, "stderr": "", "stdout": "5\n"}}
+{"case": "evolve-init-f-integer-progression", "python": {"stdout": "[0, 1, 2, 3, 4]\n", "stderr": "", "exit_code": 0}, "baseline": {"exit_code": 0, "stderr": "", "stdout": "[0, 1, 2, 3, 4]\n"}, "final": {"exit_code": 0, "stderr": "", "stdout": "[0, 1, 2, 3, 4]\n"}}
+{"case": "first-on-flow-type-error", "python": {"stdout": "", "stderr": "Error: No matching case for function first/1 with arguments [<flow evolve ready>]\n", "exit_code": 1}, "baseline": "unsupported", "final": "unsupported"}
+{"case": "function-call", "python": {"stdout": "42\n", "stderr": "", "exit_code": 0}, "baseline": {"exit_code": 0, "stderr": "", "stdout": "42\n"}, "final": {"exit_code": 0, "stderr": "", "stdout": "42\n"}}
+{"case": "model-b-c-opt-pipe-lift", "python": {"stdout": "some(2)\n", "stderr": "", "exit_code": 0}, "baseline": "unsupported", "final": "unsupported"}
+{"case": "pipeline-call-shape-basic", "python": {"stdout": "2\n", "stderr": "", "exit_code": 0}, "baseline": {"exit_code": 0, "stderr": "", "stdout": "2\n"}, "final": {"exit_code": 0, "stderr": "", "stdout": "2\n"}}
+{"case": "reduce-flow-bounded-evolve", "python": {"stdout": "10\n", "stderr": "", "exit_code": 0}, "baseline": {"exit_code": 0, "stderr": "", "stdout": "10\n"}, "final": {"exit_code": 0, "stderr": "", "stdout": "10\n"}}

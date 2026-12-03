@@ -1,0 +1,12 @@
+Local clang-tidy 18.1.3 (hosted CI uses LLVM 21), Release compile databases, header filter '^.*/src/[^/]+\.(hpp|cpp)$'.
+Reviewed 41c73dbd6016fc99eafb09a100571d92ba51a4a0 vs corrected bb917ff94656c918c5c997b0dd3315d33b8d416c. Translation units: src/main.cpp src/adapter.hpp src/protocol.hpp. Both exited 0.
+Project diagnostics: 70 reviewed, 73 corrected.
+
+Changed diagnostic counts (file: message [check]), reviewed then corrected:
+<       2 src/cpp5_prelude.hpp: warning: do not declare C-style arrays, use std::array<> instead [cppcoreguidelines-avoid-c-arrays]
+>       1 src/cell.hpp: warning: variable 'g_releasing_cell' is non-const and globally accessible, consider making it const [cppcoreguidelines-avoid-non-const-global-variables]
+>       1 src/cell.hpp: warning: variable 'g_releasing_cell_destroyed' is non-const and globally accessible, consider making it const [cppcoreguidelines-avoid-non-const-global-variables]
+>       3 src/cpp5_prelude.hpp: warning: do not declare C-style arrays, use std::array<> instead [cppcoreguidelines-avoid-c-arrays]
+<       1 src/evaluator.hpp: warning: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+<       2 src/global_env.hpp: warning: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+>       3 src/global_env.hpp: warning: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]

@@ -119,8 +119,7 @@ struct Node {
   bool bool_value = false;
 
   // Var: bare identifier name. Assign: the name being assigned. Call:
-  // the callee name (this slice only supports calling a name directly,
-  // never a general callable expression).
+  // the callee name, or empty when left carries a parenthesized lambda.
   std::string name;
   // Host-local 1-based source line of a Var/Call's identifier token (0 when
   // unknown). Never projected; used only for the Flow stage diagnostic span.

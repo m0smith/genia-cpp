@@ -1,0 +1,122 @@
+[
+  {
+    "id": "closed-test",
+    "source": "test(x) =: x",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "<closed-function test>\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot declare immutable binding test: name is reserved by the runtime\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "matches": false
+  },
+  {
+    "id": "annotated-test",
+    "source": "@meta ({m: print(\"sentinel\")})\ntest(x) =: x",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "sentinel\n<closed-function test>\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot declare immutable binding test: name is reserved by the runtime\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "unsupported",
+      "result": null
+    },
+    "matches": false
+  },
+  {
+    "id": "reserved-column",
+    "source": "@meta ({m: print(\"sentinel\")})\ncolumn(x) =: x",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot declare immutable binding column: name is reserved by the runtime\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot declare immutable binding column: name is reserved by the runtime\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot declare immutable binding column: name is reserved by the runtime\n",
+        "stdout": ""
+      }
+    },
+    "matches": true
+  },
+  {
+    "id": "reserved-private",
+    "source": "@meta ({m: print(\"sentinel\")})\nabs_impl(x) =: x",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot declare immutable binding abs_impl: name is reserved by the runtime\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "unsupported",
+      "result": null
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Cannot declare immutable binding abs_impl: name is reserved by the runtime\n",
+        "stdout": ""
+      }
+    },
+    "matches": false
+  }
+]

@@ -1,0 +1,10 @@
+PASS standard
+FAIL entry-before-autoload expected {'stdout': '12\n', 'stderr': '', 'exit_code': 0} received {'exit_code': 1, 'stderr': 'Error: Duplicate function definition: inc/1\n', 'stdout': ''}
+PASS entry-after-autoload
+PASS local-shadow
+PASS duplicate-user
+PASS captured-alias
+FAIL capture-resolves-lexically expected {'stdout': '12\n', 'stderr': '', 'exit_code': 0} received {'exit_code': 1, 'stderr': 'Error: Duplicate function definition: inc/1\n', 'stdout': ''}
+PASS math-family-load
+PASS named-arity-load
+PASS loaded-alias-overload

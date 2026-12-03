@@ -1,0 +1,182 @@
+[
+  {
+    "id": "prelude-loaded",
+    "source": "inc(1); f() = {dec = (x) -> x + 5; dec(2)}; [f(), dec(9)]",
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[7, 14]\n"
+      }
+    },
+    "checkpoint": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[7, 8]\n"
+      }
+    }
+  },
+  {
+    "id": "local-existing",
+    "source": "f() = {x = 1; x = x + 2; x}; f()",
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    },
+    "checkpoint": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n"
+      }
+    }
+  },
+  {
+    "id": "parameter-nearest",
+    "source": "x = 10; f(x) = {x = x + 4; x}; [f(3), x]",
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[7, 10]\n"
+      }
+    },
+    "checkpoint": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[7, 10]\n"
+      }
+    }
+  },
+  {
+    "id": "enclosing-root",
+    "source": "x = 10; f() = {x = x + 4; x}; [f(), x]",
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[14, 14]\n"
+      }
+    },
+    "checkpoint": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[14, 10]\n"
+      }
+    }
+  },
+  {
+    "id": "captured-parameter",
+    "source": "make(x) = {f = (n) -> x + n; x = x + 1; f}; read = make(9); [read(0), read(1)]",
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[10, 11]\n"
+      }
+    },
+    "checkpoint": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[10, 11]\n"
+      }
+    }
+  },
+  {
+    "id": "fresh-closure-local",
+    "source": "f() = {fresh = 9; fresh}; f()",
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "9\n"
+      }
+    },
+    "checkpoint": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "9\n"
+      }
+    }
+  },
+  {
+    "id": "fresh-local-does-not-escape",
+    "source": "f() = {fresh = 9; fresh}; f(); fresh",
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: fresh\n",
+        "stdout": ""
+      }
+    },
+    "checkpoint": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Undefined name: fresh\n",
+        "stdout": ""
+      }
+    }
+  },
+  {
+    "id": "nearest-captured-over-root",
+    "source": "x = 100; make(x) = {f = (n) -> x+n; x = x + 1; f}; read = make(9); [read(0), x]",
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[10, 100]\n"
+      }
+    },
+    "checkpoint": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[10, 100]\n"
+      }
+    }
+  },
+  {
+    "id": "new-local-visible-to-capture",
+    "source": "make() = {state = 1; read = (n) -> state + n; state = state + 1; read}; f = make(); [f(0), f(1)]",
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    },
+    "checkpoint": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "[2, 3]\n"
+      }
+    }
+  }
+]

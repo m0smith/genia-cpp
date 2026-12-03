@@ -115,8 +115,9 @@ with both ordinary and local case/pattern-dispatch bodies, pipelines
 reference host produces for a genuinely unbound name (never guessed for
 a real-but-unimplemented Genia global — see
 `src/genia2026_known_globals.hpp`). `map`/`map_acc`/`sum` are
-interpreted from a small, genuinely Genia-source-level prelude
-installation (`src/global_env.hpp`), not reimplemented in C++, per
+interpreted from bounded, genuinely Genia-source-level prelude units
+(`src/global_env.hpp`, `src/cpp5_prelude.hpp`) loaded at the reference
+autoload time, not reimplemented in C++, per
 `docs/design/r24/native-primitive-inventory.md`'s "list/map prelude
 helpers ... interpreted from the shared Genia prelude source" rule.
 Anything outside this grammar is rejected at the tokenizer/parser level

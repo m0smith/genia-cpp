@@ -1,0 +1,9 @@
+fixtures PASS prelude-loaded
+fixtures PASS local-existing
+fixtures PASS parameter-nearest
+fixtures PASS enclosing-root
+fixtures PASS captured-parameter
+fixtures PASS fresh-closure-local
+fixtures PASS fresh-local-does-not-escape
+fixtures PASS nearest-captured-over-root
+fixtures PASS new-local-visible-to-capture

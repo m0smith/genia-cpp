@@ -1,0 +1,30 @@
+FAIL map2-raw-order expected {'stdout': '1\n2\n3\n[[1, none("a")], [2, some(3)], [3, err("c")]]\n', 'stderr': '', 'exit_code': 0} received unsupported
+FAIL map2-retains-outcomes expected {'stdout': '[none("a"), some(3), err("c")]\n', 'stderr': '', 'exit_code': 0} received unsupported
+FAIL map2-outer-none expected {'stdout': 'none("first")\n', 'stderr': '', 'exit_code': 0} received unsupported
+FAIL map2-category-first expected {'stdout': '', 'stderr': 'Error: map2 expected a function\n', 'exit_code': 1} received unsupported
+FAIL map2-list-first expected {'stdout': '', 'stderr': 'Error: map2 expected two Lists\n', 'exit_code': 1} received unsupported
+FAIL map2-list-second expected {'stdout': '', 'stderr': 'Error: map2 expected two Lists\n', 'exit_code': 1} received unsupported
+FAIL map2-length expected {'stdout': '', 'stderr': 'Error: map2 expected equal lengths; received 1 and 0\n', 'exit_code': 1} received unsupported
+FAIL map2-empty expected {'stdout': '[]\n', 'stderr': '', 'exit_code': 0} received unsupported
+FAIL map2-failure-effects expected {'stdout': '1\n2\n', 'stderr': 'Error: columns expected a Sheet\n', 'exit_code': 1} received unsupported
+FAIL map2-flow-rejected expected {'stdout': '', 'stderr': 'Error: map2 expected two Lists\n', 'exit_code': 1} received unsupported
+FAIL validation-report expected {'stdout': '{clean: [{q: 2}], diagnostics: [{index: 0, kind: error, reason: "invalid field", context: some({row: 3, field: "q", expected: "positive", actual: -1, reason: "invalid field"})}, {index: 1, kind: skipped, reason: "skip", context: none("nil")}, {index: 2, kind: error, reason: "bad", context: none("nil")}]}\n', 'stderr': '', 'exit_code': 0} received unsupported
+FAIL validation-dotted expected {'stdout': '[some({a.b: 1, a: {b: 2}}), some({a: {b: 2}}), err("missing required field", {row: 4, field: "a.c", reason: "missing required field"})]\n', 'stderr': '', 'exit_code': 0} received unsupported
+FAIL validation-callable-precedence expected {'stdout': '', 'stderr': 'Error: validate_field expected predicate to be callable\n', 'exit_code': 1} received unsupported
+FAIL validation-source-precedence expected {'stdout': '', 'stderr': 'Error: validate_each expected a list or Flow source, received int\n', 'exit_code': 1} received unsupported
+FAIL validation-bad-result expected {'stdout': '3\n', 'stderr': 'Error: validate_each expected validator to return an Outcome, received list at index 1\n', 'exit_code': 1} received unsupported
+FAIL validation-raw-field expected {'stdout': 'err("invalid field", {field: "q", expected: "true", actual: none("absent"), reason: "invalid field"})\n', 'stderr': '', 'exit_code': 0} received unsupported
+FAIL validation-bad-item expected {'stdout': '', 'stderr': 'Error: collect_validated expected Outcome items, received int at index 1\n', 'exit_code': 1} received unsupported
+FAIL validation-lazy-flow expected {'stdout': 'before\na\n{clean: [["a", "a"]], diagnostics: []}\n', 'stderr': '', 'exit_code': 0} received unsupported
+FAIL lambda-closure expected {'stdout': '5\n', 'stderr': '', 'exit_code': 0} received unsupported
+FAIL lambda-none expected {'stdout': 'none("skip")\n', 'stderr': '', 'exit_code': 0} received unsupported
+FAIL f1-column expected {'stdout': '', 'stderr': 'Error: Cannot declare immutable binding column: name is reserved by the runtime\n', 'exit_code': 1} received unsupported
+FAIL f1-prelude expected {'stdout': '', 'stderr': 'Error: Cannot declare immutable binding inc: name is reserved by the runtime\n', 'exit_code': 1} received unsupported
+FAIL list-key-map expected {'stdout': '[[[1.0, [a, true]]], 5, false, false, 0, 1]\n', 'stderr': '', 'exit_code': 0} received unsupported
+FAIL list-key-roundtrip expected {'stdout': '[[[1, [a, true]], [true, 1]], [3], [[[[1, [a, true]], 3], [[true, 1], 4]]]]\n', 'stderr': '', 'exit_code': 0} received unsupported
+FAIL list-key-duplicates expected {'stdout': '', 'stderr': 'Error: sheet expected unique column names\n', 'exit_code': 1} received unsupported
+FAIL list-key-illegal expected {'stdout': '', 'stderr': 'Error: sheet expected a legal column name: map key type is not supported: GeniaOptionNone\n', 'exit_code': 1} received unsupported
+FAIL inc-lexical expected {'stdout': '[[1, 2, 3], [4, 4], 18]\n', 'stderr': '', 'exit_code': 0} received unsupported
+PASS control-flow-take
+PASS control-scalar-key
+PASS control-named-closure

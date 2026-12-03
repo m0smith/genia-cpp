@@ -73,7 +73,8 @@ inline bool has_free_reference(const ast::Node& node, const std::set<std::string
     case ast::Kind::Var:
       return refers(node.name);
     case ast::Kind::Call:
-      return refers(node.name) || any_of_items(node.items);
+      return (node.left ? has_free_reference(*node.left, watched, bound) : refers(node.name)) ||
+             any_of_items(node.items);
     case ast::Kind::Binary:
       return (node.left && has_free_reference(*node.left, watched, bound)) ||
              (node.right && has_free_reference(*node.right, watched, bound));

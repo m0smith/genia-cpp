@@ -474,8 +474,10 @@ inline std::optional<json> project(const core_ir::Node& node) {
         }
         args.push_back(*projected_arg);
       }
-      return json{
-          {"node", "IrCall"}, {"fn", json{{"node", "IrVar"}, {"name", node.name}}}, {"args", args}};
+      auto fn = node.left ? project(*node.left)
+                          : std::optional<json>{json{{"node", "IrVar"}, {"name", node.name}}};
+      if (!fn) return std::nullopt;
+      return json{{"node", "IrCall"}, {"fn", *fn}, {"args", args}};
     }
     case core_ir::Kind::Lambda: {
       auto body = project_child(node.left);

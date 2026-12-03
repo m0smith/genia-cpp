@@ -1585,29 +1585,21 @@ class Parser {
     return result;
   }
 
-  // Wraps `parse_factor` with a check for a leftover, unconsumed '('
-  // immediately following a factor that was NOT an identifier-based
-  // call (Call already consumes its own trailing '(' args ')' inside
-  // `parse_factor`, so this can only fire for a Literal/List/
-  // MapLiteral/Lambda/general-grouping result). genia-2026's real
-  // grammar treats that as a general postfix call application (e.g.
-  // `config_view(...)("PORT")`, or an immediately-invoked lambda
-  // literal `((x) -> x)(1)`) -- a real feature this slice does not
-  // implement. Refusing here (returning std::nullopt, which propagates
-  // all the way up through parse_program) keeps this honestly
-  // unsupported; without this check, the caller would otherwise treat
-  // the leftover '(...)' as the START of an unrelated new top-level
-  // statement, silently misparsing the source into a different, wrong
-  // program instead -- caught by running genia-2026's full shared spec
-  // corpus against this build (see is_reserved_keyword's comment for
-  // the sibling bug this shares a root cause with).
+  // Parse one postfix call on a parenthesized lambda. Refuse other
+  // trailing calls before the outer parser can interpret them as statements.
   std::optional<ast::Node> parse_factor_checked() {
     auto factor = parse_factor();
     if (!factor.has_value()) {
       return std::nullopt;
     }
     if (peek().kind == TokenKind::LParen) {
-      return std::nullopt;
+      if (factor->kind != ast::Kind::Lambda) return std::nullopt;
+      advance();
+      auto args = parse_call_args(TokenKind::RParen);
+      if (!args || peek().kind == TokenKind::LParen) return std::nullopt;
+      auto call = ast::Node::call("", std::move(*args));
+      call.left = std::make_shared<ast::Node>(std::move(*factor));
+      return call;
     }
     return factor;
   }
@@ -1667,8 +1659,8 @@ class Parser {
 
   // List-literal items, which (unlike call arguments) may be spread
   // (`..expr`) -- needed by this project's own embedded prelude source
-  // (see global_env.hpp's `map_acc`, which builds its accumulator via
-  // `[..acc, apply_raw(f, [x])]`).
+  // (see the list unit's `map_acc` in cpp5_prelude.hpp, which builds its
+  // accumulator via `[..acc, apply_raw(f, [x])]`).
   std::optional<std::vector<ast::Node>> parse_list_items() {
     std::vector<ast::Node> items;
     if (peek().kind == TokenKind::RBracket) {

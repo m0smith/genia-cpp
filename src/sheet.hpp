@@ -76,6 +76,9 @@ inline std::string name_key(const Value& name) {
   if (auto encoded = equality::map_key_encoding_checked(name)) return *encoded;
   std::string reason;
   switch (name.kind) {
+    case Kind::List:
+      for (const auto& item : *name.list_items) (void)name_key(item);
+      throw value::UnsupportedError{};
     case Kind::Float64:
       reason = "map key must equal itself; NaN is not a legal map key";
       break;

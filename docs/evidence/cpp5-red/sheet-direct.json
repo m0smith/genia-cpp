@@ -1,0 +1,418 @@
+[
+  {
+    "name": "collect-sheet-core",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r18-conformance-sheet-structural-equality",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r18-surface-sheet-column-identity",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-existing-roundtrip-guards",
+    "kind": "unsupported",
+    "detail": "Outside the CPP-4 adapter execution boundary",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-records-callable-composition",
+    "kind": "unsupported",
+    "detail": "Outside the CPP-4 adapter execution boundary",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-records-cells-outcomes",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-records-immutable-update",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-records-ordered-raw-keys",
+    "kind": "unsupported",
+    "detail": "Outside the CPP-4 adapter execution boundary",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-records-validated-report",
+    "kind": "unsupported",
+    "detail": "Outside the CPP-4 adapter execution boundary",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-records-zero-shapes",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r30-sheet-columns",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r30-sheet-empty-shapes",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r30-sheet-validated-report",
+    "kind": "unsupported",
+    "detail": "Outside the CPP-4 adapter execution boundary",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "render-csv-core",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "row-get-core",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "sheet-derive-core",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "sheet-empty-core",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "sheet-select-immutable",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "sheet-shape-columns-rows",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "sheet-where-core",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "eval"
+  },
+  {
+    "name": "r29-existing-list-flow-guards",
+    "kind": "unsupported",
+    "detail": "Outside the CPP-4 adapter execution boundary",
+    "requires": [
+      "flow_phase_1",
+      "sheet_values"
+    ],
+    "category": "flow"
+  },
+  {
+    "name": "r29-records-bounded-downstream",
+    "kind": "unsupported",
+    "detail": "Outside the CPP-4 adapter execution boundary",
+    "requires": [
+      "flow_phase_1",
+      "sheet_values"
+    ],
+    "category": "flow"
+  },
+  {
+    "name": "error-collect-sheet-missing-column",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-collect-sheet-not-seq",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-render-csv-not-sheet",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-render-csv-unsupported-cell",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-row-get-missing-column",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-row-get-not-row",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-sheet-derive-duplicate-column",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-sheet-select-missing-column",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "error-sheet-unequal-column-lengths",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-existing-sheet-not-seq-each",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-existing-sheet-not-seq-map",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-existing-sheet-not-seq-reduce",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-existing-sheet-not-seq-scan",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-records-arity-0",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-records-arity-2",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r29-records-not-sheet",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-attach-not-sheet",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-column-not-sheet",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-duplicate",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-long",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-missing",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-not-list",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-reserved",
+    "kind": "unsupported",
+    "detail": "Outside the CPP-4 adapter execution boundary",
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  },
+  {
+    "name": "r30-sheet-short",
+    "kind": "pass",
+    "detail": null,
+    "requires": [
+      "sheet_values"
+    ],
+    "category": "error"
+  }
+]

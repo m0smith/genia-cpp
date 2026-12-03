@@ -43,6 +43,9 @@ preservation, restart generation isolation, and nested-send commit/discard.
   host-only callable or new portable node was introduced.
 - The global evidence registry is weak, so it does not extend Cell lifetime.
   Destruction joins the owned worker, avoiding detached-thread use-after-free.
+  CPP-5 later added one exception: when the worker's own release of retired
+  work drops the last reference to the cell, the destructor detaches the
+  worker, which returns without touching the cell again.
 
 Process and cross-primitive Cell-to-Process transactions intentionally remain
 for E25-3. Sanitizer and broader stress coverage remain E25-4 gates.

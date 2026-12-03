@@ -1,0 +1,2 @@
+{"operation": "parse", "result": {"ast": {"kind": "Call"}, "kind": "ok"}}
+{"operation": "lower", "result": {"ir": [{"expr": {"args": [{"node": "IrLiteral", "value": {"digits": "3", "kind": "integer"}}], "fn": {"body": {"left": {"name": "x", "node": "IrVar"}, "node": "IrBinary", "op": "PLUS", "right": {"node": "IrLiteral", "value": {"digits": "1", "kind": "integer"}}}, "node": "IrLambda", "params": ["x"]}, "node": "IrCall"}, "node": "IrExprStmt"}]}}

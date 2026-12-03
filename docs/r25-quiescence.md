@@ -34,7 +34,11 @@ Destruction requests termination and joins the active worker, then retires any
 remaining queued items that will never execute. The shared counter owns no
 handles and does not keep entities alive. Existing lifetime restrictions remain:
 callbacks can block destruction indefinitely, ownership cycles must be avoided,
-and the final owner must release off-worker. Native staged-action exceptions
+and the final owner must release off-worker. CPP-5 added one exception for
+Cells: a Cell worker releases retired work at one point outside every lock, and
+if that release drops the last reference to the cell, the destructor detaches
+the worker instead of joining it. The worker then returns without touching the
+cell. Every other destruction joins, and quiescence accounting is unchanged. Native staged-action exceptions
 retain their existing uncaught behavior; this correction does not introduce
 retry, error recovery or a public transaction mechanism.
 
@@ -43,6 +47,12 @@ held while acquiring an entity mutex or running a callback/action. Self-send is
 therefore admitted outside the sender's mutex. The private fixture remains
 unavailable in ordinary evaluation. No capability, protocol, Core IR or semantic
 contract revision changes accompany this accounting repair.
+
+CPP-5 also synchronizes environment lookup, assignment and lazy prelude load
+between the entry thread and callbacks. Unit installation holds the session
+state lock, and declaration extension acquires the function group's lock after
+the session lock. Both are released before evaluating user code or destroying
+a replaced binding. See [the CPP-5 prerequisites](r31-cpp5-sheet-prerequisites.md).
 
 Regression coverage is in `tests/check_quiescence.cpp`: paused Cell and Process
 dispatch, the exact local/shared completion predicates, alternating newly created

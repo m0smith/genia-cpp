@@ -1,0 +1,208 @@
+[
+  {
+    "id": "field-first",
+    "source": "validate_field(a,b,c,d) = 42\nvalidate_field(1,2,3,4)",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: validate_field/4\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "matches": false
+  },
+  {
+    "id": "each-first",
+    "source": "validate_each(a,b) = 42\nvalidate_each(1,2)",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "cpp4": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: validate_each/2\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "42\n"
+      }
+    },
+    "matches": false
+  },
+  {
+    "id": "field-after-each",
+    "source": "validate_each([], (x) -> some(x))\nvalidate_field(a,b,c,d) = 42",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: validate_field/4\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: validate_field/4\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: validate_field/4\n",
+        "stdout": ""
+      }
+    },
+    "matches": true
+  },
+  {
+    "id": "each-after-field",
+    "source": "validate_field(\"a\", (x) -> true, \"x\", {a:1})\nvalidate_each(a,b) = 42",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: validate_each/2\n",
+        "stdout": ""
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: validate_each/2\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: validate_each/2\n",
+        "stdout": ""
+      }
+    },
+    "matches": true
+  },
+  {
+    "id": "cross-conflict",
+    "source": "validate_each(a,b) = 42\nprint(5)\nvalidate_field(\"a\", (x) -> true, \"x\", {a:1})",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: validate_each/2\n",
+        "stdout": "5\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: validate_each/2\n",
+        "stdout": ""
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 1,
+        "stderr": "Error: Duplicate function definition: validate_each/2\n",
+        "stdout": "5\n"
+      }
+    },
+    "matches": false
+  },
+  {
+    "id": "alias-compose",
+    "source": "f = validate_field\nv = validate_each\ncollect_validated(v([{a:1}], (r) -> f(\"a\", (x) -> true, \"x\", r)))",
+    "python": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "{clean: [{a: 1}], diagnostics: []}\n"
+      }
+    },
+    "cpp4": {
+      "status": "unsupported",
+      "result": null
+    },
+    "reviewed": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "{clean: [{a: 1}], diagnostics: []}\n"
+      }
+    },
+    "expected": {
+      "status": "ok",
+      "result": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "{clean: [{a: 1}], diagnostics: []}\n"
+      }
+    },
+    "matches": true
+  }
+]

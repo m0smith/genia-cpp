@@ -1,0 +1,92 @@
+[
+  {
+    "id": "standard",
+    "source": "inc(2)",
+    "result": {
+      "stdout": "3\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "entry-before-autoload",
+    "source": "inc(x) = x + 10; inc(2)",
+    "result": {
+      "stdout": "12\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "entry-after-autoload",
+    "source": "inc(2); inc(x) = x + 10; inc(2)",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: Duplicate function definition: inc/1\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "local-shadow",
+    "source": "[(3 |> inc), apply_raw((inc) -> inc(3), [(x) -> x + 10])]",
+    "result": {
+      "stdout": "[4, 13]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "duplicate-user",
+    "source": "inc(x) = x + 10; inc(x) = x + 20; inc(2)",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: Duplicate function definition: inc/1\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "captured-alias",
+    "source": "old = inc; inc = (x) -> x + 10; [old(3), inc(3)]",
+    "result": {
+      "stdout": "[4, 13]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "capture-resolves-lexically",
+    "source": "f(x) = inc(x); inc(x) = x + 10; f(2)",
+    "result": {
+      "stdout": "12\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "math-family-load",
+    "source": "sum([1]); inc(x) = x + 10",
+    "result": {
+      "stdout": "",
+      "stderr": "Error: Duplicate function definition: inc/1\n",
+      "exit_code": 1
+    }
+  },
+  {
+    "id": "named-arity-load",
+    "source": "inc(x,y) = x+y; inc(2)",
+    "result": {
+      "stdout": "3\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "loaded-alias-overload",
+    "source": "old = inc; inc(x,y) = x+y; [old(2),old(2,4)]",
+    "result": {
+      "stdout": "[3, 6]\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  }
+]

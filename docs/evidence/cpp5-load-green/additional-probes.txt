@@ -1,0 +1,88 @@
+[MATCH] proj-param-map: 'g(map) = map_keys(map_put(map_new(), 1, 2)); g(0)'
+    py    (0, '[1]\n', '')
+    green (0, '[1]\n', '')
+    cand  (0, '[1]\n', '')
+[MATCH] proj-after-load: 'count([1]); map_keys(map_put(map_new(), 1, 2))'
+    py    (0, '[1]\n', '')
+    green (0, '[1]\n', '')
+    cand  (0, '[1]\n', '')
+[MATCH] proj-after-root-map-reassigned: 'count([1]); map = (f, xs) -> 5; map_keys(map_new())'
+    py    (0, '5\n', '')
+    green (0, '5\n', '')
+    cand  (0, '[]\n', '')
+[MATCH] proj-in-sourced-map: 'map(map_keys, [map_put(map_new(), 1, 2)])'
+    py    (0, '[[1]]\n', '')
+    green (0, '[[1]]\n', '')
+    cand  (0, '[[1]]\n', '')
+[MATCH] proj-in-flow: '[map_put(map_new(), 1, 2)] |> map(map_values)'
+    py    (0, '[[2]]\n', '')
+    green (0, '[[2]]\n', '')
+    cand  (0, '[[2]]\n', '')
+[MATCH] proj-alias-twice: 'f = map_values; f(map_new()); f(map_put(map_new(), 1, 2))'
+    py    (0, '[2]\n', '')
+    green (0, '[2]\n', '')
+    cand  (0, '[2]\n', '')
+[MATCH] proj-lambda-wrap: 'h = (m) -> map_keys(m); h(map_new()); map(x, y) = 1; 0'
+    py    (1, '', 'Error: Duplicate function definition: map/2\n')
+    green (1, '', 'Error: Duplicate function definition: map/2\n')
+    cand  (1, '', 'Error: Duplicate function definition: map/2\n')
+[MATCH] proj-failed-before-map: 'length = 0; map_keys(map_new())'
+    py    (1, '', 'Error: Cannot define function length/1: name already bound to non-function value\n')
+    green (1, '', 'Error: Cannot define function length/1: name already bound to non-function value\n')
+    cand  (0, '[]\n', '')
+[MATCH] proj-failed-after-map: 'count = 0; map_keys(map_new())'
+    py    (1, '', 'Error: Cannot define function count/1: name already bound to non-function value\n')
+    green (1, '', 'Error: Cannot define function count/1: name already bound to non-function value\n')
+    cand  (0, '[]\n', '')
+[UNSUP] proj-arity2: 'map_keys(map_new(), 1)'
+    py    (1, '', 'Error: No matching function: map_keys/2. Available: map_keys/1\n')
+    green ('unsupported',)
+    cand  ('unsupported',)
+[UNSUP] proj-user-map-keys: 'map_keys(m) = 3; map_keys(map_new()); map_acc((x) -> x, [], [])'
+    py    (1, '', 'Error: Duplicate function definition: map_keys/1\n')
+    green ('unsupported',)
+    cand  (0, '[]\n', '')
+[MATCH] failed-then-length-acc: 'count = 0; f() = length([]); 1'
+    py    (0, '1\n', '')
+    green (0, '1\n', '')
+    cand  (0, '1\n', '')
+[MATCH] decl-after-failed: 'first = 0; length(xs) = 1; 0'
+    py    (0, '0\n', '')
+    green (0, '0\n', '')
+    cand  (0, '0\n', '')
+[UNSUP] reduce-arity-miss-after-load: 'count([1]); reduce((a, b) -> a, 0)'
+    py    (1, '', 'Error: No matching function: reduce/2. Available: reduce/3\n')
+    green ('unsupported',)
+    cand  ('unsupported',)
+[MATCH] user-map3-then-proj: 'map(a, b, c) = 1; map_keys(map_put(map_new(), 1, 2))'
+    py    (0, '[1]\n', '')
+    green (0, '[1]\n', '')
+    cand  (0, '[1]\n', '')
+[MATCH] math-reload: 'min = 0; inc(1)'
+    py    (1, '', 'Error: Cannot define function min/2: name already bound to non-function value\n')
+    green (1, '', 'Error: Cannot define function min/2: name already bound to non-function value\n')
+    cand  (1, '', 'Error: Cannot define function min/2: name already bound to non-function value\n')
+[MATCH] cell-proj: 'c = cell(map_new()); cell_send(c, (m) -> map_put(m, 1, 2)); cell_get(c) |> map_keys'
+    py    (0, '[]\n', '')
+    green (0, '[]\n', '')
+    cand  (0, '[]\n', '')
+[MATCH] validation-then-list: 'validate_each([], (x) -> some(x)); count([1, 2])'
+    py    (0, '2\n', '')
+    green (0, '2\n', '')
+    cand  (0, '2\n', '')
+[MATCH] list-before: 'list() = 0; count([1]); 0'
+    py    (0, '0\n', '')
+    green (0, '0\n', '')
+    cand  (0, '0\n', '')
+[MATCH] list-after: 'count([1]); list() = 0; 0'
+    py    (0, '0\n', '')
+    green (0, '0\n', '')
+    cand  (0, '0\n', '')
+[MATCH] list-after-call: 'count([1]); list() = 0; list()'
+    py    (0, '0\n', '')
+    green (0, '0\n', '')
+    cand  (0, '0\n', '')
+[MATCH] list1-before: 'list(x) = 0; count([1]); list(1)'
+    py    (0, '0\n', '')
+    green (0, '0\n', '')
+    cand  (0, '0\n', '')

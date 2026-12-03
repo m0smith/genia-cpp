@@ -1,0 +1,12 @@
+Test project /workspace/work/red-release
+    Start 16: genia-cpp5-concurrency-check
+1/1 Test #16: genia-cpp5-concurrency-check .....***Failed    0.00 sec
+Duplicate function definition: list/0
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.00 sec
+
+The following tests FAILED:
+	 16 - genia-cpp5-concurrency-check (Failed)

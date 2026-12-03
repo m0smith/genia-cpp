@@ -1,0 +1,20 @@
+fixtures FAIL append1-call0 {"status": "ok", "result": {"exit_code": 0, "stderr": "Error: Duplicate function definition: append/1\nError: Duplicate function definition: list/0", "stdout": "1"}}
+fixtures FAIL append2-call0 {"status": "ok", "result": {"exit_code": 0, "stderr": "Error: Duplicate function definition: append/2\nError: Duplicate function definition: list/0", "stdout": "1"}}
+fixtures FAIL append2-call1 {"status": "ok", "result": {"exit_code": 0, "stderr": "Error: Duplicate function definition: append/2\nError: Duplicate function definition: list/0", "stdout": "1"}}
+fixtures FAIL head2-call1 {"status": "ok", "result": {"exit_code": 0, "stderr": "Error: Duplicate function definition: head/2\nError: Duplicate function definition: list/0", "stdout": "1"}}
+fixtures PASS range2-call1
+fixtures FAIL range3-call1 {"status": "ok", "result": {"exit_code": 0, "stderr": "Error: Duplicate function definition: range/3\nError: Duplicate function definition: list/0", "stdout": "1"}}
+fixtures FAIL range3-call2 {"status": "ok", "result": {"exit_code": 0, "stderr": "Error: Duplicate function definition: range/3\nError: Duplicate function definition: list/0", "stdout": "1"}}
+fixtures PASS range3-call3-user
+fixtures PASS append2-pipe
+fixtures PASS head2-alias
+fixtures FAIL ug-fail-length-acc-user {"status": "ok", "result": {"exit_code": 0, "stderr": "Error: Duplicate function definition: length_acc/2\nError: Duplicate function definition: list/0", "stdout": "1"}}
+fixtures PASS ug-fail-length-acc-user2
+fixtures PASS ug-fail-head-user2
+fixtures PASS ug-ok-head3
+fixtures PASS ug-fail-length-then-count
+fixtures PASS range2-call1-decimal
+fixtures PASS range2-call1-boolean
+fixtures FAIL range2-call1-float {"status": "ok", "result": {"exit_code": 0, "stderr": "Error: Duplicate function definition: range/2\nError: Duplicate function definition: list/0", "stdout": "1"}}
+fixtures FAIL range2-call1-string {"status": "ok", "result": {"exit_code": 0, "stderr": "Error: Duplicate function definition: range/2\nError: Duplicate function definition: list/0", "stdout": "1"}}
+fixtures PASS range2-call1-absence

@@ -1,0 +1,11 @@
+pass         ordinary-call-none-alias
+pass         ordinary-call-none-apply-raw-delivers
+pass         ordinary-call-none-aware-closure
+pass         ordinary-call-none-err-not-propagated
+pass         ordinary-call-none-first-arg
+pass         ordinary-call-none-first-wins
+pass         ordinary-call-none-lambda
+pass         ordinary-call-none-none-predicate-aware
+pass         ordinary-call-none-pipeline-stage
+pass         ordinary-call-none-second-arg
+SUMMARY {"pass": 10} cases 10

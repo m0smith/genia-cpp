@@ -65,12 +65,20 @@ target_include_directories(genia-adapter-tests PRIVATE
 # typed miss for every legal key kind, is pinned by genia-cpp3-check (group f2).
 add_test(NAME genia-adapter-tests
          COMMAND genia-adapter-tests
-                 "~run: map_get on a legal key with no matching entry is unsupported*")
+                 "~run: map_get on a legal key with no matching entry is unsupported*"
+                 "~run: a lambda called with the wrong arity is unsupported*")
 # The excluded case must keep failing: it stays visible and proves F-2 changed that behavior.
 add_test(NAME genia-cpp3-superseded-map-get-miss
          COMMAND genia-adapter-tests
                  "run: map_get on a legal key with no matching entry is unsupported*")
 set_tests_properties(genia-cpp3-superseded-map-get-miss PROPERTIES WILL_FAIL TRUE)
+
+# CPP-5 supersedes the old direct-lambda unsupported assertion. The precise
+# diagnostic is checked in genia-none-dispatch-check without altering Catch2 debt.
+add_test(NAME genia-cpp5-superseded-lambda-arity
+         COMMAND genia-adapter-tests
+                 "run: a lambda called with the wrong arity is unsupported*")
+set_tests_properties(genia-cpp5-superseded-lambda-arity PROPERTIES WILL_FAIL TRUE)
 
 # --- Plain header-name-capture checks (R20 contract section 3.3). Not Catch2:
 # the pinned documentation checker cannot parse TEST_CASE macros. ---
@@ -141,3 +149,10 @@ target_include_directories(genia-sheet-check PRIVATE third_party/nlohmann_json)
 target_compile_definitions(genia-sheet-check PRIVATE
   CPP4_CASES_PATH="${CMAKE_CURRENT_SOURCE_DIR}/tests/cpp4_cases.json")
 add_test(NAME genia-sheet-check COMMAND genia-sheet-check)
+
+# CPP-5 host synchronization regressions. The entry thread and Cell worker
+# share actual evaluator frames, with a barrier to start contended operations.
+add_executable(genia-cpp5-concurrency-check tests/check_cpp5_concurrency.cpp)
+target_include_directories(genia-cpp5-concurrency-check PRIVATE third_party/nlohmann_json)
+add_test(NAME genia-cpp5-concurrency-check COMMAND genia-cpp5-concurrency-check)
+set_tests_properties(genia-cpp5-concurrency-check PROPERTIES TIMEOUT 30)

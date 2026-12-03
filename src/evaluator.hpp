@@ -4,8 +4,8 @@
 // list/map construction, assignment, lambdas, named-function
 // definitions (ordinary and local case/pattern-dispatch bodies),
 // pipelines, the `err(...)` Outcome constructor, and calls to this
-// slice's native functions plus the small set of prelude-sourced
-// functions installed by global_env.hpp.
+// slice's native functions plus the prelude-sourced functions that
+// global_env.hpp's bounded source units load on first use.
 //
 // Returns std::nullopt whenever the specific IR node cannot be honestly
 // evaluated by this slice (a non-numeric arithmetic operand, mixed
@@ -29,8 +29,12 @@
 
 #include <algorithm>
 #include <memory>
+#include <mutex>
+#include <numbers>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <vector>
 
@@ -50,6 +54,7 @@
 #include "render.hpp"
 #include "runtime_io.hpp"
 #include "sheet.hpp"
+#include "validation.hpp"
 #include "value.hpp"
 
 namespace genia::evaluator {
@@ -121,9 +126,11 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
                                                        const EnvPtr& env);
 
 template <typename Closure>
-// Resolve the fixed-arity ordinary record without running a clause.
+// Resolve the fixed-arity ordinary record without running a clause. An added
+// record is never removed, so the caller's group keeps the returned record alive.
 inline Closure* fixed_stratum(Closure& group, size_t arity) {
   if (group.fixed_arity() == arity) return &group;
+  std::lock_guard lock(group.group_mutex);
   for (const auto& overload : group.overloads) {
     if (overload->fixed_arity() == arity) return overload.get();
   }
@@ -352,7 +359,7 @@ inline bool closure_handles_with(const value::Closure& closure, size_t arity,
                                  HeaderPredicate header_handles, ParamPredicate param_handles,
                                  ArmPredicate arm_handles, bool lambda_consults_environment) {
   if (!closure.native_name.empty()) {
-    for (const auto& overload : closure.overloads) {
+    for (const auto& overload : closure.additional_arities()) {
       if (overload->fixed_arity() == arity)
         return closure_handles_with(*overload, arity, header_handles, param_handles, arm_handles,
                                     lambda_consults_environment);
@@ -368,12 +375,14 @@ inline bool closure_handles_with(const value::Closure& closure, size_t arity,
         if (param_handles(pat)) return true;
       }
     }
-    for (const auto& arm : record.case_clauses) {
-      if (record.is_open && arm.pattern.items.size() != arity) continue;
-      if (arm_handles(arm.pattern) ||
-          (record.is_open &&
-           delegates_to_none_aware(arm.result.get(), record.captured_env, consult_environment)))
-        return true;
+    if (const auto arms = record.case_arms()) {
+      for (const auto& arm : *arms) {
+        if (record.is_open && arm.pattern.items.size() != arity) continue;
+        if (arm_handles(arm.pattern) ||
+            (record.is_open &&
+             delegates_to_none_aware(arm.result.get(), record.captured_env, consult_environment)))
+          return true;
+      }
     }
     return delegates_to_none_aware(record.body.get(), record.captured_env, consult_environment);
   };
@@ -381,7 +390,7 @@ inline bool closure_handles_with(const value::Closure& closure, size_t arity,
       closure.is_named_definition && !closure.is_open ? fixed_stratum(closure, arity) : &closure;
   if (!selected) return false;
   if (record_handles(*selected)) return true;
-  for (const auto& record : selected->same_arity_clauses) {
+  for (const auto& record : selected->additional_clauses()) {
     if (record_handles(*record)) return true;
   }
   return false;
@@ -399,7 +408,7 @@ inline bool closure_handles_none(const value::Closure& closure, size_t arity) {
 // is classified from its body alone, so only the public Option-aware names count and
 // a registered native such as `display` does not make a lambda Some-aware.
 inline bool closure_handles_some(const value::Closure& closure, size_t arity) {
-  if (!closure.native_name.empty() && closure.overloads.empty())
+  if (!closure.native_name.empty() && closure.additional_arities().empty())
     return direct_native_handles_some(closure.native_name);
   return closure_handles_with(closure, arity, pattern_match::handles_some,
                               pattern_match::handles_some, pattern_match::handles_some, false);
@@ -547,14 +556,16 @@ inline std::optional<value::Value> invoke_sheet_callback(const value::Value& fn,
   if (closure.native_name.empty()) {
     if (closure.is_open) {
       std::vector<size_t> arities;
-      for (const auto& clause : closure.case_clauses)
-        arities.push_back(clause.pattern.items.size());
+      if (const auto arms = closure.case_arms()) {
+        for (const auto& clause : *arms) arities.push_back(clause.pattern.items.size());
+      }
       if (std::find(arities.begin(), arities.end(), args.size()) == arities.end())
         fixed_arity_error(closure.name, args.size(), std::move(arities));
     } else if (closure.is_named_definition) {
       if (!fixed_stratum(closure, args.size())) {
         std::vector<size_t> arities{closure.fixed_arity()};
-        for (const auto& overload : closure.overloads) arities.push_back(overload->fixed_arity());
+        for (const auto& overload : closure.additional_arities())
+          arities.push_back(overload->fixed_arity());
         fixed_arity_error(closure.name, args.size(), std::move(arities));
       }
     } else if (closure.params.size() != args.size()) {
@@ -577,7 +588,7 @@ inline std::optional<value::Value> invoke_sheet_group(const std::string& call_na
   if (args.size() == native_arity)
     return sheet::dispatch(group.native_name, call_name, args, invoke_sheet_callback);
   std::vector<size_t> arities{native_arity};
-  for (const auto& overload : group.overloads) {
+  for (const auto& overload : group.additional_arities()) {
     if (overload->fixed_arity() == args.size()) {
       auto result = invoke_closure(*overload, args);
       if (!result) throw value::UnsupportedError{};
@@ -613,10 +624,60 @@ inline bool dispatch_flow(const std::string& name, const std::vector<value::Valu
   return flow::dispatch(name, args, invoke, invoke_raw, out, user_closure_bound);
 }
 
+// Invoke the callback categories admitted by the reference validation and
+// map2 primitives. Map and String calls use the same canonical Map lookup;
+// closure calls retain the existing raw dispatch and error normalization.
+inline std::optional<value::Value> invoke_prerequisite_callback(
+    const value::Value& fn, const std::vector<value::Value>& args) {
+  using value::Kind;
+  if (fn.kind == Kind::Closure) return invoke_sheet_callback(fn, args);
+  if (args.empty() || args.size() > 2) {
+    const std::string category = fn.kind == Kind::Map ? "map callable" : "string projector";
+    throw value::FlowError{category + " expected 1 or 2 args, got " + std::to_string(args.size())};
+  }
+  const auto& target = fn.kind == Kind::Map ? fn : args[0];
+  const auto& key = fn.kind == Kind::Map ? args[0] : fn;
+  if (target.kind != Kind::Map)
+    throw value::FlowError{"string projector expected a map-like target as first argument"};
+  auto encoding = equality::map_key_encoding_checked(key);
+  if (!encoding) return std::nullopt;
+  if (auto item = target.map->get(*encoding)) return *item;
+  if (args.size() == 2) return args[1];
+  return native_functions::missing_map_key(key);
+}
+
+// Validate both Lists before invoking any callback, then retain each raw
+// result unchanged in index order. A callback failure stops the loop.
+inline value::Value map2(const std::vector<value::Value>& args) {
+  using value::Kind;
+  if (!validation::is_callable(args[0])) throw value::FlowError{"map2 expected a function"};
+  if (args[1].kind != Kind::List || args[2].kind != Kind::List)
+    throw value::FlowError{"map2 expected two Lists"};
+  const auto& left = *args[1].list_items;
+  const auto& right = *args[2].list_items;
+  if (left.size() != right.size())
+    throw value::FlowError{"map2 expected equal lengths; received " + std::to_string(left.size()) +
+                           " and " + std::to_string(right.size())};
+  std::vector<value::Value> results;
+  results.reserve(left.size());
+  for (size_t index = 0; index < left.size(); ++index) {
+    auto result = invoke_prerequisite_callback(args[0], {left[index], right[index]});
+    if (!result) throw value::UnsupportedError{};
+    results.push_back(std::move(*result));
+  }
+  return value::Value::make_list(std::move(results));
+}
+
 // Calls a first-class native reference (for example `upper` passed to
 // `map`) by name.
 inline std::optional<value::Value> call_native_reference(const std::string& name,
                                                          const std::vector<value::Value>& args) {
+  if (name == "map2" && args.size() == 3) return map2(args);
+  if (name == "_validate_field" && args.size() == 4)
+    return validation::field(args, invoke_prerequisite_callback);
+  if (name == "_validate_each" && args.size() == 2)
+    return validation::each(args[0], args[1], invoke_prerequisite_callback);
+  if (name == "collect_validated" && args.size() == 1) return validation::collect(args[0]);
   value::Value flow_result;
   if (dispatch_flow(name, args, flow_result)) return flow_result;
   return native_functions::call(name, args);
@@ -745,6 +806,180 @@ inline bool guard_truthy(const value::Value& condition) {
   }
 }
 
+// Return the shared record of one fixed-arity stratum of a named group.
+inline std::shared_ptr<const value::Closure> stratum_handle(
+    const std::shared_ptr<value::Closure>& group, size_t arity) {
+  if (group->fixed_arity() == arity) return group;
+  std::lock_guard lock(group->group_mutex);
+  for (const auto& overload : group->overloads) {
+    if (overload->fixed_arity() == arity) return overload;
+  }
+  return nullptr;
+}
+
+// Apply the reference definition checks to a unit declaration the C++ unit
+// serves natively, then record it as declared in the root. The reference adds
+// a missing arity to a same-named user group; that group is left unchanged here,
+// so a call needing the unit arity stays unsupported. A variadic declaration
+// never conflicts with a fixed arity.
+inline void declare_native(const cpp5_prelude::Declaration& declaration, const EnvPtr& root) {
+  const std::string name(declaration.name);
+  const std::string label = name + "/" + std::to_string(declaration.arity);
+  const auto existing = root->lookup(name);
+  if (existing && existing->kind != value::Kind::Closure)
+    throw StatefulRuntimeError{"Cannot define function " + label +
+                               ": name already bound to non-function value"};
+  if (root->unit_declared(name, declaration.arity))
+    throw StatefulRuntimeError{"Duplicate function definition: " + label};
+  if (existing) {
+    const auto& group = *existing->closure;
+    if (group.is_open || !group.is_named_definition || group.name != name)
+      throw value::UnsupportedError{};
+    if (!declaration.variadic && fixed_stratum(group, declaration.arity))
+      throw StatefulRuntimeError{"Duplicate function definition: " + label};
+  }
+  root->record_unit_declaration(name, declaration.arity, false, declaration.variadic,
+                                existing ? existing->closure : nullptr);
+}
+
+// Load a unit in the root by walking every reference declaration in order.
+// Sourced declarations run through the regular evaluator; the others get the
+// reference conflict checks. Each declaration is recorded as it is made and the
+// unit is marked loaded only at the end, so a failed load keeps the earlier
+// declarations and a later trigger reloads from the first one, as in the
+// reference. A name the unit already declared is bound in the reference, so
+// resolving it while unbound here does not load again. The state lock covers
+// the whole attempt. Unit installation admits only declarations and bound
+// self-assignment, so loading cannot invoke user code or recursively autoload.
+inline void autoload_prelude(const std::string& name, const EnvPtr& env, bool unbound = false) {
+  const auto* unit = global_env::autoload_unit(name);
+  if (!unit) return;
+  const auto root = env->root_scope();
+  auto state_lock = root->lock_state();
+  if (root->prelude_loaded(unit->source)) return;
+  if (unbound && root->unit_declared(name)) return;
+  const auto program = parser::parse_program(unit->source);
+  if (!program) throw value::UnsupportedError{};
+  const auto ir = lowering::lower_program(*program);
+  if (!ir) throw value::UnsupportedError{};
+  auto next = ir->begin();
+  // Evaluate statements up to and including the next function declaration.
+  auto evaluate_through_declaration = [&]() -> const core_ir::Node* {
+    for (; next != ir->end(); ++next) {
+      const auto& stmt = *next;
+      if (stmt.kind == core_ir::Kind::Assign && stmt.left &&
+          stmt.left->kind == core_ir::Kind::Var && stmt.name == stmt.left->name &&
+          root->lookup(stmt.name)) {
+        // Math's `pi = pi` retains the existing value, including an earlier assignment.
+        continue;
+      }
+      if (stmt.kind != core_ir::Kind::FuncDef) throw value::UnsupportedError{};
+      const auto existing = root->lookup(stmt.name);
+      if (existing && existing->kind != value::Kind::Closure)
+        throw StatefulRuntimeError{"Cannot define function " + stmt.name + "/" +
+                                   std::to_string(stmt.header_param_names.size()) +
+                                   ": name already bound to non-function value"};
+      if (existing && !existing->closure->is_open &&
+          (!existing->closure->is_named_definition || existing->closure->name != stmt.name))
+        throw value::UnsupportedError{};
+      if (!eval_node(stmt, root)) throw value::UnsupportedError{};
+      return &*next++;
+    }
+    return nullptr;
+  };
+  for (const auto& declaration : unit->declarations) {
+    if (!declaration.sourced) {
+      declare_native(declaration, root);
+      continue;
+    }
+    const auto* stmt = evaluate_through_declaration();
+    if (!stmt || stmt->name != declaration.name ||
+        stmt->header_param_names.size() != declaration.arity)
+      throw value::UnsupportedError{};
+    const auto group = root->lookup(stmt->name);
+    if (!group || group->kind != value::Kind::Closure) throw value::UnsupportedError{};
+    root->record_unit_declaration(stmt->name, declaration.arity, true, false,
+                                  stratum_handle(group->closure, declaration.arity));
+  }
+  if (evaluate_through_declaration()) throw value::UnsupportedError{};
+  root->mark_prelude_loaded(unit->source);
+}
+
+// Search the lexical chain before trying the bounded runtime prelude. A named
+// call with no compatible arity can retry after ordinary absence admission.
+inline std::optional<value::Value> resolve_prelude_name(const std::string& name,
+                                                        const EnvPtr& env) {
+  if (auto existing = env->lookup(name)) return existing;
+  if (!global_env::autoload_unit(name)) return std::nullopt;
+  auto state_lock = env->lock_state();
+  if (auto existing = env->lookup(name)) return existing;
+  autoload_prelude(name, env, true);
+  return env->lookup(name);
+}
+
+// Retry only a named ordinary group whose requested arity is absent in the
+// reference. An omitted native arity cannot invoke the user's other arities.
+// The bounded range/1 forwarding case still reaches the reference's retry
+// for missing range/3 if subtracting one produces a number.
+inline void retry_prelude_arity(const std::string& name, const EnvPtr& env,
+                                const std::optional<value::Value>& callee,
+                                const std::vector<value::Value>& args) {
+  const auto arity = args.size();
+  if (!callee || callee->kind != value::Kind::Closure || !callee->closure->is_named_definition ||
+      callee->closure->is_open || fixed_stratum(*callee->closure, arity) ||
+      !global_env::autoload_unit(name))
+    return;
+  const auto& group = *callee->closure;
+  const auto root = env->root_scope();
+  std::optional<value::Value> current;
+  auto state_lock = root->lock_state();
+  current = env->lookup(name);
+  if (!current || current->kind != value::Kind::Closure || current->closure != callee->closure ||
+      fixed_stratum(group, arity))
+    return;
+  if (root->native_arity_omitted(name, arity, callee->closure)) {
+    // list.genia defines range(stop) = range(0, stop - 1, 1). A present
+    // range/3 stays outside the omitted body's execution boundary here.
+    if (name != "range" || arity != 1 ||
+        !(equality::is_exact_family_kind(args[0].kind) || args[0].kind == value::Kind::Boolean) ||
+        fixed_stratum(group, 3) || root->native_arity_omitted(name, 3, callee->closure))
+      throw value::UnsupportedError{};
+  }
+  autoload_prelude(name, env);
+}
+
+// The reference declares `map_keys(m) = map(map_item_key, map_items(m))` and
+// `map_values` likewise, so a call resolves `map` in the root, loading the
+// List unit, after `map_items` checks the argument. The native projection
+// answers only while that `map/2` is the unit's own declaration. A user
+// function receives the reference call; any other binding is unsupported.
+inline bool is_map_projection(const std::string& name, size_t arity) {
+  return arity == 1 && (name == "map_keys" || name == "map_values");
+}
+
+// Evaluate a projection's reference body for one argument against root.
+// Argument errors propagate before `map` is resolved, as in the reference.
+inline std::optional<value::Value> call_map_projection(const std::string& name,
+                                                       const std::vector<value::Value>& args,
+                                                       const EnvPtr& root) {
+  auto items = native_functions::call("map_items", args);
+  if (!items) return std::nullopt;
+  const std::vector projection_args{
+      value::Value::make_native_ref(name == "map_keys" ? "map_item_key" : "map_item_value"),
+      std::move(*items)};
+  auto callee = resolve_prelude_name("map", root);
+  retry_prelude_arity("map", root, callee, projection_args);
+  callee = root->lookup("map");
+  if (!callee || callee->kind != value::Kind::Closure || !callee->closure->native_name.empty())
+    throw value::UnsupportedError{};
+  const auto& group = *callee->closure;
+  const auto stratum =
+      group.is_named_definition && !group.is_open ? stratum_handle(callee->closure, 2) : nullptr;
+  if (stratum && root->is_unit_stratum("map", 2, stratum))
+    return native_functions::call(name, args);
+  return invoke_closure(group, projection_args);
+}
+
 // Evaluates one supported node in env. Declaration validation precedes mutation;
 // errors propagate to the engine and unsupported evaluation returns nullopt.
 // The declaration above documents the IO and environment ownership contract.
@@ -804,12 +1039,14 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       return std::nullopt;
     }
     case core_ir::Kind::Var: {
-      auto found = env->lookup(node.name);
+      auto found = resolve_prelude_name(node.name, env);
       if (found.has_value()) {
         return found;
       }
       if (native_functions::is_first_class(node.name) || sheet::arity(node.name) != 0) {
-        return value::Value::make_native_ref(node.name);
+        auto reference = value::Value::make_native_ref(node.name);
+        if (is_map_projection(node.name, 1)) reference.closure->native_root = env->root_scope();
+        return reference;
       }
       if (genia2026_known_globals::is_known(node.name)) {
         // A real genia-2026 global this slice has not implemented (e.g.
@@ -839,7 +1076,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       if (!assigned_value.has_value()) {
         return std::nullopt;
       }
-      env->define(node.name, *assigned_value);
+      env->assign(node.name, *assigned_value);
       return assigned_value;
     }
     case core_ir::Kind::List: {
@@ -895,7 +1132,12 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         }
         args.push_back(std::move(*arg_value));
       }
-      auto callee = env->lookup(node.name);
+      auto callee = node.left ? eval_node(*node.left, env) : resolve_prelude_name(node.name, env);
+      if (node.left) {
+        if (!callee || callee->kind != value::Kind::Closure) return std::nullopt;
+        if (auto absence = propagated_none(args, &*callee)) return absence;
+        return invoke_sheet_callback(*callee, args);
+      }
       if (node.name == "some") {
         // The reference lowers a one-argument `some(x)` to the Option constructor, which
         // no binding can shadow. Any other argument count is an ordinary call, so a
@@ -905,6 +1147,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       }
       if (auto absence = propagated_none(args, callee ? &*callee : nullptr, node.name))
         return absence;
+      retry_prelude_arity(node.name, env, callee, args);
       if (node.name == "apply_raw" && args.size() == 2) {
         // `apply_raw(proc, args)` invokes `proc` with `args` directly
         // (genia-2026's src/genia/builtins.py `apply_raw_fn`); it is
@@ -1011,6 +1254,8 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       if (callee.has_value() && callee->kind == value::Kind::Closure) {
         return invoke_closure(*callee->closure, args);
       }
+      if (!callee && is_map_projection(node.name, args.size()))
+        return call_map_projection(node.name, args, env->root_scope());
       return native_functions::call(node.name, args);
     }
     case core_ir::Kind::Lambda: {
@@ -1024,8 +1269,14 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
     // Named ordinary groups retain header bindings and fixed-arity overloads.
     // Local explicit-open groups instead flatten arms and validate R20 keys.
     // Both retain captured environments; validation precedes group mutation.
-    case core_ir::Kind::ImmutableBind:
     case core_ir::Kind::ClosedFuncDef:
+      if (env->is_entry_scope() &&
+          std::ranges::binary_search(cpp5_prelude::runtime_owned, std::string_view(node.name))) {
+        throw StatefulRuntimeError{"Cannot declare immutable binding " + node.name +
+                                   ": name is reserved by the runtime"};
+      }
+      return std::nullopt;
+    case core_ir::Kind::ImmutableBind:
       // genia-cpp#50: Model B carriers are parsed and lowered only. This host
       // declares none of immutable_bindings, default_open_functions or
       // closed_functions, so it never executes them (and never as `=`).
@@ -1057,21 +1308,36 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         closure->declaration_line = node.header.source_line;
       }
       if (node.is_case_body) {
-        closure->case_clauses.reserve(node.case_patterns.size());
+        std::vector<value::CaseClause> arms;
+        arms.reserve(node.case_patterns.size());
         for (size_t i = 0; i < node.case_patterns.size(); ++i) {
           value::CaseClause clause;
           clause.pattern = node.case_patterns[i];
           clause.guard = node.case_guards.empty() ? nullptr : node.case_guards[i];
           clause.result = std::make_shared<core_ir::Node>(node.case_results[i]);
-          closure->case_clauses.push_back(std::move(clause));
+          arms.push_back(std::move(clause));
         }
+        closure->set_case_arms(std::move(arms));
       } else {
         closure->params = node.params;
         closure->body = node.left;
       }
-      // Validate before installing or extending a callable. Ordinary function
-      // groups keep one shared identity so existing aliases observe new arities.
-      auto existing = env->lookup(node.name);
+      // Validate and publish together. Existing keeps a displaced runtime value
+      // alive until after both locks release. No clause runs in this section.
+      std::optional<value::Value> existing;
+      auto state_lock = env->lock_state();
+      existing = env->lookup(node.name);
+      std::unique_lock<std::recursive_mutex> group_lock;
+      if (existing && existing->kind == value::Kind::Closure)
+        group_lock = std::unique_lock(existing->closure->group_mutex);
+      // A root declaration repeats one a unit made natively, as in the reference.
+      if (env->is_entry_scope() && !closure->is_open &&
+          (!existing ||
+           (existing->kind == value::Kind::Closure && existing->closure->is_named_definition &&
+            existing->closure->name == node.name)) &&
+          env->unit_declared_natively(node.name, closure->fixed_arity()))
+        throw StatefulRuntimeError{"Duplicate function definition: " + node.name + "/" +
+                                   std::to_string(closure->fixed_arity())};
       if (existing && existing->kind == value::Kind::Closure &&
           sheet::arity(existing->closure->native_name) != 0) {
         if (closure->is_open || pattern_header) return std::nullopt;
@@ -1102,11 +1368,16 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       }
       if (closure->is_open) {
         std::vector<value::CaseClause> candidates;
-        if (existing.has_value() && existing->kind == value::Kind::Closure &&
-            existing->closure->is_open && existing->closure->name == node.name) {
-          candidates = existing->closure->case_clauses;
+        const bool extends_open = existing && existing->kind == value::Kind::Closure &&
+                                  existing->closure->is_open &&
+                                  existing->closure->name == node.name;
+        if (extends_open) {
+          if (const auto prior = existing->closure->case_arms()) candidates = *prior;
         }
-        for (const auto& clause : closure->case_clauses) {
+        const auto supplied = closure->case_arms();
+        const auto arms = supplied ? std::span<const value::CaseClause>(*supplied)
+                                   : std::span<const value::CaseClause>{};
+        for (const auto& clause : arms) {
           const auto key = dispatch_key::clause_key(clause.pattern, clause.guard);
           for (const auto& previous : candidates) {
             if (dispatch_key::clause_key(previous.pattern, previous.guard) == key) {
@@ -1127,9 +1398,8 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
           }
           candidates.push_back(clause);
         }
-        if (existing.has_value() && existing->kind == value::Kind::Closure &&
-            existing->closure->is_open && existing->closure->name == node.name) {
-          existing->closure->case_clauses = std::move(candidates);
+        if (extends_open) {
+          existing->closure->set_case_arms(std::move(candidates));
           return existing;
         }
       } else if (existing.has_value() && existing->kind == value::Kind::Closure &&
@@ -1144,6 +1414,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         const size_t arity = closure->fixed_arity();
         auto* selected = fixed_stratum(group, arity);
         if (selected) {
+          std::lock_guard record_lock(selected->group_mutex);
           if ((pattern_header || selected->header_pattern ||
                !selected->same_arity_clauses.empty()) &&
               group.captured_env != env)
@@ -1401,13 +1672,18 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
   if (!closure.native_name.empty()) {
     if (sheet::arity(closure.native_name) != 0)
       return invoke_sheet_group(closure.native_name, closure, args);
+    if (is_map_projection(closure.native_name, args.size())) {
+      const auto root = closure.native_root.lock();
+      if (!root) throw value::UnsupportedError{};
+      return call_map_projection(closure.native_name, args, root);
+    }
     return call_native_reference(closure.native_name, args);
   }
   if (closure.is_named_definition && !closure.is_open && closure.fixed_arity() != args.size()) {
     const auto* selected = fixed_stratum(closure, args.size());
     return selected ? invoke_closure(*selected, args, sheet_callback) : std::nullopt;
   }
-  if (closure.header_pattern || !closure.same_arity_clauses.empty()) {
+  if (closure.header_pattern) {
     // Select from the fixed stratum in declaration order. An ordinary
     // identifier header matches every argument list of the selected arity.
     auto invoke_record = [&](const value::Closure& record,
@@ -1416,23 +1692,20 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
       for (const auto& [name, bound] : bindings) child->define(name, bound);
       return eval_callable_body(*record.body, child);
     };
-    if (closure.header_pattern) {
-      auto bindings = pattern_match::match(*closure.header_pattern, args);
-      if (bindings) return invoke_record(closure, *bindings);
-      for (const auto& record : closure.same_arity_clauses) {
-        if (!record->header_pattern) return invoke_closure(*record, args, sheet_callback);
-        bindings = pattern_match::match(*record->header_pattern, args);
-        if (bindings) return invoke_record(*record, *bindings);
-      }
-      auto rendered = render::display(value::Value::make_list(args));
-      if (!rendered) return std::nullopt;
-      throw StatefulRuntimeError{"No matching case for function " + closure.name + "/" +
-                                 std::to_string(args.size()) + " with arguments " + *rendered};
+    auto bindings = pattern_match::match(*closure.header_pattern, args);
+    if (bindings) return invoke_record(closure, *bindings);
+    for (const auto& record : closure.additional_clauses()) {
+      if (!record->header_pattern) return invoke_closure(*record, args, sheet_callback);
+      bindings = pattern_match::match(*record->header_pattern, args);
+      if (bindings) return invoke_record(*record, *bindings);
     }
-    // An ordinary first record wins; evaluate its existing body below.
+    auto rendered = render::display(value::Value::make_list(args));
+    if (!rendered) return std::nullopt;
+    throw StatefulRuntimeError{"No matching case for function " + closure.name + "/" +
+                               std::to_string(args.size()) + " with arguments " + *rendered};
   }
-  if (!closure.case_clauses.empty()) {
-    for (const auto& clause : closure.case_clauses) {
+  if (const auto arms = closure.case_arms(); arms && !arms->empty()) {
+    for (const auto& clause : *arms) {
       auto bindings = pattern_match::match(clause.pattern, args);
       if (!bindings.has_value()) {
         continue;
@@ -1521,7 +1794,7 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
     args.push_back(stage_value);
     // A `some` stage is not an evidenced pipeline shape; answer unsupported.
     if (stage.name == "some") throw value::UnsupportedError{};
-    auto callee = env->lookup(stage.name);
+    auto callee = resolve_prelude_name(stage.name, env);
     if (auto absence = propagated_none(args, callee ? &*callee : nullptr, stage.name))
       return absence;
     const bool bound_closure = callee.has_value() && callee->kind == value::Kind::Closure &&
@@ -1531,6 +1804,7 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
                                  ? callee->closure->native_name
                                  : stage.name,
                              args.size());
+    retry_prelude_arity(stage.name, env, callee, args);
     if (auto result = dispatch_sheet(stage.name, args, callee ? &*callee : nullptr)) return result;
     value::Value flow_result;
     if (flow_dispatch_applies(stage.name, bound_closure) &&
@@ -1540,6 +1814,8 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
     if (callee.has_value() && callee->kind == value::Kind::Closure) {
       return invoke_closure(*callee->closure, args);
     }
+    if (!callee && is_map_projection(stage.name, args.size()))
+      return call_map_projection(stage.name, args, env->root_scope());
     return native_functions::call(stage.name, args);
   }
   auto callee = eval_node(stage, env);
@@ -1552,6 +1828,7 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
                            callee->closure->native_name.empty() ? callee->closure.get() : nullptr,
                            callee->closure->native_name, args.size());
   if (stage.kind == core_ir::Kind::Var) {
+    retry_prelude_arity(stage.name, env, callee, args);
     if (auto result = dispatch_sheet(stage.name, args, &*callee)) return result;
   }
   return invoke_closure(*callee->closure, args);
@@ -1571,23 +1848,13 @@ inline EnvPtr new_session_environment() {
     const std::string name(binding.first);
     env->define(name, value::Value::make_native_ref(name));
   }
+  for (const std::string name : {"map2", "_validate_field", "_validate_each", "collect_validated"})
+    env->define(name, value::Value::make_native_ref(name));
   env->define("stdin", value::Value::make_stdin_source());
-  // Install the small prelude-sourced closures (`sum`, `map`,
-  // `map_acc`) through the real parse -> lower -> eval pipeline, never
-  // a native reimplementation -- see global_env.hpp's header comment.
-  // This project's own fixed prelude source is expected to always
-  // parse/lower/evaluate successfully; if it somehow did not, those
-  // names would simply stay unbound (a later undefined-name error),
-  // never a fabricated result.
-  auto prelude_program = parser::parse_program(global_env::prelude_source());
-  if (prelude_program.has_value()) {
-    auto prelude_ir = lowering::lower_program(*prelude_program);
-    if (prelude_ir.has_value()) {
-      for (const auto& prelude_stmt : *prelude_ir) {
-        eval_node(prelude_stmt, env);
-      }
-    }
-  }
+  // The reference binds host `pi` before any prelude unit loads. Prelude
+  // functions are not installed here: global_env::autoload_source loads
+  // their bounded source units at the reference autoload time.
+  env->define("pi", value::Value::make_float64(std::numbers::pi));
   return env;
 }
 

@@ -1,0 +1,12 @@
+tests/check_cpp5_concurrency.cpp:20:20: error: static assertion failed
+   20 | static_assert(std::is_trivially_destructible_v<decltype(genia::cpp5_prelude::math_triggers)>);
+      |               ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/check_cpp5_concurrency.cpp:21:20: error: static assertion failed
+   21 | static_assert(std::is_trivially_destructible_v<decltype(genia::cpp5_prelude::validation_triggers)>);
+      |               ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/check_cpp5_concurrency.cpp:22:20: error: static assertion failed
+   22 | static_assert(std::is_trivially_destructible_v<decltype(genia::cpp5_prelude::list_triggers)>);
+      |               ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/check_cpp5_concurrency.cpp:23:20: error: static assertion failed
+   23 | static_assert(std::is_trivially_destructible_v<decltype(genia::cpp5_prelude::runtime_owned)>);
+      |               ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
