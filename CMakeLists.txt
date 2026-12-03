@@ -149,3 +149,10 @@ target_include_directories(genia-sheet-check PRIVATE third_party/nlohmann_json)
 target_compile_definitions(genia-sheet-check PRIVATE
   CPP4_CASES_PATH="${CMAKE_CURRENT_SOURCE_DIR}/tests/cpp4_cases.json")
 add_test(NAME genia-sheet-check COMMAND genia-sheet-check)
+
+# CPP-5 host synchronization regressions. The entry thread and Cell worker
+# share actual evaluator frames, with a barrier to start contended operations.
+add_executable(genia-cpp5-concurrency-check tests/check_cpp5_concurrency.cpp)
+target_include_directories(genia-cpp5-concurrency-check PRIVATE third_party/nlohmann_json)
+add_test(NAME genia-cpp5-concurrency-check COMMAND genia-cpp5-concurrency-check)
+set_tests_properties(genia-cpp5-concurrency-check PROPERTIES TIMEOUT 30)
