@@ -41,9 +41,13 @@ static const auto capabilities_response = [] {
   CHECK(result["protocol_version"] == "1");
   CHECK(result["contract_revision"].get<std::string>().size() > 0);
 
+  // R31 CPP-6 (genia-2026 #1330): the 46 original Sheet cases pass through
+  // normal capability selection, so sheet_values is declared supported. The
+  // pinned manifest does not define sheet_relational, so it is never named
+  // here before its own re-pin and implementation (CPP-7).
   const json& capabilities = result["capabilities"];
   REQUIRE(capabilities.contains("sheet_values"));
-  CHECK(capabilities["sheet_values"] == "unsupported");
+  CHECK(capabilities["sheet_values"] == "supported");
   CHECK_FALSE(capabilities.contains("sheet_relational"));
   CHECK(capabilities.size() == genia::protocol::known_capabilities().size());
 
@@ -90,6 +94,50 @@ static const auto ci_contract_pin = [] {
 };
 REGISTER_TEST_CASE(ci_contract_pin,
                    "the C++ contract revision matches the shared spec checkout in CI");
+
+// The committed conformance evidence must describe this build: it is
+// regenerated from a checkout at the declared contract revision, after any
+// capability change, with zero failure-class outcomes.
+static const auto committed_evidence_matches_declaration = [] {
+  const auto root = std::filesystem::path(__FILE__).parent_path().parent_path();
+  std::ifstream file(root / "evidence.json");
+  REQUIRE(file.is_open());
+  const json evidence = json::parse(file);
+  const json declared = genia::protocol::build_capabilities_response("__evidence__")["result"];
+
+  const std::string pin = genia::protocol::kContractRevision;
+  CHECK(evidence["contract_revision"]["declared"] == pin);
+  CHECK(evidence["contract_revision"]["checkout"] == pin);
+  CHECK(evidence["contract_revision"]["classification"] == "current");
+  CHECK(evidence["capabilities"] == declared["capabilities"]);
+  CHECK(evidence["capability_operations"] == declared["operations"]);
+  for (const char* failing : {"fail", "protocol_error", "crash", "timeout", "invalid"}) {
+    CHECK(evidence["counts"][failing] == 0);
+  }
+  CHECK(evidence["counts"]["pass"].get<int>() + evidence["counts"]["unsupported"].get<int>() ==
+        evidence["total_cases"].get<int>());
+};
+REGISTER_TEST_CASE(committed_evidence_matches_declaration,
+                   "committed evidence.json matches the declared capabilities and contract pin");
+
+// The README pinned-contract table names the same revision the adapter declares.
+static const auto readme_contract_pin = [] {
+  const auto root = std::filesystem::path(__FILE__).parent_path().parent_path();
+  std::ifstream readme(root / "README.md");
+  REQUIRE(readme.is_open());
+  const std::string pin = genia::protocol::kContractRevision;
+  const std::string row = "| `genia-2026` contract revision | [`" + pin + "`]";
+  std::string line;
+  while (std::getline(readme, line)) {
+    if (line.rfind("| `genia-2026` contract revision |", 0) == 0) {
+      CHECK(line.rfind(row, 0) == 0);
+      return;
+    }
+  }
+  FAIL("Missing pinned contract row in README.md");
+};
+REGISTER_TEST_CASE(readme_contract_pin,
+                   "README pinned contract table matches the declared revision");
 
 static const auto known_sheet_records = [] {
   CHECK(genia::genia2026_known_globals::is_known("sheet_records"));
