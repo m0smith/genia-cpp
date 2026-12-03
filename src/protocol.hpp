@@ -177,6 +177,11 @@ inline constexpr const char* kUnsupportedReason =
 // Option-receiver guidance stay unsupported; see docs/r27-e27-2-pipe-mode.md. This map is the
 // single source of truth for both the `capabilities` response and this project's own honesty: a
 // name absent here defaults to `unsupported`.
+// R31 CPP-6 (genia-2026 issue #1330) declares `sheet_values` `supported`: all 46
+// `requires` cases naming it at the pinned revision (44 `[sheet_values]`, 2
+// `[flow_phase_1, sheet_values]`) pass through normal selection; see
+// docs/r31-cpp6-sheet-capability.md. `sheet_relational` is not in the pinned
+// manifest and is not declared; relational operations belong to CPP-7.
 inline const std::vector<std::pair<std::string, std::string>>& capability_overrides() {
   static const std::vector<std::pair<std::string, std::string>> kOverrides = {
       {"parser", "supported"},
@@ -195,6 +200,7 @@ inline const std::vector<std::pair<std::string, std::string>>& capability_overri
       {"json_strict", "supported"},
       {"flow_phase_1", "supported"},
       {"cli_pipe_mode", "supported"},
+      {"sheet_values", "supported"},
   };
   return kOverrides;
 }
