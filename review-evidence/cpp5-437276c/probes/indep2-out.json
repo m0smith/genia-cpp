@@ -1,0 +1,246 @@
+[
+ {
+  "id": "pi-assign-then-math",
+  "source": "pi = 3; inc(1); pi",
+  "results": {
+   "py": "[0, \"3\\n\", \"\"]",
+   "pin": "[0, \"3\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"3\\n\", \"\"]",
+   "cand": "[0, \"3\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "pi-fn-assign-then-math",
+  "source": "f() = { pi = 5; 0 }; f(); inc(1); pi",
+  "results": {
+   "py": "[0, \"5\\n\", \"\"]",
+   "pin": "[0, \"5\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"5\\n\", \"\"]",
+   "cand": "[0, \"5\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "multi-unit-loads",
+  "source": "a = inc(1); b = count([1]); v = validate_each([], (x) -> some(x)); [a, b, dec(3)]",
+  "results": {
+   "py": "[0, \"[2, 1, 2]\\n\", \"\"]",
+   "pin": "[0, \"[2, 1, 2]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[2, 1, 2]\\n\", \"\"]",
+   "cand": "[0, \"[2, 1, 2]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "flow-map",
+  "source": "lines([\"a\", \"b\"]) |> map((x) -> upper(x)) |> collect",
+  "results": {
+   "py": "[0, \"[\\\"A\\\", \\\"B\\\"]\\n\", \"\"]",
+   "pin": "[0, \"[\\\"A\\\", \\\"B\\\"]\\n\", \"\"]",
+   "cpp4": "[0, \"[\\\"A\\\", \\\"B\\\"]\\n\", \"\"]",
+   "f9b": "[0, \"[\\\"A\\\", \\\"B\\\"]\\n\", \"\"]",
+   "cand": "[0, \"[\\\"A\\\", \\\"B\\\"]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "flow-count-after",
+  "source": "lines([\"a\"]) |> map((x) -> x) |> collect; count([1, 2])",
+  "results": {
+   "py": "[0, \"2\\n\", \"\"]",
+   "pin": "[0, \"2\\n\", \"\"]",
+   "cpp4": "[0, \"2\\n\", \"\"]",
+   "f9b": "[0, \"2\\n\", \"\"]",
+   "cand": "[0, \"2\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "alias-apply-raw",
+  "source": "g = count; apply_raw(g, [[1, 2]])",
+  "results": {
+   "py": "[0, \"2\\n\", \"\"]",
+   "pin": "[0, \"2\\n\", \"\"]",
+   "cpp4": "[0, \"2\\n\", \"\"]",
+   "f9b": "[0, \"2\\n\", \"\"]",
+   "cand": "[0, \"2\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "local-shadow",
+  "source": "f() = { count(x) = 9; count(1) }; f()",
+  "results": {
+   "py": "[1, \"\", \"Error: Assignment target must be a simple name\\n\"]",
+   "pin": "[1, \"\", \"Error: Assignment target must be a simple name\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "root-extend-after-load",
+  "source": "count([1]); count(a, b) = 5; count(1, 2)",
+  "results": {
+   "py": "[0, \"5\\n\", \"\"]",
+   "pin": "[0, \"5\\n\", \"\"]",
+   "cpp4": "[0, \"5\\n\", \"\"]",
+   "f9b": "[0, \"5\\n\", \"\"]",
+   "cand": "[0, \"5\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "root-native-dup-after-load",
+  "source": "count([1]); length(x) = 1; 0",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: length/1\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: length/1\\n\"]",
+   "cpp4": "[0, \"0\\n\", \"\"]",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: length/1\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: length/1\\n\"]"
+  }
+ },
+ {
+  "id": "range-after-load",
+  "source": "count([1]); range(3)",
+  "results": {
+   "py": "[0, \"[0, 1, 2]\\n\", \"\"]",
+   "pin": "[0, \"[0, 1, 2]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "sum-after-inc",
+  "source": "inc(1); sum([1, 2])",
+  "results": {
+   "py": "[0, \"3\\n\", \"\"]",
+   "pin": "[0, \"3\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"3\\n\", \"\"]",
+   "cand": "[0, \"3\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "map-keys-pipe",
+  "source": "map_put(map_new(), \"a\", 1) |> map_keys",
+  "results": {
+   "py": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "pin": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "cpp4": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "f9b": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "cand": "[0, \"[\\\"a\\\"]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "map-values-callback",
+  "source": "g(f) = f(map_put(map_new(), \"a\", 1)); g(map_values)",
+  "results": {
+   "py": "[0, \"[1]\\n\", \"\"]",
+   "pin": "[0, \"[1]\\n\", \"\"]",
+   "cpp4": "[0, \"[1]\\n\", \"\"]",
+   "f9b": "[0, \"[1]\\n\", \"\"]",
+   "cand": "[0, \"[1]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "user-map-then-keys",
+  "source": "map(f, xs) = 7; map_keys(map_new())",
+  "results": {
+   "py": "[0, \"7\\n\", \"\"]",
+   "pin": "[0, \"7\\n\", \"\"]",
+   "cpp4": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "f9b": "[0, \"7\\n\", \"\"]",
+   "cand": "[0, \"7\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "repl-loads",
+  "source": "inc(1)\ncount([1, 2])\nvalidate_each([], (x) -> some(x))\nreduce((a, b) -> a + b, 0, [1, 2])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"2\\n2\\n[]\\n3\", \"\"]",
+   "pin": "[0, \"2\\n2\\n[]\\n3\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"2\\n2\\n[]\\n3\", \"\"]",
+   "cand": "[0, \"2\\n2\\n[]\\n3\", \"\"]"
+  }
+ },
+ {
+  "id": "repl-failed-list-recover",
+  "source": "count = 0\nlength([1])\ncount",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"0\\n0\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "pin": "[0, \"0\\n0\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "cpp4": "[0, \"0\\n1\\n0\", \"\"]",
+   "f9b": "[0, \"0\\n0\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "cand": "[0, \"0\\n0\", \"Error: Cannot define function count/1: name already bound to non-function value\"]"
+  }
+ },
+ {
+  "id": "reduce-callback-uses-unit",
+  "source": "reduce((a, b) -> a + inc(b), 0, [1, 2])",
+  "results": {
+   "py": "[0, \"5\\n\", \"\"]",
+   "pin": "[0, \"5\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"5\\n\", \"\"]",
+   "cand": "[0, \"5\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "closure-captures-loaded",
+  "source": "h = (x) -> count(x); h([1, 2, 3])",
+  "results": {
+   "py": "[0, \"3\\n\", \"\"]",
+   "pin": "[0, \"3\\n\", \"\"]",
+   "cpp4": "[0, \"3\\n\", \"\"]",
+   "f9b": "[0, \"3\\n\", \"\"]",
+   "cand": "[0, \"3\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "assign-nearest-root-loaded",
+  "source": "count([1]); f() = { count = 3; 0 }; f(); count",
+  "results": {
+   "py": "[0, \"3\\n\", \"\"]",
+   "pin": "[0, \"3\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"3\\n\", \"\"]",
+   "cand": "[0, \"3\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "open-fn-unaffected",
+  "source": "open g(1) = \"one\"\ng(2) = \"two\"\ng(2)",
+  "results": {
+   "py": "[0, \"\\\"two\\\"\\n\", \"\"]",
+   "pin": "[0, \"\\\"two\\\"\\n\", \"\"]",
+   "cpp4": "[0, \"\\\"two\\\"\\n\", \"\"]",
+   "f9b": "[0, \"\\\"two\\\"\\n\", \"\"]",
+   "cand": "[0, \"\\\"two\\\"\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "cell-basic",
+  "source": "c = cell(1); cell_send(c, (s) -> inc(s)); 0",
+  "results": {
+   "py": "[0, \"0\\n\", \"\"]",
+   "pin": "[0, \"0\\n\", \"\"]",
+   "cpp4": "[0, \"0\\n\", \"\"]",
+   "f9b": "[0, \"0\\n\", \"\"]",
+   "cand": "[0, \"0\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "validate-field",
+  "source": "validate_field(\"a\", map_put(map_new(), \"a\", 1), (v) -> some(v), \"bad\")",
+  "results": {
+   "py": "[1, \"\", \"Error: validate_field expected a record map, received string\\n\"]",
+   "pin": "[1, \"\", \"Error: validate_field expected a record map, received string\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: validate_field expected a record map, received string\\n\"]",
+   "cand": "[1, \"\", \"Error: validate_field expected a record map, received string\\n\"]"
+  }
+ }
+]

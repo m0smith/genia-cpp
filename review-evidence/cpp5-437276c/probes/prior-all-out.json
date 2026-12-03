@@ -1,0 +1,2711 @@
+[
+ {
+  "id": "prior:b1-dec",
+  "source": "inc(1)\ndec(x) = x - 10\ndec(5)",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: dec/1\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: dec/1\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: dec/1\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: dec/1\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b1-abs",
+  "source": "print(inc(1))\nabs(x) = 99\nabs(5)",
+  "results": {
+   "py": "[1, \"2\\n\", \"Error: Duplicate function definition: abs/1\\n\"]",
+   "pin": "[1, \"2\\n\", \"Error: Duplicate function definition: abs/1\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"2\\n\", \"Error: Duplicate function definition: abs/1\\n\"]",
+   "cand": "[1, \"2\\n\", \"Error: Duplicate function definition: abs/1\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b1-abs_impl-before",
+  "source": "abs_impl(x) = 7\nabs(0 - 3)",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: abs_impl/1\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: abs_impl/1\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: abs_impl/1\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: abs_impl/1\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b1-sum_reduce-after",
+  "source": "sum([1])\nsum_reduce(a,b,c) = 1\n0",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: sum_reduce/3\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: sum_reduce/3\\n\"]",
+   "cpp4": "[0, \"0\\n\", \"\"]",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: sum_reduce/3\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: sum_reduce/3\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b1-private-abs_impl-call",
+  "source": "inc(1)\nabs_impl(0 - 4)",
+  "results": {
+   "py": "[0, \"4\\n\", \"\"]",
+   "pin": "[0, \"4\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"4\\n\", \"\"]",
+   "cand": "[0, \"4\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:b1-mod-after",
+  "source": "dec(1)\nmod(a, b) = 1\n0",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: mod/2\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: mod/2\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: mod/2\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: mod/2\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b2-vf",
+  "source": "validate_field(a, b, c, d) = 42\nvalidate_field(1, 2, 3, 4)",
+  "results": {
+   "py": "[0, \"42\\n\", \"\"]",
+   "pin": "[0, \"42\\n\", \"\"]",
+   "cpp4": "[0, \"42\\n\", \"\"]",
+   "f9b": "[0, \"42\\n\", \"\"]",
+   "cand": "[0, \"42\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:b2-ve",
+  "source": "validate_each(a, b) = 42\nvalidate_each(1, 2)",
+  "results": {
+   "py": "[0, \"42\\n\", \"\"]",
+   "pin": "[0, \"42\\n\", \"\"]",
+   "cpp4": "[0, \"42\\n\", \"\"]",
+   "f9b": "[0, \"42\\n\", \"\"]",
+   "cand": "[0, \"42\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:b2-vf-after",
+  "source": "validate_each([], (x) -> some(x))\nvalidate_field(a, b, c, d) = 42\n0",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: validate_field/4\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: validate_field/4\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: validate_field/4\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: validate_field/4\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b3-test-meta",
+  "source": "@meta ({m: print(\"sentinel\")})\ntest(x) =: x",
+  "results": {
+   "py": "[0, \"sentinel\\n<closed-function test>\\n\", \"\"]",
+   "pin": "[0, \"sentinel\\n<closed-function test>\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "prior:b3-test",
+  "source": "test(x) =: x",
+  "results": {
+   "py": "[0, \"<closed-function test>\\n\", \"\"]",
+   "pin": "[0, \"<closed-function test>\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "prior:b3-print-closed",
+  "source": "print(x) =: x",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding print: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding print: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding print: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding print: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b3-inc-meta",
+  "source": "@meta ({m: print(\"sentinel\")})\ninc(x) =: x",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding inc: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding inc: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding inc: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding inc: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b3-column-meta",
+  "source": "@meta ({m: print(\"s\")})\n@meta ({n: print(\"t\")})\ncolumn(x) =: x",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding column: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding column: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding column: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding column: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b3-sheet-after-output",
+  "source": "print(1)\n@meta ({m: print(\"s\")})\nsheet(x) =: x",
+  "results": {
+   "py": "[1, \"1\\n\", \"Error: Cannot declare immutable binding sheet: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"1\\n\", \"Error: Cannot declare immutable binding sheet: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"1\\n\", \"Error: Cannot declare immutable binding sheet: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"1\\n\", \"Error: Cannot declare immutable binding sheet: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b3-map2-closed",
+  "source": "map2(a,b,c) =: a",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding map2: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding map2: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding map2: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding map2: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b3-validate_field-closed",
+  "source": "validate_field(a,b,c,d) =: a",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding validate_field: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding validate_field: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding validate_field: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding validate_field: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b3-inner_join-closed",
+  "source": "inner_join(a) =: a",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding inner_join: name is reserved by the runtime\\n\"]",
+   "pin": "[0, \"<closed-function inner_join>\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "prior:b3-count-closed",
+  "source": "count(x) =: x",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding count: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding count: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding count: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding count: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b3-pi-closed",
+  "source": "pi(x) =: x",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding pi: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding pi: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding pi: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding pi: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "prior:b3-map_acc-closed",
+  "source": "map_acc(a,b,c) =: a",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding map_acc: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding map_acc: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding map_acc: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding map_acc: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "prior:n1-count",
+  "source": "f() = { count = (xs) -> 99; count([1]) }; [f(), count([1, 2])]",
+  "results": {
+   "py": "[0, \"[99, 2]\\n\", \"\"]",
+   "pin": "[0, \"[99, 2]\\n\", \"\"]",
+   "cpp4": "[0, \"[99, 2]\\n\", \"\"]",
+   "f9b": "[0, \"[99, 2]\\n\", \"\"]",
+   "cand": "[0, \"[99, 2]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n1-reduce",
+  "source": "f() = { reduce = (a, b, c) -> 99; reduce(0, 0, 0) }; [f(), reduce((a, x) -> a + x, 0, [1, 2])]",
+  "results": {
+   "py": "[0, \"[99, 3]\\n\", \"\"]",
+   "pin": "[0, \"[99, 3]\\n\", \"\"]",
+   "cpp4": "[0, \"[99, 3]\\n\", \"\"]",
+   "f9b": "[0, \"[99, 3]\\n\", \"\"]",
+   "cand": "[0, \"[99, 3]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n1-map",
+  "source": "f() = { map = (g, xs) -> 99; map(0, 0) }; [f(), map((x) -> x, [1])]",
+  "results": {
+   "py": "[0, \"[99, [1]]\\n\", \"\"]",
+   "pin": "[0, \"[99, [1]]\\n\", \"\"]",
+   "cpp4": "[0, \"[99, [1]]\\n\", \"\"]",
+   "f9b": "[0, \"[99, [1]]\\n\", \"\"]",
+   "cand": "[0, \"[99, [1]]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n1-map_acc",
+  "source": "f() = { map_acc = 1; map_acc }; [f(), map_acc]",
+  "results": {
+   "py": "[1, \"\", \"Error: Undefined name: map_acc\\n\"]",
+   "pin": "[1, \"\", \"Error: Undefined name: map_acc\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Undefined name: map_acc\\n\"]",
+   "cand": "[1, \"\", \"Error: Undefined name: map_acc\\n\"]"
+  }
+ },
+ {
+  "id": "prior:n1-tally",
+  "source": "tally(xs) = { count = 0; count = count + 1; count }; tally([1]); count([4, 5])",
+  "results": {
+   "py": "[0, \"2\\n\", \"\"]",
+   "pin": "[0, \"2\\n\", \"\"]",
+   "cpp4": "[0, \"2\\n\", \"\"]",
+   "f9b": "[0, \"2\\n\", \"\"]",
+   "cand": "[0, \"2\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n1-f-len",
+  "source": "f(xs) = { count = 0; count = count + length(xs); count }; [f([1, 2, 3]), count([4, 5])]",
+  "results": {
+   "py": "[0, \"[3, 2]\\n\", \"\"]",
+   "pin": "[0, \"[3, 2]\\n\", \"\"]",
+   "cpp4": "[0, \"[3, 2]\\n\", \"\"]",
+   "f9b": "[0, \"[3, 2]\\n\", \"\"]",
+   "cand": "[0, \"[3, 2]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n1-map-new",
+  "source": "f() = { map = map_new(); map }; f(); map((x) -> x + 1, [1, 2])",
+  "results": {
+   "py": "[0, \"[2, 3]\\n\", \"\"]",
+   "pin": "[0, \"[2, 3]\\n\", \"\"]",
+   "cpp4": "[0, \"[2, 3]\\n\", \"\"]",
+   "f9b": "[0, \"[2, 3]\\n\", \"\"]",
+   "cand": "[0, \"[2, 3]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n1-map_acc-0",
+  "source": "f() = { map_acc = 1; 0 }; f(); map((x) -> x, [1, 2])",
+  "results": {
+   "py": "[0, \"[1, 2]\\n\", \"\"]",
+   "pin": "[0, \"[1, 2]\\n\", \"\"]",
+   "cpp4": "[0, \"[1, 2]\\n\", \"\"]",
+   "f9b": "[0, \"[1, 2]\\n\", \"\"]",
+   "cand": "[0, \"[1, 2]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n1-after-load-map",
+  "source": "map((x) -> x, [1]); f() = { map = (g, xs) -> 5; 0 }; f(); map((x) -> x, [1])",
+  "results": {
+   "py": "[0, \"5\\n\", \"\"]",
+   "pin": "[0, \"5\\n\", \"\"]",
+   "cpp4": "[0, \"[1]\\n\", \"\"]",
+   "f9b": "[0, \"5\\n\", \"\"]",
+   "cand": "[0, \"5\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n1-after-load-count",
+  "source": "count([1]); f() = { count = 1; 0 }; f(); count",
+  "results": {
+   "py": "[0, \"1\\n\", \"\"]",
+   "pin": "[0, \"1\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\\n\", \"\"]",
+   "cand": "[0, \"1\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n1-after-load-reduce",
+  "source": "reduce((a,b)->a, 0, [1]); f() = { reduce = 3; 0 }; f(); reduce",
+  "results": {
+   "py": "[0, \"3\\n\", \"\"]",
+   "pin": "[0, \"3\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"3\\n\", \"\"]",
+   "cand": "[0, \"3\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n2-pi",
+  "source": "f() = { pi = 3; pi }; [f(), inc(1), pi == 3]",
+  "results": {
+   "py": "[0, \"[3, 2, true]\\n\", \"\"]",
+   "pin": "[0, \"[3, 2, true]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[3, 2, true]\\n\", \"\"]",
+   "cand": "[0, \"[3, 2, true]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n2-pi2",
+  "source": "f() = { pi = 1; 0 }; f(); inc(1); pi",
+  "results": {
+   "py": "[0, \"1\\n\", \"\"]",
+   "pin": "[0, \"1\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\\n\", \"\"]",
+   "cand": "[0, \"1\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n2-pi-top-before",
+  "source": "pi = 3; inc(1); pi",
+  "results": {
+   "py": "[0, \"3\\n\", \"\"]",
+   "pin": "[0, \"3\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"3\\n\", \"\"]",
+   "cand": "[0, \"3\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n2-pi-top-after",
+  "source": "inc(1); pi = 3; pi",
+  "results": {
+   "py": "[0, \"3\\n\", \"\"]",
+   "pin": "[0, \"3\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"3\\n\", \"\"]",
+   "cand": "[0, \"3\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:n2-pi-plain",
+  "source": "pi",
+  "results": {
+   "py": "[0, \"float64(3.141592653589793)\\n\", \"\"]",
+   "pin": "[0, \"float64(3.141592653589793)\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"float64(3.141592653589793)\\n\", \"\"]",
+   "cand": "[0, \"float64(3.141592653589793)\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:lex-bump",
+  "source": "bump(v) = { total = total + v; v }; total = 0; map(bump, [1, 2, 3]); total",
+  "results": {
+   "py": "[0, \"6\\n\", \"\"]",
+   "pin": "[0, \"6\\n\", \"\"]",
+   "cpp4": "[0, \"0\\n\", \"\"]",
+   "f9b": "[0, \"6\\n\", \"\"]",
+   "cand": "[0, \"6\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:lex-h",
+  "source": "h(x) = x; f() = { h = 9; 0 }; f(); h(y) = y",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot define function h/1: name already bound to non-function value\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot define function h/1: name already bound to non-function value\\n\"]",
+   "cpp4": "[1, \"\", \"Error: Duplicate function definition: h/1\\n\"]",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "prior:lex-param",
+  "source": "g(x) = { x = x + 1; x }; x = 10; [g(1), x]",
+  "results": {
+   "py": "[0, \"[2, 10]\\n\", \"\"]",
+   "pin": "[0, \"[2, 10]\\n\", \"\"]",
+   "cpp4": "[0, \"[2, 10]\\n\", \"\"]",
+   "f9b": "[0, \"[2, 10]\\n\", \"\"]",
+   "cand": "[0, \"[2, 10]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:lex-capture",
+  "source": "mk() = { n = 0; inc2 = () -> { n = n + 1; n }; inc2 }; c = mk(); c(); c()",
+  "results": {
+   "py": "[0, \"2\\n\", \"\"]",
+   "pin": "[0, \"2\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "prior:lex-no-dynamic",
+  "source": "f() = y; g() = { y = 2; f() }; y = 1; g()",
+  "results": {
+   "py": "[0, \"2\\n\", \"\"]",
+   "pin": "[0, \"2\\n\", \"\"]",
+   "cpp4": "[0, \"1\\n\", \"\"]",
+   "f9b": "[0, \"2\\n\", \"\"]",
+   "cand": "[0, \"2\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:lex-two-instances",
+  "source": "mk() = { n = 0; () -> { n = n + 1; n } }; a = mk(); b = mk(); a(); a(); [a(), b()]",
+  "results": {
+   "py": "[0, \"[3, 1]\\n\", \"\"]",
+   "pin": "[0, \"[3, 1]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "prior:lex-print-rebind",
+  "source": "f() = { print = 1; 0 }; f(); print",
+  "results": {
+   "py": "[0, \"1\\n\", \"\"]",
+   "pin": "[0, \"1\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\\n\", \"\"]",
+   "cand": "[0, \"1\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:lex-inc-after-load",
+  "source": "inc(1); f() = { inc = (x) -> 100; inc(2) }; [f(), inc(2)]",
+  "results": {
+   "py": "[0, \"[100, 100]\\n\", \"\"]",
+   "pin": "[0, \"[100, 100]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[100, 100]\\n\", \"\"]",
+   "cand": "[0, \"[100, 100]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:lex-root-after-def",
+  "source": "f() = { z = z + 1; z }; z = 1; [f(), z]",
+  "results": {
+   "py": "[0, \"[2, 2]\\n\", \"\"]",
+   "pin": "[0, \"[2, 2]\\n\", \"\"]",
+   "cpp4": "[0, \"[2, 1]\\n\", \"\"]",
+   "f9b": "[0, \"[2, 2]\\n\", \"\"]",
+   "cand": "[0, \"[2, 2]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:debt-execproc",
+  "source": "f() = { _execution_process = 1; 0 }; f(); _execution_process",
+  "results": {
+   "py": "[0, \"1\\n\", \"\"]",
+   "pin": "[0, \"1\\n\", \"\"]",
+   "cpp4": "[1, \"\", \"Error: Undefined name: _execution_process\\n\"]",
+   "f9b": "[1, \"\", \"Error: Undefined name: _execution_process\\n\"]",
+   "cand": "[1, \"\", \"Error: Undefined name: _execution_process\\n\"]"
+  }
+ },
+ {
+  "id": "prior:debt-apply_raw",
+  "source": "f() = { apply_raw = 1; apply_raw }; f(); count([1, 2])",
+  "results": {
+   "py": "[1, \"\", \"Error: pipeline stage expected a callable value, received int\\n\"]",
+   "pin": "[1, \"\", \"Error: pipeline stage expected a callable value, received int\\n\"]",
+   "cpp4": "[0, \"2\\n\", \"\"]",
+   "f9b": "[0, \"2\\n\", \"\"]",
+   "cand": "[0, \"2\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:debt-count-decl",
+  "source": "count(xs) = 42\ncount([1])",
+  "results": {
+   "py": "[0, \"42\\n\", \"\"]",
+   "pin": "[0, \"42\\n\", \"\"]",
+   "cpp4": "[1, \"\", \"Error: Duplicate function definition: count/1\\n\"]",
+   "f9b": "[0, \"42\\n\", \"\"]",
+   "cand": "[0, \"42\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:debt-reduce-decl",
+  "source": "reduce(f, a, x) = 42\nreduce(1,2,3)",
+  "results": {
+   "py": "[0, \"42\\n\", \"\"]",
+   "pin": "[0, \"42\\n\", \"\"]",
+   "cpp4": "[1, \"\", \"Error: Duplicate function definition: reduce/3\\n\"]",
+   "f9b": "[0, \"42\\n\", \"\"]",
+   "cand": "[0, \"42\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:debt-map2-override",
+  "source": "map2(f, a, b) = 42\nmap2(1, 2, 3)",
+  "results": {
+   "py": "[1, \"\", \"Error: map2 expected a function\\n\"]",
+   "pin": "[1, \"\", \"Error: map2 expected a function\\n\"]",
+   "cpp4": "[0, \"42\\n\", \"\"]",
+   "f9b": "[0, \"42\\n\", \"\"]",
+   "cand": "[0, \"42\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:debt-cv-override",
+  "source": "collect_validated(x) = 42\ncollect_validated(1)",
+  "results": {
+   "py": "[1, \"\", \"Error: collect_validated expected a Seq-compatible value (list or Flow); received int.\\n\"]",
+   "pin": "[1, \"\", \"Error: collect_validated expected a Seq-compatible value (list or Flow); received int.\\n\"]",
+   "cpp4": "[0, \"42\\n\", \"\"]",
+   "f9b": "[0, \"42\\n\", \"\"]",
+   "cand": "[0, \"42\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:debt-length-scalar",
+  "source": "length = 0; length([1])",
+  "results": {
+   "py": "[1, \"\", \"Error: pipeline stage expected a callable value, received int\\n\"]",
+   "pin": "[1, \"\", \"Error: pipeline stage expected a callable value, received int\\n\"]",
+   "cpp4": "[0, \"1\\n\", \"\"]",
+   "f9b": "[0, \"1\\n\", \"\"]",
+   "cand": "[0, \"1\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:debt-decl-over-value",
+  "source": "x = 1; x(a) = 2; x(3)",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot define function x/1: name already bound to non-function value\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot define function x/1: name already bound to non-function value\\n\"]",
+   "cpp4": "[0, \"2\\n\", \"\"]",
+   "f9b": "[0, \"2\\n\", \"\"]",
+   "cand": "[0, \"2\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "prior:debt-user-length-count",
+  "source": "length(xs) = 99; count([1]); length([1])",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: length/1\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: length/1\\n\"]",
+   "cpp4": "[0, \"99\\n\", \"\"]",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: length/1\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: length/1\\n\"]"
+  }
+ },
+ {
+  "id": "review3:r-mk-declare-map",
+  "source": "map_keys(map_new()); map(x,y) = 99; 0",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "cpp4": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]"
+  }
+ },
+ {
+  "id": "review3:r-mk-map_acc",
+  "source": "map_keys(map_new()); map_acc((x) -> x, [], [])",
+  "results": {
+   "py": "[0, \"[]\\n\", \"\"]",
+   "pin": "[0, \"[]\\n\", \"\"]",
+   "cpp4": "[0, \"[]\\n\", \"\"]",
+   "f9b": "[0, \"[]\\n\", \"\"]",
+   "cand": "[0, \"[]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "review3:r-mv-map_acc",
+  "source": "map_values(map_new()); map_acc((x) -> x, [], [])",
+  "results": {
+   "py": "[0, \"[]\\n\", \"\"]",
+   "pin": "[0, \"[]\\n\", \"\"]",
+   "cpp4": "[0, \"[]\\n\", \"\"]",
+   "f9b": "[0, \"[]\\n\", \"\"]",
+   "cand": "[0, \"[]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "review3:r-mk-count-local",
+  "source": "f() = { count = (x) -> 9; 0 }; map_keys(map_new()); f(); count([])",
+  "results": {
+   "py": "[0, \"9\\n\", \"\"]",
+   "pin": "[0, \"9\\n\", \"\"]",
+   "cpp4": "[0, \"0\\n\", \"\"]",
+   "f9b": "[0, \"9\\n\", \"\"]",
+   "cand": "[0, \"9\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "review3:r-mk-alias",
+  "source": "k = map_keys; k(map_new()); map_acc((x) -> x, [], [])",
+  "results": {
+   "py": "[0, \"[]\\n\", \"\"]",
+   "pin": "[0, \"[]\\n\", \"\"]",
+   "cpp4": "[0, \"[]\\n\", \"\"]",
+   "f9b": "[0, \"[]\\n\", \"\"]",
+   "cand": "[0, \"[]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "review3:r-mk-pipe",
+  "source": "map_new() |> map_keys; map(x, y) = 99; 0",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "cpp4": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]"
+  }
+ },
+ {
+  "id": "review3:r-mk-apply_raw",
+  "source": "apply_raw(map_keys, [map_new()]); map(x, y) = 99; 0",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "cpp4": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]"
+  }
+ },
+ {
+  "id": "review3:r-mk-callback",
+  "source": "g(f) = f(map_new()); g(map_keys); map_acc((x) -> x, [], [])",
+  "results": {
+   "py": "[0, \"[]\\n\", \"\"]",
+   "pin": "[0, \"[]\\n\", \"\"]",
+   "cpp4": "[0, \"[]\\n\", \"\"]",
+   "f9b": "[0, \"[]\\n\", \"\"]",
+   "cand": "[0, \"[]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "review3:r-mk-length-between",
+  "source": "map_keys(map_new()); length([1]); map_acc((x) -> x, [], [])",
+  "results": {
+   "py": "[0, \"[]\\n\", \"\"]",
+   "pin": "[0, \"[]\\n\", \"\"]",
+   "cpp4": "[0, \"[]\\n\", \"\"]",
+   "f9b": "[0, \"[]\\n\", \"\"]",
+   "cand": "[0, \"[]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "review3:r-mk-assign-count",
+  "source": "map_keys(map_new()); f() = { count = 5; 0 }; f(); count",
+  "results": {
+   "py": "[0, \"5\\n\", \"\"]",
+   "pin": "[0, \"5\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"5\\n\", \"\"]",
+   "cand": "[0, \"5\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "review3:r-repl-mk",
+  "mode": "repl",
+  "source": "map_keys(map_new())\nmap(x, y) = 99\n0",
+  "results": {
+   "py": "[0, \"[]\\n0\", \"Error: Duplicate function definition: map/2\"]",
+   "pin": "[0, \"[]\\n0\", \"Error: Duplicate function definition: map/2\"]",
+   "cpp4": "[0, \"[]\\n0\", \"Error: Duplicate function definition: map/2\"]",
+   "f9b": "[0, \"[]\\n0\", \"Error: Duplicate function definition: map/2\"]",
+   "cand": "[0, \"[]\\n0\", \"Error: Duplicate function definition: map/2\"]"
+  }
+ },
+ {
+  "id": "review3:r-repl-failed-list",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nlength([])",
+  "results": {
+   "py": "[0, \"0\\n0\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "pin": "[0, \"0\\n0\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "cpp4": "[0, \"0\\n0\\n0\", \"\"]",
+   "f9b": "[0, \"0\\n0\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "cand": "[0, \"0\\n0\", \"Error: Cannot define function count/1: name already bound to non-function value\"]"
+  }
+ },
+ {
+  "id": "review3:r-repl-failed-list-first",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nfirst([1])",
+  "results": {
+   "py": "[0, \"0\\nsome(1)\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "pin": "[0, \"0\\nsome(1)\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "review3:r-repl-failed-list-find",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nfind_opt((x) -> true, [1])",
+  "results": {
+   "py": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+   "pin": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+   "cand": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]"
+  }
+ },
+ {
+  "id": "review3:r-repl-failed-list-reduce",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nreduce((a, b) -> a + b, 0, [1, 2])",
+  "results": {
+   "py": "[0, \"0\\n3\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "pin": "[0, \"0\\n3\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "cpp4": "[0, \"0\\n0\\n3\", \"\"]",
+   "f9b": "[0, \"0\\n3\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "cand": "[0, \"0\\n3\", \"Error: Cannot define function count/1: name already bound to non-function value\"]"
+  }
+ },
+ {
+  "id": "review3:r-repl-failed-list-map_acc",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nmap_acc((x) -> x, [], [])",
+  "results": {
+   "py": "[0, \"0\\n[]\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "pin": "[0, \"0\\n[]\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "cpp4": "[0, \"0\\n0\\n[]\", \"\"]",
+   "f9b": "[0, \"0\\n[]\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+   "cand": "[0, \"0\\n[]\", \"Error: Cannot define function count/1: name already bound to non-function value\"]"
+  }
+ },
+ {
+  "id": "review3:r-repl-failed-list-arity",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nreduce((a, b) -> a, 0)",
+  "results": {
+   "py": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+   "pin": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+   "cand": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]"
+  }
+ },
+ {
+  "id": "scope:lam0-parse",
+  "source": "((x) -> x + 1)(2)",
+  "mode": "parse",
+  "results": {
+   "py": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "pin": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "cpp4": "unsupported",
+   "f9b": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "cand": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}"
+  }
+ },
+ {
+  "id": "scope:lam0-lower",
+  "source": "((x) -> x + 1)(2)",
+  "mode": "lower",
+  "results": {
+   "py": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"2\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"left\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "pin": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"2\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"left\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cpp4": "unsupported",
+   "f9b": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"2\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"left\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cand": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"2\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"left\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}"
+  }
+ },
+ {
+  "id": "scope:lam0-eval",
+  "source": "((x) -> x + 1)(2)",
+  "results": {
+   "py": "[0, \"3\\n\", \"\"]",
+   "pin": "[0, \"3\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"3\\n\", \"\"]",
+   "cand": "[0, \"3\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lam1-parse",
+  "source": "k = 5; ((x) -> x + k)(1)",
+  "mode": "parse",
+  "results": {
+   "py": "{\"ast\": [{\"kind\": \"Assign\", \"name\": \"k\", \"value\": {\"kind\": \"Literal\", \"value\": 5}}, {\"kind\": \"Call\"}], \"kind\": \"ok\"}",
+   "pin": "{\"ast\": [{\"kind\": \"Assign\", \"name\": \"k\", \"value\": {\"kind\": \"Literal\", \"value\": 5}}, {\"kind\": \"Call\"}], \"kind\": \"ok\"}",
+   "cpp4": "unsupported",
+   "f9b": "{\"ast\": [{\"kind\": \"Assign\", \"name\": \"k\", \"value\": {\"kind\": \"Literal\", \"value\": 5}}, {\"kind\": \"Call\"}], \"kind\": \"ok\"}",
+   "cand": "{\"ast\": [{\"kind\": \"Assign\", \"name\": \"k\", \"value\": {\"kind\": \"Literal\", \"value\": 5}}, {\"kind\": \"Call\"}], \"kind\": \"ok\"}"
+  }
+ },
+ {
+  "id": "scope:lam1-lower",
+  "source": "k = 5; ((x) -> x + k)(1)",
+  "mode": "lower",
+  "results": {
+   "py": "{\"ir\": [{\"expr\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"5\", \"kind\": \"integer\"}}, \"name\": \"k\", \"node\": \"IrAssign\"}, {\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"left\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"name\": \"k\", \"node\": \"IrVar\"}}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "pin": "{\"ir\": [{\"expr\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"5\", \"kind\": \"integer\"}}, \"name\": \"k\", \"node\": \"IrAssign\"}, {\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"left\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"name\": \"k\", \"node\": \"IrVar\"}}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cpp4": "unsupported",
+   "f9b": "{\"ir\": [{\"expr\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"5\", \"kind\": \"integer\"}}, \"name\": \"k\", \"node\": \"IrAssign\"}, {\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"left\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"name\": \"k\", \"node\": \"IrVar\"}}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cand": "{\"ir\": [{\"expr\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"5\", \"kind\": \"integer\"}}, \"name\": \"k\", \"node\": \"IrAssign\"}, {\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"left\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"name\": \"k\", \"node\": \"IrVar\"}}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}"
+  }
+ },
+ {
+  "id": "scope:lam1-eval",
+  "source": "k = 5; ((x) -> x + k)(1)",
+  "results": {
+   "py": "[0, \"6\\n\", \"\"]",
+   "pin": "[0, \"6\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"6\\n\", \"\"]",
+   "cand": "[0, \"6\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lam2-parse",
+  "source": "((a, b) -> a * b)(3, 4)",
+  "mode": "parse",
+  "results": {
+   "py": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "pin": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "cpp4": "unsupported",
+   "f9b": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "cand": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}"
+  }
+ },
+ {
+  "id": "scope:lam2-lower",
+  "source": "((a, b) -> a * b)(3, 4)",
+  "mode": "lower",
+  "results": {
+   "py": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"3\", \"kind\": \"integer\"}}, {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"4\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"left\": {\"name\": \"a\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"STAR\", \"right\": {\"name\": \"b\", \"node\": \"IrVar\"}}, \"node\": \"IrLambda\", \"params\": [\"a\", \"b\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "pin": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"3\", \"kind\": \"integer\"}}, {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"4\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"left\": {\"name\": \"a\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"STAR\", \"right\": {\"name\": \"b\", \"node\": \"IrVar\"}}, \"node\": \"IrLambda\", \"params\": [\"a\", \"b\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cpp4": "unsupported",
+   "f9b": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"3\", \"kind\": \"integer\"}}, {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"4\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"left\": {\"name\": \"a\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"STAR\", \"right\": {\"name\": \"b\", \"node\": \"IrVar\"}}, \"node\": \"IrLambda\", \"params\": [\"a\", \"b\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cand": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"3\", \"kind\": \"integer\"}}, {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"4\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"left\": {\"name\": \"a\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"STAR\", \"right\": {\"name\": \"b\", \"node\": \"IrVar\"}}, \"node\": \"IrLambda\", \"params\": [\"a\", \"b\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}"
+  }
+ },
+ {
+  "id": "scope:lam2-eval",
+  "source": "((a, b) -> a * b)(3, 4)",
+  "results": {
+   "py": "[0, \"12\\n\", \"\"]",
+   "pin": "[0, \"12\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"12\\n\", \"\"]",
+   "cand": "[0, \"12\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lam3-parse",
+  "source": "(() -> 7)()",
+  "mode": "parse",
+  "results": {
+   "py": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "pin": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "cpp4": "unsupported",
+   "f9b": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "cand": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}"
+  }
+ },
+ {
+  "id": "scope:lam3-lower",
+  "source": "(() -> 7)()",
+  "mode": "lower",
+  "results": {
+   "py": "{\"ir\": [{\"expr\": {\"args\": [], \"fn\": {\"body\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"7\", \"kind\": \"integer\"}}, \"node\": \"IrLambda\", \"params\": []}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "pin": "{\"ir\": [{\"expr\": {\"args\": [], \"fn\": {\"body\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"7\", \"kind\": \"integer\"}}, \"node\": \"IrLambda\", \"params\": []}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cpp4": "unsupported",
+   "f9b": "{\"ir\": [{\"expr\": {\"args\": [], \"fn\": {\"body\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"7\", \"kind\": \"integer\"}}, \"node\": \"IrLambda\", \"params\": []}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cand": "{\"ir\": [{\"expr\": {\"args\": [], \"fn\": {\"body\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"7\", \"kind\": \"integer\"}}, \"node\": \"IrLambda\", \"params\": []}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}"
+  }
+ },
+ {
+  "id": "scope:lam3-eval",
+  "source": "(() -> 7)()",
+  "results": {
+   "py": "[0, \"7\\n\", \"\"]",
+   "pin": "[0, \"7\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"7\\n\", \"\"]",
+   "cand": "[0, \"7\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lam4-parse",
+  "source": "f(g) = g(1); f(((x) -> x)(2))",
+  "mode": "parse",
+  "results": {
+   "py": "{\"ast\": [{\"body\": {\"kind\": \"Call\"}, \"kind\": \"FuncDef\", \"name\": \"f\", \"params\": [\"g\"]}, {\"kind\": \"Call\"}], \"kind\": \"ok\"}",
+   "pin": "{\"ast\": [{\"body\": {\"kind\": \"Call\"}, \"kind\": \"FuncDef\", \"name\": \"f\", \"params\": [\"g\"]}, {\"kind\": \"Call\"}], \"kind\": \"ok\"}",
+   "cpp4": "unsupported",
+   "f9b": "{\"ast\": [{\"body\": {\"kind\": \"Call\"}, \"kind\": \"FuncDef\", \"name\": \"f\", \"params\": [\"g\"]}, {\"kind\": \"Call\"}], \"kind\": \"ok\"}",
+   "cand": "{\"ast\": [{\"body\": {\"kind\": \"Call\"}, \"kind\": \"FuncDef\", \"name\": \"f\", \"params\": [\"g\"]}, {\"kind\": \"Call\"}], \"kind\": \"ok\"}"
+  }
+ },
+ {
+  "id": "scope:lam4-lower",
+  "source": "f(g) = g(1); f(((x) -> x)(2))",
+  "mode": "lower",
+  "results": {
+   "py": "{\"ir\": [{\"body\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}], \"fn\": {\"name\": \"g\", \"node\": \"IrVar\"}, \"node\": \"IrCall\"}, \"name\": \"f\", \"node\": \"IrFuncDef\", \"params\": [\"g\"]}, {\"expr\": {\"args\": [{\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"2\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}], \"fn\": {\"name\": \"f\", \"node\": \"IrVar\"}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "pin": "{\"ir\": [{\"body\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}], \"fn\": {\"name\": \"g\", \"node\": \"IrVar\"}, \"node\": \"IrCall\"}, \"name\": \"f\", \"node\": \"IrFuncDef\", \"params\": [\"g\"]}, {\"expr\": {\"args\": [{\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"2\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}], \"fn\": {\"name\": \"f\", \"node\": \"IrVar\"}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cpp4": "unsupported",
+   "f9b": "{\"ir\": [{\"body\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}], \"fn\": {\"name\": \"g\", \"node\": \"IrVar\"}, \"node\": \"IrCall\"}, \"name\": \"f\", \"node\": \"IrFuncDef\", \"params\": [\"g\"]}, {\"expr\": {\"args\": [{\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"2\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}], \"fn\": {\"name\": \"f\", \"node\": \"IrVar\"}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cand": "{\"ir\": [{\"body\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}], \"fn\": {\"name\": \"g\", \"node\": \"IrVar\"}, \"node\": \"IrCall\"}, \"name\": \"f\", \"node\": \"IrFuncDef\", \"params\": [\"g\"]}, {\"expr\": {\"args\": [{\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"2\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}], \"fn\": {\"name\": \"f\", \"node\": \"IrVar\"}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}"
+  }
+ },
+ {
+  "id": "scope:lam4-eval",
+  "source": "f(g) = g(1); f(((x) -> x)(2))",
+  "results": {
+   "py": "[1, \"\", \"Error: pipeline stage expected a callable value, received int\\n\"]",
+   "pin": "[1, \"\", \"Error: pipeline stage expected a callable value, received int\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:lam5-parse",
+  "source": "1 |> ((x) -> x + 1)",
+  "mode": "parse",
+  "results": {
+   "py": "{\"ast\": {\"kind\": \"Binary\", \"left\": {\"kind\": \"Literal\", \"value\": 1}, \"op\": \"|>\", \"right\": {\"kind\": \"Lambda\"}}, \"kind\": \"ok\"}",
+   "pin": "{\"ast\": {\"kind\": \"Binary\", \"left\": {\"kind\": \"Literal\", \"value\": 1}, \"op\": \"|>\", \"right\": {\"kind\": \"Lambda\"}}, \"kind\": \"ok\"}",
+   "cpp4": "{\"ast\": {\"kind\": \"Binary\", \"left\": {\"kind\": \"Literal\", \"value\": 1}, \"op\": \"|>\", \"right\": {\"kind\": \"Lambda\"}}, \"kind\": \"ok\"}",
+   "f9b": "{\"ast\": {\"kind\": \"Binary\", \"left\": {\"kind\": \"Literal\", \"value\": 1}, \"op\": \"|>\", \"right\": {\"kind\": \"Lambda\"}}, \"kind\": \"ok\"}",
+   "cand": "{\"ast\": {\"kind\": \"Binary\", \"left\": {\"kind\": \"Literal\", \"value\": 1}, \"op\": \"|>\", \"right\": {\"kind\": \"Lambda\"}}, \"kind\": \"ok\"}"
+  }
+ },
+ {
+  "id": "scope:lam5-lower",
+  "source": "1 |> ((x) -> x + 1)",
+  "mode": "lower",
+  "results": {
+   "py": "{\"ir\": [{\"expr\": {\"node\": \"IrPipeline\", \"source\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}, \"stages\": [{\"body\": {\"left\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}}, \"node\": \"IrLambda\", \"params\": [\"x\"]}]}, \"node\": \"IrExprStmt\"}]}",
+   "pin": "{\"ir\": [{\"expr\": {\"node\": \"IrPipeline\", \"source\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}, \"stages\": [{\"body\": {\"left\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}}, \"node\": \"IrLambda\", \"params\": [\"x\"]}]}, \"node\": \"IrExprStmt\"}]}",
+   "cpp4": "{\"ir\": [{\"expr\": {\"node\": \"IrPipeline\", \"source\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}, \"stages\": [{\"body\": {\"left\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}}, \"node\": \"IrLambda\", \"params\": [\"x\"]}]}, \"node\": \"IrExprStmt\"}]}",
+   "f9b": "{\"ir\": [{\"expr\": {\"node\": \"IrPipeline\", \"source\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}, \"stages\": [{\"body\": {\"left\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}}, \"node\": \"IrLambda\", \"params\": [\"x\"]}]}, \"node\": \"IrExprStmt\"}]}",
+   "cand": "{\"ir\": [{\"expr\": {\"node\": \"IrPipeline\", \"source\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}, \"stages\": [{\"body\": {\"left\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}}, \"node\": \"IrLambda\", \"params\": [\"x\"]}]}, \"node\": \"IrExprStmt\"}]}"
+  }
+ },
+ {
+  "id": "scope:lam5-eval",
+  "source": "1 |> ((x) -> x + 1)",
+  "results": {
+   "py": "[0, \"2\\n\", \"\"]",
+   "pin": "[0, \"2\\n\", \"\"]",
+   "cpp4": "[0, \"2\\n\", \"\"]",
+   "f9b": "[0, \"2\\n\", \"\"]",
+   "cand": "[0, \"2\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lam6-parse",
+  "source": "((a) -> (b) -> a + b)(1)(2)",
+  "mode": "parse",
+  "results": {
+   "py": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "pin": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:lam6-lower",
+  "source": "((a) -> (b) -> a + b)(1)(2)",
+  "mode": "lower",
+  "results": {
+   "py": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"2\", \"kind\": \"integer\"}}], \"fn\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"body\": {\"left\": {\"name\": \"a\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"name\": \"b\", \"node\": \"IrVar\"}}, \"node\": \"IrLambda\", \"params\": [\"b\"]}, \"node\": \"IrLambda\", \"params\": [\"a\"]}, \"node\": \"IrCall\"}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "pin": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"2\", \"kind\": \"integer\"}}], \"fn\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"body\": {\"left\": {\"name\": \"a\", \"node\": \"IrVar\"}, \"node\": \"IrBinary\", \"op\": \"PLUS\", \"right\": {\"name\": \"b\", \"node\": \"IrVar\"}}, \"node\": \"IrLambda\", \"params\": [\"b\"]}, \"node\": \"IrLambda\", \"params\": [\"a\"]}, \"node\": \"IrCall\"}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:lam6-eval",
+  "source": "((a) -> (b) -> a + b)(1)(2)",
+  "results": {
+   "py": "[0, \"3\\n\", \"\"]",
+   "pin": "[0, \"3\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:lam7-parse",
+  "source": "(((x) -> x))(3)",
+  "mode": "parse",
+  "results": {
+   "py": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "pin": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "cpp4": "unsupported",
+   "f9b": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "cand": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}"
+  }
+ },
+ {
+  "id": "scope:lam7-lower",
+  "source": "(((x) -> x))(3)",
+  "mode": "lower",
+  "results": {
+   "py": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"3\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "pin": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"3\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cpp4": "unsupported",
+   "f9b": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"3\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cand": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"3\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}"
+  }
+ },
+ {
+  "id": "scope:lam7-eval",
+  "source": "(((x) -> x))(3)",
+  "results": {
+   "py": "[0, \"3\\n\", \"\"]",
+   "pin": "[0, \"3\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"3\\n\", \"\"]",
+   "cand": "[0, \"3\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lam8-parse",
+  "source": "((x) -> x)(1)(2)",
+  "mode": "parse",
+  "results": {
+   "py": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "pin": "{\"ast\": {\"kind\": \"Call\"}, \"kind\": \"ok\"}",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:lam8-lower",
+  "source": "((x) -> x)(1)(2)",
+  "mode": "lower",
+  "results": {
+   "py": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"2\", \"kind\": \"integer\"}}], \"fn\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "pin": "{\"ir\": [{\"expr\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"2\", \"kind\": \"integer\"}}], \"fn\": {\"args\": [{\"node\": \"IrLiteral\", \"value\": {\"digits\": \"1\", \"kind\": \"integer\"}}], \"fn\": {\"body\": {\"name\": \"x\", \"node\": \"IrVar\"}, \"node\": \"IrLambda\", \"params\": [\"x\"]}, \"node\": \"IrCall\"}, \"node\": \"IrCall\"}, \"node\": \"IrExprStmt\"}]}",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:lam8-eval",
+  "source": "((x) -> x)(1)(2)",
+  "results": {
+   "py": "[1, \"\", \"Error: pipeline stage expected a callable value, received int\\n\"]",
+   "pin": "[1, \"\", \"Error: pipeline stage expected a callable value, received int\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:lk-num",
+  "source": "m = map_put(map_new(), [1, 2], \"a\"); [map_get(m, [1.0, 2]), map_get(m, [rational(2, 2), 2.0])]",
+  "results": {
+   "py": "[0, \"[\\\"a\\\", \\\"a\\\"]\\n\", \"\"]",
+   "pin": "[0, \"[\\\"a\\\", \\\"a\\\"]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[\\\"a\\\", \\\"a\\\"]\\n\", \"\"]",
+   "cand": "[0, \"[\\\"a\\\", \\\"a\\\"]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lk-float",
+  "source": "m = map_put(map_new(), [float64(1)], \"a\"); map_get(m, [1])",
+  "results": {
+   "py": "[0, \"\\\"a\\\"\\n\", \"\"]",
+   "pin": "[0, \"\\\"a\\\"\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"\\\"a\\\"\\n\", \"\"]",
+   "cand": "[0, \"\\\"a\\\"\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lk-bool-int",
+  "source": "m = map_put(map_new(), [true], \"a\"); [map_has?(m, [1]), map_has?(m, [true])]",
+  "results": {
+   "py": "[0, \"[false, true]\\n\", \"\"]",
+   "pin": "[0, \"[false, true]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[false, true]\\n\", \"\"]",
+   "cand": "[0, \"[false, true]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lk-sym-str",
+  "source": "m = map_put(map_new(), [quote(a)], 1); [map_has?(m, [\"a\"]), map_has?(m, [quote(a)])]",
+  "results": {
+   "py": "[0, \"[false, true]\\n\", \"\"]",
+   "pin": "[0, \"[false, true]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[false, true]\\n\", \"\"]",
+   "cand": "[0, \"[false, true]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lk-nested-empty",
+  "source": "m = map_put(map_put(map_new(), [], 1), [[]], 2); [map_get(m, []), map_get(m, [[]]), map_count(m)]",
+  "results": {
+   "py": "[0, \"[1, 2, 2]\\n\", \"\"]",
+   "pin": "[0, \"[1, 2, 2]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[1, 2, 2]\\n\", \"\"]",
+   "cand": "[0, \"[1, 2, 2]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lk-ambig",
+  "source": "m = map_put(map_put(map_new(), [\"a,b\"], 1), [\"a\", \"b\"], 2); map_count(m)",
+  "results": {
+   "py": "[0, \"2\\n\", \"\"]",
+   "pin": "[0, \"2\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"2\\n\", \"\"]",
+   "cand": "[0, \"2\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lk-raw-retained",
+  "source": "m = map_put(map_put(map_new(), [1.0], 1), [1], 2); map_items(m)",
+  "results": {
+   "py": "[0, \"[[[1], 2]]\\n\", \"\"]",
+   "pin": "[0, \"[[[1], 2]]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[[[1], 2]]\\n\", \"\"]",
+   "cand": "[0, \"[[[1], 2]]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lk-remove",
+  "source": "m = map_put(map_new(), [1, [2]], 1); [map_has?(map_remove(m, [1.0, [2]]), [1, [2]]), map_count(map_remove(m, [1, [2.0]]))]",
+  "results": {
+   "py": "[0, \"[false, 0]\\n\", \"\"]",
+   "pin": "[0, \"[false, 0]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[false, 0]\\n\", \"\"]",
+   "cand": "[0, \"[false, 0]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:lk-illegal-map",
+  "source": "map_put(map_new(), [map_new()], 1)",
+  "results": {
+   "py": "[1, \"\", \"Error: map key type is not supported: GeniaMap\\n\"]",
+   "pin": "[1, \"\", \"Error: map key type is not supported: GeniaMap\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:lk-illegal-opt",
+  "source": "map_put(map_new(), [some(1)], 1)",
+  "results": {
+   "py": "[1, \"\", \"Error: map key type is not supported: GeniaOptionSome\\n\"]",
+   "pin": "[1, \"\", \"Error: map key type is not supported: GeniaOptionSome\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:lk-illegal-fn",
+  "source": "map_put(map_new(), [(x) -> x], 1)",
+  "results": {
+   "py": "[1, \"\", \"Error: map key type is not supported: function\\n\"]",
+   "pin": "[1, \"\", \"Error: map key type is not supported: function\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:lk-bigint",
+  "source": "m = map_put(map_new(), [100000000000000000000], 1); map_get(m, [100000000000000000000.0])",
+  "results": {
+   "py": "[0, \"1\\n\", \"\"]",
+   "pin": "[0, \"1\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\\n\", \"\"]",
+   "cand": "[0, \"1\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:m2-basic",
+  "source": "map2((a, b) -> a + b, [1, 2], [10, 20])",
+  "results": {
+   "py": "[0, \"[11, 22]\\n\", \"\"]",
+   "pin": "[0, \"[11, 22]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[11, 22]\\n\", \"\"]",
+   "cand": "[0, \"[11, 22]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:m2-len",
+  "source": "map2((a, b) -> a, [1], [1, 2])",
+  "results": {
+   "py": "[1, \"\", \"Error: map2 expected equal lengths; received 1 and 2\\n\"]",
+   "pin": "[1, \"\", \"Error: map2 expected equal lengths; received 1 and 2\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: map2 expected equal lengths; received 1 and 2\\n\"]",
+   "cand": "[1, \"\", \"Error: map2 expected equal lengths; received 1 and 2\\n\"]"
+  }
+ },
+ {
+  "id": "scope:m2-notfn",
+  "source": "map2(1, [1], [2])",
+  "results": {
+   "py": "[1, \"\", \"Error: map2 expected a function\\n\"]",
+   "pin": "[1, \"\", \"Error: map2 expected a function\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: map2 expected a function\\n\"]",
+   "cand": "[1, \"\", \"Error: map2 expected a function\\n\"]"
+  }
+ },
+ {
+  "id": "scope:m2-notlist",
+  "source": "map2((a, b) -> a, 1, [2])",
+  "results": {
+   "py": "[1, \"\", \"Error: map2 expected two Lists\\n\"]",
+   "pin": "[1, \"\", \"Error: map2 expected two Lists\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: map2 expected two Lists\\n\"]",
+   "cand": "[1, \"\", \"Error: map2 expected two Lists\\n\"]"
+  }
+ },
+ {
+  "id": "scope:m2-cat-first",
+  "source": "map2(1, 2, [1, 2])",
+  "results": {
+   "py": "[1, \"\", \"Error: map2 expected a function\\n\"]",
+   "pin": "[1, \"\", \"Error: map2 expected a function\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: map2 expected a function\\n\"]",
+   "cand": "[1, \"\", \"Error: map2 expected a function\\n\"]"
+  }
+ },
+ {
+  "id": "scope:m2-empty",
+  "source": "map2((a, b) -> print(a), [], [])",
+  "results": {
+   "py": "[0, \"[]\\n\", \"\"]",
+   "pin": "[0, \"[]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[]\\n\", \"\"]",
+   "cand": "[0, \"[]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:m2-none-outer",
+  "source": "map2((a, b) -> a, none(\"x\"), [1])",
+  "results": {
+   "py": "[0, \"none(\\\"x\\\")\\n\", \"\"]",
+   "pin": "[0, \"none(\\\"x\\\")\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"none(\\\"x\\\")\\n\", \"\"]",
+   "cand": "[0, \"none(\\\"x\\\")\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:m2-raw-outcomes",
+  "source": "map2((a, b) -> b, [1, 2], [err(\"e\"), none(\"n\")])",
+  "results": {
+   "py": "[0, \"[err(\\\"e\\\"), none(\\\"n\\\")]\\n\", \"\"]",
+   "pin": "[0, \"[err(\\\"e\\\"), none(\\\"n\\\")]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[err(\\\"e\\\"), none(\\\"n\\\")]\\n\", \"\"]",
+   "cand": "[0, \"[err(\\\"e\\\"), none(\\\"n\\\")]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:m2-effects-then-fail",
+  "source": "map2((a, b) -> { print(a); 10 / b }, [1, 2], [1, 0])",
+  "results": {
+   "py": "[1, \"1\\n2\\n\", \"Error: exact division by zero\\n\"]",
+   "pin": "[1, \"1\\n2\\n\", \"Error: exact division by zero\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:m2-map-callable",
+  "source": "map2(map_new(), [1], [2])",
+  "results": {
+   "py": "[0, \"[2]\\n\", \"\"]",
+   "pin": "[0, \"[2]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[2]\\n\", \"\"]",
+   "cand": "[0, \"[2]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:m2-string-callable",
+  "source": "map2(\"a\", [1], [2])",
+  "results": {
+   "py": "[1, \"\", \"Error: string projector expected a map-like target as first argument\\n\"]",
+   "pin": "[1, \"\", \"Error: string projector expected a map-like target as first argument\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: string projector expected a map-like target as first argument\\n\"]",
+   "cand": "[1, \"\", \"Error: string projector expected a map-like target as first argument\\n\"]"
+  }
+ },
+ {
+  "id": "scope:m2-alias",
+  "source": "g = map2; g((a, b) -> [a, b], [1], [2])",
+  "results": {
+   "py": "[0, \"[[1, 2]]\\n\", \"\"]",
+   "pin": "[0, \"[[1, 2]]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[[1, 2]]\\n\", \"\"]",
+   "cand": "[0, \"[[1, 2]]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:m2-pipe",
+  "source": "[1, 2] |> map2((a, b) -> a + b, [3, 4])",
+  "results": {
+   "py": "[0, \"[4, 6]\\n\", \"\"]",
+   "pin": "[0, \"[4, 6]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[4, 6]\\n\", \"\"]",
+   "cand": "[0, \"[4, 6]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:vf-exact-before-dotted",
+  "source": "r = map_put(map_put(map_new(), \"a.b\", 1), \"a\", map_put(map_new(), \"b\", 2)); validate_field(\"a.b\", (x) -> some(x), \"num\", r)",
+  "results": {
+   "py": "[0, \"err(\\\"invalid field\\\", {field: \\\"a.b\\\", expected: \\\"num\\\", actual: 1, reason: \\\"invalid field\\\"})\\n\", \"\"]",
+   "pin": "[0, \"err(\\\"invalid field\\\", {field: \\\"a.b\\\", expected: \\\"num\\\", actual: 1, reason: \\\"invalid field\\\"})\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"err(\\\"invalid field\\\", {field: \\\"a.b\\\", expected: \\\"num\\\", actual: 1, reason: \\\"invalid field\\\"})\\n\", \"\"]",
+   "cand": "[0, \"err(\\\"invalid field\\\", {field: \\\"a.b\\\", expected: \\\"num\\\", actual: 1, reason: \\\"invalid field\\\"})\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:vf-dotted",
+  "source": "r = map_put(map_new(), \"a\", map_put(map_new(), \"b\", 2)); validate_field(\"a.b\", (x) -> some(x), \"num\", r)",
+  "results": {
+   "py": "[0, \"err(\\\"invalid field\\\", {field: \\\"a.b\\\", expected: \\\"num\\\", actual: 2, reason: \\\"invalid field\\\"})\\n\", \"\"]",
+   "pin": "[0, \"err(\\\"invalid field\\\", {field: \\\"a.b\\\", expected: \\\"num\\\", actual: 2, reason: \\\"invalid field\\\"})\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"err(\\\"invalid field\\\", {field: \\\"a.b\\\", expected: \\\"num\\\", actual: 2, reason: \\\"invalid field\\\"})\\n\", \"\"]",
+   "cand": "[0, \"err(\\\"invalid field\\\", {field: \\\"a.b\\\", expected: \\\"num\\\", actual: 2, reason: \\\"invalid field\\\"})\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:vf-missing",
+  "source": "validate_field(\"z\", (x) -> some(x), \"num\", map_new())",
+  "results": {
+   "py": "[0, \"err(\\\"missing required field\\\", {field: \\\"z\\\", reason: \\\"missing required field\\\"})\\n\", \"\"]",
+   "pin": "[0, \"err(\\\"missing required field\\\", {field: \\\"z\\\", reason: \\\"missing required field\\\"})\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"err(\\\"missing required field\\\", {field: \\\"z\\\", reason: \\\"missing required field\\\"})\\n\", \"\"]",
+   "cand": "[0, \"err(\\\"missing required field\\\", {field: \\\"z\\\", reason: \\\"missing required field\\\"})\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:vf-invalid",
+  "source": "validate_field(\"a\", (x) -> none(\"bad\"), \"num\", map_put(map_new(), \"a\", 1))",
+  "results": {
+   "py": "[0, \"err(\\\"invalid field\\\", {field: \\\"a\\\", expected: \\\"num\\\", actual: 1, reason: \\\"invalid field\\\"})\\n\", \"\"]",
+   "pin": "[0, \"err(\\\"invalid field\\\", {field: \\\"a\\\", expected: \\\"num\\\", actual: 1, reason: \\\"invalid field\\\"})\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"err(\\\"invalid field\\\", {field: \\\"a\\\", expected: \\\"num\\\", actual: 1, reason: \\\"invalid field\\\"})\\n\", \"\"]",
+   "cand": "[0, \"err(\\\"invalid field\\\", {field: \\\"a\\\", expected: \\\"num\\\", actual: 1, reason: \\\"invalid field\\\"})\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:vf-notcallable",
+  "source": "validate_field(\"a\", 5, \"num\", map_put(map_new(), \"a\", 1))",
+  "results": {
+   "py": "[1, \"\", \"Error: validate_field expected predicate to be callable\\n\"]",
+   "pin": "[1, \"\", \"Error: validate_field expected predicate to be callable\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: validate_field expected predicate to be callable\\n\"]",
+   "cand": "[1, \"\", \"Error: validate_field expected predicate to be callable\\n\"]"
+  }
+ },
+ {
+  "id": "scope:ve-list",
+  "source": "validate_each([1, 2], (x) -> some(x * 2))",
+  "results": {
+   "py": "[0, \"[some(2), some(4)]\\n\", \"\"]",
+   "pin": "[0, \"[some(2), some(4)]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"[some(2), some(4)]\\n\", \"\"]",
+   "cand": "[0, \"[some(2), some(4)]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:ve-collect",
+  "source": "collect_validated(validate_each([1, none(\"n\"), 3], (x) -> if x == 3 then none(\"three\") else some(x)))",
+  "results": {
+   "py": "[1, \"\", \"Error: Expected RPAREN, got IDENT at 61\\n\"]",
+   "pin": "[1, \"\", \"Error: Expected RPAREN, got IDENT at 61\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:ve-flow-lazy",
+  "source": "[1, 2, 3] |> lines |> collect",
+  "results": {
+   "py": "[1, \"\", \"Error: pipeline stage 1 failed in Explicit bridge mode at lines [<command>:1]: stage received list; lines expected a list of strings\\n\"]",
+   "pin": "[1, \"\", \"Error: pipeline stage 1 failed in Explicit bridge mode at lines [<command>:1]: stage received list; lines expected a list of strings\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:cv-flow",
+  "source": "collect_validated([\"1\", \"2\"] |> lines |> map((x) -> some(x)))",
+  "results": {
+   "py": "[0, \"{clean: [\\\"1\\\", \\\"2\\\"], diagnostics: []}\\n\", \"\"]",
+   "pin": "[0, \"{clean: [\\\"1\\\", \\\"2\\\"], diagnostics: []}\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:cv-list",
+  "source": "collect_validated([some(1), none(\"x\"), err(\"e\")])",
+  "results": {
+   "py": "[0, \"{clean: [1], diagnostics: [{index: 1, kind: skipped, reason: \\\"x\\\", context: none(\\\"nil\\\")}, {index: 2, kind: error, reason: \\\"e\\\", context: none(\\\"nil\\\")}]}\\n\", \"\"]",
+   "pin": "[0, \"{clean: [1], diagnostics: [{index: 1, kind: skipped, reason: \\\"x\\\", context: none(\\\"nil\\\")}, {index: 2, kind: error, reason: \\\"e\\\", context: none(\\\"nil\\\")}]}\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"{clean: [1], diagnostics: [{index: 1, kind: skipped, reason: \\\"x\\\", context: none(\\\"nil\\\")}, {index: 2, kind: error, reason: \\\"e\\\", context: none(\\\"nil\\\")}]}\\n\", \"\"]",
+   "cand": "[0, \"{clean: [1], diagnostics: [{index: 1, kind: skipped, reason: \\\"x\\\", context: none(\\\"nil\\\")}, {index: 2, kind: error, reason: \\\"e\\\", context: none(\\\"nil\\\")}]}\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "scope:cv-notseq",
+  "source": "collect_validated(5)",
+  "results": {
+   "py": "[1, \"\", \"Error: collect_validated expected a Seq-compatible value (list or Flow); received int.\\n\"]",
+   "pin": "[1, \"\", \"Error: collect_validated expected a Seq-compatible value (list or Flow); received int.\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: collect_validated expected a Seq-compatible value (list or Flow); received int.\\n\"]",
+   "cand": "[1, \"\", \"Error: collect_validated expected a Seq-compatible value (list or Flow); received int.\\n\"]"
+  }
+ },
+ {
+  "id": "scope:f1-inc-before",
+  "source": "inc(x) =: x",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding inc: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding inc: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding inc: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding inc: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "scope:f1-inc-after",
+  "source": "inc(1); inc(x) =: x",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding inc: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding inc: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding inc: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding inc: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "scope:f1-print-meta",
+  "source": "@meta ({m: print(\"s\")})\nprint(x) =: x",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding print: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding print: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding print: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding print: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "scope:f1-nonreserved",
+  "source": "myfn(x) =: x",
+  "results": {
+   "py": "[0, \"<closed-function myfn>\\n\", \"\"]",
+   "pin": "[0, \"<closed-function myfn>\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:f1-nonreserved-meta",
+  "source": "@meta ({m: print(\"s\")})\nmyfn(x) =: x",
+  "results": {
+   "py": "[0, \"s\\n<closed-function myfn>\\n\", \"\"]",
+   "pin": "[0, \"s\\n<closed-function myfn>\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:f1-local",
+  "source": "f() = { inc(x) =: x; 0 }; f()",
+  "results": {
+   "py": "[1, \"\", \"Error: Assignment target must be a simple name\\n\"]",
+   "pin": "[1, \"\", \"Error: Assignment target must be a simple name\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "scope:f1-validate_each-meta",
+  "source": "@meta ({m: print(\"s\")})\nvalidate_each(a, b) =: a",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding validate_each: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding validate_each: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding validate_each: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding validate_each: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "scope:f1-abs_impl",
+  "source": "abs_impl(x) =: x",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding abs_impl: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding abs_impl: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding abs_impl: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding abs_impl: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "scope:f1-length",
+  "source": "length(x) =: x",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot declare immutable binding length: name is reserved by the runtime\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot declare immutable binding length: name is reserved by the runtime\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot declare immutable binding length: name is reserved by the runtime\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot declare immutable binding length: name is reserved by the runtime\\n\"]"
+  }
+ },
+ {
+  "id": "indep:ug-length2-before",
+  "source": "length(a, b) = 1; count([1]); length([1, 2])",
+  "results": {
+   "py": "[0, \"2\\n\", \"\"]",
+   "pin": "[0, \"2\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:ug-length2-before-call2",
+  "source": "length(a, b) = 1; count([1]); length(1, 2)",
+  "results": {
+   "py": "[0, \"1\\n\", \"\"]",
+   "pin": "[0, \"1\\n\", \"\"]",
+   "cpp4": "[0, \"1\\n\", \"\"]",
+   "f9b": "[0, \"1\\n\", \"\"]",
+   "cand": "[0, \"1\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:ug-first2-before",
+  "source": "first(a, b) = 1; count([1]); first(1, 2)",
+  "results": {
+   "py": "[0, \"1\\n\", \"\"]",
+   "pin": "[0, \"1\\n\", \"\"]",
+   "cpp4": "[0, \"1\\n\", \"\"]",
+   "f9b": "[0, \"1\\n\", \"\"]",
+   "cand": "[0, \"1\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:ug-reduce1-before",
+  "source": "reduce(a) = 1; count([1])",
+  "results": {
+   "py": "[0, \"1\\n\", \"\"]",
+   "pin": "[0, \"1\\n\", \"\"]",
+   "cpp4": "[0, \"1\\n\", \"\"]",
+   "f9b": "[0, \"1\\n\", \"\"]",
+   "cand": "[0, \"1\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:ug-reduce1-before-call",
+  "source": "reduce(a) = 1; count([1, 2]); reduce(5)",
+  "results": {
+   "py": "[0, \"1\\n\", \"\"]",
+   "pin": "[0, \"1\\n\", \"\"]",
+   "cpp4": "[0, \"1\\n\", \"\"]",
+   "f9b": "[0, \"1\\n\", \"\"]",
+   "cand": "[0, \"1\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:ug-map1-before-mk",
+  "source": "map(f) = 1; map_keys(map_put(map_new(), \"a\", 1))",
+  "results": {
+   "py": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "pin": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "cpp4": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "f9b": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "cand": "[0, \"[\\\"a\\\"]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:ug-map1-before-call",
+  "source": "map(f) = 1; map((x) -> x + 1, [1]); map(3)",
+  "results": {
+   "py": "[0, \"1\\n\", \"\"]",
+   "pin": "[0, \"1\\n\", \"\"]",
+   "cpp4": "[0, \"1\\n\", \"\"]",
+   "f9b": "[0, \"1\\n\", \"\"]",
+   "cand": "[0, \"1\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:ug-append3-before",
+  "source": "append(a, b, c) = 1; count([1]); append([1], [2])",
+  "results": {
+   "py": "[0, \"[1, 2]\\n\", \"\"]",
+   "pin": "[0, \"[1, 2]\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:nd-first-after",
+  "source": "count([1]); first(xs) = 1; 0",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: first/1\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: first/1\\n\"]",
+   "cpp4": "[0, \"0\\n\", \"\"]",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: first/1\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: first/1\\n\"]"
+  }
+ },
+ {
+  "id": "indep:nd-append0-after",
+  "source": "count([1]); append() = 1; 0",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: append/0\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: append/0\\n\"]",
+   "cpp4": "[0, \"0\\n\", \"\"]",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: append/0\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: append/0\\n\"]"
+  }
+ },
+ {
+  "id": "indep:nd-append3-after",
+  "source": "count([1]); append(a, b, c) = 1; append(1, 2, 3)",
+  "results": {
+   "py": "[0, \"1\\n\", \"\"]",
+   "pin": "[0, \"1\\n\", \"\"]",
+   "cpp4": "[0, \"1\\n\", \"\"]",
+   "f9b": "[0, \"1\\n\", \"\"]",
+   "cand": "[0, \"1\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:nd-list0-after",
+  "source": "count([1]); list() = 1; 0",
+  "results": {
+   "py": "[0, \"0\\n\", \"\"]",
+   "pin": "[0, \"0\\n\", \"\"]",
+   "cpp4": "[0, \"0\\n\", \"\"]",
+   "f9b": "[0, \"0\\n\", \"\"]",
+   "cand": "[0, \"0\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:nd-list1-after",
+  "source": "count([1]); list(a) = a; 0",
+  "results": {
+   "py": "[0, \"0\\n\", \"\"]",
+   "pin": "[0, \"0\\n\", \"\"]",
+   "cpp4": "[0, \"0\\n\", \"\"]",
+   "f9b": "[0, \"0\\n\", \"\"]",
+   "cand": "[0, \"0\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:nd-list0-before",
+  "source": "list() = 1; count([1])",
+  "results": {
+   "py": "[0, \"1\\n\", \"\"]",
+   "pin": "[0, \"1\\n\", \"\"]",
+   "cpp4": "[0, \"1\\n\", \"\"]",
+   "f9b": "[0, \"1\\n\", \"\"]",
+   "cand": "[0, \"1\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:nd-list1-before",
+  "source": "list(a) = 1; count([1])",
+  "results": {
+   "py": "[0, \"1\\n\", \"\"]",
+   "pin": "[0, \"1\\n\", \"\"]",
+   "cpp4": "[0, \"1\\n\", \"\"]",
+   "f9b": "[0, \"1\\n\", \"\"]",
+   "cand": "[0, \"1\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:nd-length-local-after",
+  "source": "count([1]); f() = { length(xs) = 7; length([1]) }; [f(), length([1, 2])]",
+  "results": {
+   "py": "[1, \"\", \"Error: Assignment target must be a simple name\\n\"]",
+   "pin": "[1, \"\", \"Error: Assignment target must be a simple name\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:nd-length-local-before",
+  "source": "f() = { length(xs) = 7; length([1]) }; [f(), length([1, 2])]",
+  "results": {
+   "py": "[1, \"\", \"Error: Assignment target must be a simple name\\n\"]",
+   "pin": "[1, \"\", \"Error: Assignment target must be a simple name\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:nd-length-value-after",
+  "source": "count([1]); g = length; g([1, 2])",
+  "results": {
+   "py": "[0, \"2\\n\", \"\"]",
+   "pin": "[0, \"2\\n\", \"\"]",
+   "cpp4": "[0, \"2\\n\", \"\"]",
+   "f9b": "[0, \"2\\n\", \"\"]",
+   "cand": "[0, \"2\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:nd-nth-after",
+  "source": "count([1]); nth(0, [5])",
+  "results": {
+   "py": "[0, \"some(5)\\n\", \"\"]",
+   "pin": "[0, \"some(5)\\n\", \"\"]",
+   "cpp4": "[0, \"some(5)\\n\", \"\"]",
+   "f9b": "[0, \"some(5)\\n\", \"\"]",
+   "cand": "[0, \"some(5)\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:nd-length-after-failed",
+  "source": "count = 0; length(xs) = 3; 0",
+  "results": {
+   "py": "[0, \"0\\n\", \"\"]",
+   "pin": "[0, \"0\\n\", \"\"]",
+   "cpp4": "[0, \"0\\n\", \"\"]",
+   "f9b": "[0, \"0\\n\", \"\"]",
+   "cand": "[0, \"0\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:nd-length-decl-then-load-other-arity",
+  "source": "length(xs, ys) = 1; length(xs) = 2; count([1])",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: length/1\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: length/1\\n\"]",
+   "cpp4": "[0, \"1\\n\", \"\"]",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: length/1\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: length/1\\n\"]"
+  }
+ },
+ {
+  "id": "indep:pj-badarg-eval",
+  "source": "count = 0; map_keys(5)",
+  "results": {
+   "py": "[1, \"\", \"Error: map_items expected a map as first argument, received int\\n\"]",
+   "pin": "[1, \"\", \"Error: map_items expected a map as first argument, received int\\n\"]",
+   "cpp4": "[1, \"\", \"Error: map_items expected a map as first argument, received int\\n\"]",
+   "f9b": "[1, \"\", \"Error: map_items expected a map as first argument, received int\\n\"]",
+   "cand": "[1, \"\", \"Error: map_items expected a map as first argument, received int\\n\"]"
+  }
+ },
+ {
+  "id": "indep:pj-failed-load-eval",
+  "source": "count = 0; map_keys(map_new())",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot define function count/1: name already bound to non-function value\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot define function count/1: name already bound to non-function value\\n\"]",
+   "cpp4": "[0, \"[]\\n\", \"\"]",
+   "f9b": "[1, \"\", \"Error: Cannot define function count/1: name already bound to non-function value\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot define function count/1: name already bound to non-function value\\n\"]"
+  }
+ },
+ {
+  "id": "indep:pj-failed-load-mv",
+  "source": "count = 0; map_values(map_put(map_new(), \"a\", 1))",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot define function count/1: name already bound to non-function value\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot define function count/1: name already bound to non-function value\\n\"]",
+   "cpp4": "[0, \"[1]\\n\", \"\"]",
+   "f9b": "[1, \"\", \"Error: Cannot define function count/1: name already bound to non-function value\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot define function count/1: name already bound to non-function value\\n\"]"
+  }
+ },
+ {
+  "id": "indep:pj-none",
+  "source": "map_keys(none); map(x, y) = 99; 0",
+  "results": {
+   "py": "[0, \"0\\n\", \"\"]",
+   "pin": "[0, \"0\\n\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:pj-some",
+  "source": "map_keys(some(map_put(map_new(), \"a\", 1)))",
+  "results": {
+   "py": "[1, \"\", \"Error: map_items expected a map as first argument, received some(map)\\n\"]",
+   "pin": "[1, \"\", \"Error: map_items expected a map as first argument, received some(map)\\n\"]",
+   "cpp4": "[1, \"\", \"Error: map_items expected a map as first argument, received some(map)\\n\"]",
+   "f9b": "[1, \"\", \"Error: map_items expected a map as first argument, received some(map)\\n\"]",
+   "cand": "[1, \"\", \"Error: map_items expected a map as first argument, received some(map)\\n\"]"
+  }
+ },
+ {
+  "id": "indep:pj-root-lambda-after",
+  "source": "count([1]); map = (f, xs) -> 42; map_keys(map_put(map_new(), \"a\", 1))",
+  "results": {
+   "py": "[0, \"42\\n\", \"\"]",
+   "pin": "[0, \"42\\n\", \"\"]",
+   "cpp4": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "f9b": "[0, \"42\\n\", \"\"]",
+   "cand": "[0, \"42\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:pj-root-lambda-before",
+  "source": "map = (f, xs) -> 42; map_keys(map_put(map_new(), \"a\", 1))",
+  "results": {
+   "py": "[0, \"42\\n\", \"\"]",
+   "pin": "[0, \"42\\n\", \"\"]",
+   "cpp4": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "f9b": "[0, \"42\\n\", \"\"]",
+   "cand": "[0, \"42\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:pj-in-fn-shadow-before",
+  "source": "f() = { map = (a, b) -> 9; map_keys(map_put(map_new(), \"a\", 1)) }; f()",
+  "results": {
+   "py": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "pin": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "cpp4": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "f9b": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "cand": "[0, \"[\\\"a\\\"]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:pj-in-fn-shadow-after",
+  "source": "count([1]); f() = { map = (a, b) -> 9; map_keys(map_put(map_new(), \"a\", 1)) }; [f(), map((x) -> x, [1])]",
+  "results": {
+   "py": "[0, \"[9, 9]\\n\", \"\"]",
+   "pin": "[0, \"[9, 9]\\n\", \"\"]",
+   "cpp4": "[0, \"[[\\\"a\\\"], [1]]\\n\", \"\"]",
+   "f9b": "[0, \"[9, 9]\\n\", \"\"]",
+   "cand": "[0, \"[9, 9]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:pj-local-def",
+  "source": "f() = { map(g, xs) = 7; map_keys(map_put(map_new(), \"a\", 1)) }; f()",
+  "results": {
+   "py": "[1, \"\", \"Error: Assignment target must be a simple name\\n\"]",
+   "pin": "[1, \"\", \"Error: Assignment target must be a simple name\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:pj-user-map-identity",
+  "source": "map(f, xs) = xs; map_keys(map_put(map_new(), \"a\", 1))",
+  "results": {
+   "py": "[0, \"[[\\\"a\\\", 1]]\\n\", \"\"]",
+   "pin": "[0, \"[[\\\"a\\\", 1]]\\n\", \"\"]",
+   "cpp4": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "f9b": "[0, \"[[\\\"a\\\", 1]]\\n\", \"\"]",
+   "cand": "[0, \"[[\\\"a\\\", 1]]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:pj-user-map-callback",
+  "source": "map(f, xs) = f([\"k\", 2]); [map_keys(map_new()), map_values(map_new())]",
+  "results": {
+   "py": "[0, \"[\\\"k\\\", 2]\\n\", \"\"]",
+   "pin": "[0, \"[\\\"k\\\", 2]\\n\", \"\"]",
+   "cpp4": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:pj-user-map3-after",
+  "source": "count([1]); map(a, b, c) = 0; map_keys(map_put(map_new(), \"a\", 1))",
+  "results": {
+   "py": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "pin": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "cpp4": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "f9b": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "cand": "[0, \"[\\\"a\\\"]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:pj-map-of-mk",
+  "source": "map(map_keys, [map_new(), map_put(map_new(), \"a\", 1)])",
+  "results": {
+   "py": "[0, \"[[], [\\\"a\\\"]]\\n\", \"\"]",
+   "pin": "[0, \"[[], [\\\"a\\\"]]\\n\", \"\"]",
+   "cpp4": "[0, \"[[], [\\\"a\\\"]]\\n\", \"\"]",
+   "f9b": "[0, \"[[], [\\\"a\\\"]]\\n\", \"\"]",
+   "cand": "[0, \"[[], [\\\"a\\\"]]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:pj-map-of-mv-lambda",
+  "source": "map((m) -> map_values(m), [map_put(map_new(), \"a\", 1)])",
+  "results": {
+   "py": "[0, \"[[1]]\\n\", \"\"]",
+   "pin": "[0, \"[[1]]\\n\", \"\"]",
+   "cpp4": "[0, \"[[1]]\\n\", \"\"]",
+   "f9b": "[0, \"[[1]]\\n\", \"\"]",
+   "cand": "[0, \"[[1]]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:pj-pipe-chain",
+  "source": "map_put(map_new(), \"a\", 1) |> map_values |> map((x) -> x + 1)",
+  "results": {
+   "py": "[0, \"[2]\\n\", \"\"]",
+   "pin": "[0, \"[2]\\n\", \"\"]",
+   "cpp4": "[0, \"[2]\\n\", \"\"]",
+   "f9b": "[0, \"[2]\\n\", \"\"]",
+   "cand": "[0, \"[2]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:pj-decl-count-after",
+  "source": "map_values(map_new()); count(xs) = 1; 0",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: count/1\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: count/1\\n\"]",
+   "cpp4": "[1, \"\", \"Error: Duplicate function definition: count/1\\n\"]",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: count/1\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: count/1\\n\"]"
+  }
+ },
+ {
+  "id": "indep:pj-alias-before-load-call-after",
+  "source": "k = map_values; count([1]); k(map_put(map_new(), \"a\", 1))",
+  "results": {
+   "py": "[0, \"[1]\\n\", \"\"]",
+   "pin": "[0, \"[1]\\n\", \"\"]",
+   "cpp4": "[0, \"[1]\\n\", \"\"]",
+   "f9b": "[0, \"[1]\\n\", \"\"]",
+   "cand": "[0, \"[1]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:pj-alias-then-user-map",
+  "source": "k = map_keys; map(f, xs) = 5; k(map_put(map_new(), \"a\", 1))",
+  "results": {
+   "py": "[0, \"5\\n\", \"\"]",
+   "pin": "[0, \"5\\n\", \"\"]",
+   "cpp4": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "f9b": "[0, \"5\\n\", \"\"]",
+   "cand": "[0, \"5\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:pj-apply_raw-mv",
+  "source": "apply_raw(map_values, [map_put(map_new(), \"a\", 1)])",
+  "results": {
+   "py": "[0, \"[1]\\n\", \"\"]",
+   "pin": "[0, \"[1]\\n\", \"\"]",
+   "cpp4": "[0, \"[1]\\n\", \"\"]",
+   "f9b": "[0, \"[1]\\n\", \"\"]",
+   "cand": "[0, \"[1]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:pj-mk-assigned-root",
+  "source": "map_keys = 5; map_keys(map_new())",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot define function map_keys/1: name already bound to non-function value\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot define function map_keys/1: name already bound to non-function value\\n\"]",
+   "cpp4": "[0, \"[]\\n\", \"\"]",
+   "f9b": "[0, \"[]\\n\", \"\"]",
+   "cand": "[0, \"[]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:pj-mk-user-decl",
+  "source": "map_keys(m) = 1; map_keys(map_new()); map_acc((x) -> x, [], [])",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: map_keys/1\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: map_keys/1\\n\"]",
+   "cpp4": "[0, \"[]\\n\", \"\"]",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:pj-flow",
+  "source": "[map_put(map_new(), \"a\", 1)] |> lines |> map(map_keys) |> collect",
+  "results": {
+   "py": "[1, \"\", \"Error: pipeline stage 1 failed in Explicit bridge mode at lines [<command>:1]: stage received list; lines expected a list of strings\\n\"]",
+   "pin": "[1, \"\", \"Error: pipeline stage 1 failed in Explicit bridge mode at lines [<command>:1]: stage received list; lines expected a list of strings\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:pj-cell",
+  "source": "c = cell(map_put(map_new(), \"a\", 1)); cell_send(c, (m) -> map_put(m, \"b\", 2)); _r25_await_idle(); map_keys(cell_get(c))",
+  "results": {
+   "py": "[1, \"\", \"Error: Undefined name: _r25_await_idle\\n\"]",
+   "pin": "[1, \"\", \"Error: Undefined name: _r25_await_idle\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:pj-cell-load-in-callback",
+  "source": "c = cell(map_put(map_new(), \"a\", 1)); cell_send(c, (m) -> { print(map_keys(m)); m }); _r25_await_idle(); map(x, y) = 1; 0",
+  "results": {
+   "py": "[1, \"\", \"Error: Undefined name: _r25_await_idle\\n\"]",
+   "pin": "[1, \"[a]\\n\", \"Error: Undefined name: _r25_await_idle\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:pj-validation-interplay",
+  "source": "validate_each([], (x) -> some(x)); map_keys(map_new()); map(x, y) = 1; 0",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "pin": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]"
+  }
+ },
+ {
+  "id": "indep:mu-math-fail-list-ok",
+  "source": "dec = 0; inc(1)",
+  "results": {
+   "py": "[1, \"\", \"Error: Cannot define function dec/1: name already bound to non-function value\\n\"]",
+   "pin": "[1, \"\", \"Error: Cannot define function dec/1: name already bound to non-function value\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "[1, \"\", \"Error: Cannot define function dec/1: name already bound to non-function value\\n\"]",
+   "cand": "[1, \"\", \"Error: Cannot define function dec/1: name already bound to non-function value\\n\"]"
+  }
+ },
+ {
+  "id": "indep:mu-math-fail-then-list",
+  "source": "dec = 0\ninc(1)\ncount([1, 2])\ninc(2)\nmax(1, 2)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"0\\n2\\n3\", \"Error: Cannot define function dec/1: name already bound to non-function value\\nError: Duplicate function definition: inc/1\"]",
+   "pin": "[0, \"0\\n2\\n3\", \"Error: Cannot define function dec/1: name already bound to non-function value\\nError: Duplicate function definition: inc/1\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"0\\n2\\n3\", \"Error: Cannot define function dec/1: name already bound to non-function value\\nError: Duplicate function definition: inc/1\"]",
+   "cand": "[0, \"0\\n2\\n3\", \"Error: Cannot define function dec/1: name already bound to non-function value\\nError: Duplicate function definition: inc/1\"]"
+  }
+ },
+ {
+  "id": "indep:mu-list-fail-then-math",
+  "source": "count = 0\nlength([])\ninc(1)\nfind_opt((x) -> true, [1])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"0\\n2\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+   "pin": "[0, \"0\\n2\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"0\\n2\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+   "cand": "[0, \"0\\n2\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]"
+  }
+ },
+ {
+  "id": "indep:mu-val-fail",
+  "source": "validate_record = 0\nvalidate_each([], (x) -> some(x))\nvalidate_field(\"a\", (x) -> true, \"x\", map_new())\nvalidate_required(1, 2)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"0\", \"Error: Cannot define function validate_record/2: name already bound to non-function value\\nError: Duplicate function definition: validate_required/2\\nError: validate_required expected a record map, received int\"]",
+   "pin": "[0, \"0\", \"Error: Cannot define function validate_record/2: name already bound to non-function value\\nError: Duplicate function definition: validate_required/2\\nError: validate_required expected a record map, received int\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:mu-val-fail-declared",
+  "source": "diagnostic_error = 0\nvalidate_each([], (x) -> some(x))\nvalidate_each([], (x) -> some(x))",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"0\\n[]\", \"Error: Cannot define function diagnostic_error/4: name already bound to non-function value\"]",
+   "pin": "[0, \"0\\n[]\", \"Error: Cannot define function diagnostic_error/4: name already bound to non-function value\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"0\\n[]\", \"Error: Cannot define function diagnostic_error/4: name already bound to non-function value\"]",
+   "cand": "[0, \"0\\n[]\", \"Error: Cannot define function diagnostic_error/4: name already bound to non-function value\"]"
+  }
+ },
+ {
+  "id": "indep:mu-list-fail-twice",
+  "source": "count = 0\nlength([])\nfind_opt((x) -> true, [1])\nfind_opt((x) -> true, [1])\nreduce((a, b) -> a + b, 0, [1])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"0\\n1\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\\nError: Duplicate function definition: list/0\"]",
+   "pin": "[0, \"0\\n1\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\\nError: Duplicate function definition: list/0\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"0\\n1\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\\nError: Duplicate function definition: list/0\"]",
+   "cand": "[0, \"0\\n1\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\\nError: Duplicate function definition: list/0\"]"
+  }
+ },
+ {
+  "id": "indep:mu-list-fail-fix-retry",
+  "source": "count = 0\nlength([])\ncount = 1\nfind_opt((x) -> true, [1])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"0\\n1\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+   "pin": "[0, \"0\\n1\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"0\\n1\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+   "cand": "[0, \"0\\n1\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]"
+  }
+ },
+ {
+  "id": "indep:mu-list-fail-map",
+  "source": "map_acc = 0\nmap((x) -> x, [1])\nmap((x) -> x, [1])\nreduce((a, b) -> a + b, 0, [1])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"0\\n1\", \"Error: Cannot define function map_acc/3: name already bound to non-function value\\nError: pipeline stage expected a callable value, received int\"]",
+   "pin": "[0, \"0\\n1\", \"Error: Cannot define function map_acc/3: name already bound to non-function value\\nError: pipeline stage expected a callable value, received int\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:mu-list-fail-reduce-flow",
+  "source": "reduce = 0\ncount([1])\n[1, 2] |> map((x) -> x + 1)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"0\", \"Error: Cannot define function reduce/3: name already bound to non-function value\\nError: pipeline stage 1 failed in Value mode at map((x) -> ...) [<memory>:1]: stage received list; Duplicate function definition: list/0\"]",
+   "pin": "[0, \"0\", \"Error: Cannot define function reduce/3: name already bound to non-function value\\nError: pipeline stage 1 failed in Value mode at map((x) -> ...) [<memory>:1]: stage received list; Duplicate function definition: list/0\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:mu-list-fail-in-fn",
+  "source": "f() = count([1]); count = 0; f()",
+  "results": {
+   "py": "[1, \"\", \"Error: pipeline stage expected a callable value, received int\\n\"]",
+   "pin": "[1, \"\", \"Error: pipeline stage expected a callable value, received int\\n\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:mu-flow-after-failed",
+  "source": "count = 0\nlength([])\n[1, 2] |> lines |> map((x) -> x) |> collect",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: pipeline stage 1 failed in Explicit bridge mode at lines [<memory>:1]: stage received list; lines expected a list of strings\"]",
+   "pin": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: pipeline stage 1 failed in Explicit bridge mode at lines [<memory>:1]: stage received list; lines expected a list of strings\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "indep:cl-param-named-map",
+  "source": "f(map) = map_keys(map); f(map_put(map_new(), \"a\", 1))",
+  "results": {
+   "py": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "pin": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "cpp4": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "f9b": "[0, \"[\\\"a\\\"]\\n\", \"\"]",
+   "cand": "[0, \"[\\\"a\\\"]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:cl-capture-before-load",
+  "source": "g = (xs) -> count(xs); count2 = g; length([1]); count2([1, 2, 3])",
+  "results": {
+   "py": "[0, \"3\\n\", \"\"]",
+   "pin": "[0, \"3\\n\", \"\"]",
+   "cpp4": "[0, \"3\\n\", \"\"]",
+   "f9b": "[0, \"3\\n\", \"\"]",
+   "cand": "[0, \"3\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "indep:cl-root-map-reassign-alias",
+  "source": "count([1]); m = map; map = (f, xs) -> 0; [m((x) -> x, [1]), map_keys(map_put(map_new(), \"a\", 1))]",
+  "results": {
+   "py": "[0, \"[[1], 0]\\n\", \"\"]",
+   "pin": "[0, \"[[1], 0]\\n\", \"\"]",
+   "cpp4": "[0, \"[[1], [\\\"a\\\"]]\\n\", \"\"]",
+   "f9b": "[0, \"[[1], 0]\\n\", \"\"]",
+   "cand": "[0, \"[[1], 0]\\n\", \"\"]"
+  }
+ },
+ {
+  "id": "ugsys:append1-call0",
+  "source": "append(a) = 0; 1\ncount([1])\nappend()",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n[]\", \"Error: Duplicate function definition: append/1\"]",
+   "pin": "[0, \"1\\n[]\", \"Error: Duplicate function definition: append/1\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: append/1\\nError: Duplicate function definition: list/0\"]",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugsys:append2-call0",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend()",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n[]\", \"Error: Duplicate function definition: append/2\"]",
+   "pin": "[0, \"1\\n[]\", \"Error: Duplicate function definition: append/2\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: append/2\\nError: Duplicate function definition: list/0\"]",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugsys:append2-call1",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend([1])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: append/2\"]",
+   "pin": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: append/2\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: append/2\\nError: Duplicate function definition: list/0\"]",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugsys:head2-call1",
+  "source": "head(a, b) = 0; 1\ncount([1])\nhead([1, 2])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: head/2\"]",
+   "pin": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: head/2\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: head/2\\nError: Duplicate function definition: list/0\"]",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugsys:range2-call1",
+  "source": "range(a, b) = 0; 1\ncount([1])\nrange(3)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\", \"Error: Duplicate function definition: range/2\\nError: Duplicate function definition: list/0\"]",
+   "pin": "[0, \"1\", \"Error: Duplicate function definition: range/2\\nError: Duplicate function definition: list/0\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: range/2\\nError: Duplicate function definition: list/0\"]",
+   "cand": "[0, \"1\", \"Error: Duplicate function definition: range/2\\nError: Duplicate function definition: list/0\"]"
+  }
+ },
+ {
+  "id": "ugsys:range3-call1",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(3)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n0\", \"Error: Duplicate function definition: range/3\"]",
+   "pin": "[0, \"1\\n0\", \"Error: Duplicate function definition: range/3\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: range/3\\nError: Duplicate function definition: list/0\"]",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugsys:range3-call2",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n0\", \"Error: Duplicate function definition: range/3\"]",
+   "pin": "[0, \"1\\n0\", \"Error: Duplicate function definition: range/3\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: range/3\\nError: Duplicate function definition: list/0\"]",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugsys:range3-call3-user",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3, 1)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n0\", \"Error: Duplicate function definition: range/3\"]",
+   "pin": "[0, \"1\\n0\", \"Error: Duplicate function definition: range/3\"]",
+   "cpp4": "[0, \"1\\n1\\n0\", \"\"]",
+   "f9b": "[0, \"1\\n0\", \"Error: Duplicate function definition: range/3\"]",
+   "cand": "[0, \"1\\n0\", \"Error: Duplicate function definition: range/3\"]"
+  }
+ },
+ {
+  "id": "ugsys:append2-pipe",
+  "source": "append(a, b) = 0; 1\ncount([1])\n[1] |> append",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: append/2\"]",
+   "pin": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: append/2\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugsys:head2-alias",
+  "source": "head(a, b) = 0; 1\ncount([1])\nh = head; h([1, 2])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: head/2\"]",
+   "pin": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: head/2\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-head",
+  "source": "head(a, b) = 0; 1\ncount([1])\nhead([1, 2])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: head/2\"]",
+   "pin": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: head/2\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: head/2\\nError: Duplicate function definition: list/0\"]",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-head-user2",
+  "source": "head(a, b) = 0; 1\ncount([1])\nhead(1, 2)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n0\", \"Error: Duplicate function definition: head/2\"]",
+   "pin": "[0, \"1\\n0\", \"Error: Duplicate function definition: head/2\"]",
+   "cpp4": "[0, \"1\\n1\\n0\", \"\"]",
+   "f9b": "[0, \"1\\n0\", \"Error: Duplicate function definition: head/2\"]",
+   "cand": "[0, \"1\\n0\", \"Error: Duplicate function definition: head/2\"]"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-range",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(3)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n0\", \"Error: Duplicate function definition: range/3\"]",
+   "pin": "[0, \"1\\n0\", \"Error: Duplicate function definition: range/3\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: range/3\\nError: Duplicate function definition: list/0\"]",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-append",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend([1])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: append/2\"]",
+   "pin": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: append/2\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: append/2\\nError: Duplicate function definition: list/0\"]",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-append0",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend()",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n[]\", \"Error: Duplicate function definition: append/2\"]",
+   "pin": "[0, \"1\\n[]\", \"Error: Duplicate function definition: append/2\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: append/2\\nError: Duplicate function definition: list/0\"]",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-length-acc",
+  "source": "length_acc(a, b) = 0; 1\ncount([1])\nlength([1, 2])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n0\", \"Error: Duplicate function definition: length_acc/2\"]",
+   "pin": "[0, \"1\\n0\", \"Error: Duplicate function definition: length_acc/2\"]",
+   "cpp4": "[0, \"1\\n1\\n2\", \"\"]",
+   "f9b": "[0, \"1\\n2\", \"Error: Duplicate function definition: length_acc/2\"]",
+   "cand": "[0, \"1\\n2\", \"Error: Duplicate function definition: length_acc/2\"]"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-length-acc-user",
+  "source": "length(a, b) = 5; length_acc(a, b) = 0; 1\ncount([1])\nlength([1, 2])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n0\", \"Error: Duplicate function definition: length_acc/2\"]",
+   "pin": "[0, \"1\\n0\", \"Error: Duplicate function definition: length_acc/2\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: length_acc/2\\nError: Duplicate function definition: list/0\"]",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-length-acc-user2",
+  "source": "length(a, b) = 5; length_acc(a, b) = 0; 1\ncount([1])\nlength(1, 2)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n5\", \"Error: Duplicate function definition: length_acc/2\"]",
+   "pin": "[0, \"1\\n5\", \"Error: Duplicate function definition: length_acc/2\"]",
+   "cpp4": "[0, \"1\\n1\\n5\", \"\"]",
+   "f9b": "[0, \"1\\n5\", \"Error: Duplicate function definition: length_acc/2\"]",
+   "cand": "[0, \"1\\n5\", \"Error: Duplicate function definition: length_acc/2\"]"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-take",
+  "source": "take_acc(a, b, c) = 0; 1\ncount([1])\ntake(1, [1])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n0\", \"Error: Duplicate function definition: take_acc/3\"]",
+   "pin": "[0, \"1\\n0\", \"Error: Duplicate function definition: take_acc/3\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugfail:ug-ok-head3",
+  "source": "head(a, b, c) = 0; 1\ncount([1])\nhead([1, 2])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n1\\n[1]\", \"\"]",
+   "pin": "[0, \"1\\n1\\n[1]\", \"\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-nth",
+  "source": "nth_impl(a, b, c, d) = 0; 1\ncount([1])\nnth(0, [5])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n0\", \"Error: Duplicate function definition: nth_impl/4\"]",
+   "pin": "[0, \"1\\n0\", \"Error: Duplicate function definition: nth_impl/4\"]",
+   "cpp4": "[0, \"1\\n1\\nsome(5)\", \"\"]",
+   "f9b": "[0, \"1\\nsome(5)\", \"Error: Duplicate function definition: nth_impl/4\"]",
+   "cand": "[0, \"1\\nsome(5)\", \"Error: Duplicate function definition: nth_impl/4\"]"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-reverse",
+  "source": "reverse_acc(a, b) = 0; 1\ncount([1])\nreverse([1, 2])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n0\", \"Error: Duplicate function definition: reverse_acc/2\"]",
+   "pin": "[0, \"1\\n0\", \"Error: Duplicate function definition: reverse_acc/2\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-first",
+  "source": "first_opt(xs) = 0; 1\ncount([1])\nfirst([1])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\nsome(1)\", \"Error: Duplicate function definition: first_opt/1\"]",
+   "pin": "[0, \"1\\nsome(1)\", \"Error: Duplicate function definition: first_opt/1\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-length-then-length",
+  "source": "length(xs) = 5; 1\ncount([1])\nlength([1])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n5\", \"Error: Duplicate function definition: length/1\"]",
+   "pin": "[0, \"1\\n5\", \"Error: Duplicate function definition: length/1\"]",
+   "cpp4": "[0, \"1\\n1\\n5\", \"\"]",
+   "f9b": "[0, \"1\\n5\", \"Error: Duplicate function definition: length/1\"]",
+   "cand": "[0, \"1\\n5\", \"Error: Duplicate function definition: length/1\"]"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-length-then-count",
+  "source": "length(xs) = 5; 1\ncount([1])\ncount([1])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\", \"Error: Duplicate function definition: length/1\\nError: Duplicate function definition: list/0\"]",
+   "pin": "[0, \"1\", \"Error: Duplicate function definition: length/1\\nError: Duplicate function definition: list/0\"]",
+   "cpp4": "[0, \"1\\n1\\n1\", \"\"]",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: length/1\\nError: Duplicate function definition: list/0\"]",
+   "cand": "[0, \"1\", \"Error: Duplicate function definition: length/1\\nError: Duplicate function definition: list/0\"]"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-length-then-filter",
+  "source": "length(xs) = 5; 1\ncount([1])\nfilter((x) -> true, [1])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\", \"Error: Duplicate function definition: length/1\\nError: Duplicate function definition: list/0\"]",
+   "pin": "[0, \"1\", \"Error: Duplicate function definition: length/1\\nError: Duplicate function definition: list/0\"]",
+   "cpp4": "[0, \"1\\n1\\n[1]\", \"\"]",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: length/1\\nError: Duplicate function definition: list/0\"]",
+   "cand": "[0, \"1\", \"Error: Duplicate function definition: length/1\\nError: Duplicate function definition: list/0\"]"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-range-then-range2",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n0\", \"Error: Duplicate function definition: range/3\"]",
+   "pin": "[0, \"1\\n0\", \"Error: Duplicate function definition: range/3\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: range/3\\nError: Duplicate function definition: list/0\"]",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-head-then-length",
+  "source": "head(a, b) = 0; 1\ncount([1])\nlength([1, 2])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n2\", \"Error: Duplicate function definition: head/2\"]",
+   "pin": "[0, \"1\\n2\", \"Error: Duplicate function definition: head/2\"]",
+   "cpp4": "[0, \"1\\n1\\n2\", \"\"]",
+   "f9b": "[0, \"1\\n2\", \"Error: Duplicate function definition: head/2\"]",
+   "cand": "[0, \"1\\n2\", \"Error: Duplicate function definition: head/2\"]"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-head-then-map",
+  "source": "head(a, b) = 0; 1\ncount([1])\nmap((x) -> x, [1])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: head/2\"]",
+   "pin": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: head/2\"]",
+   "cpp4": "[0, \"1\\n1\\n[1]\", \"\"]",
+   "f9b": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: head/2\"]",
+   "cand": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: head/2\"]"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-head-then-count",
+  "source": "head(a, b) = 0; 1\ncount([1])\ncount([1, 2])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n2\", \"Error: Duplicate function definition: head/2\"]",
+   "pin": "[0, \"1\\n2\", \"Error: Duplicate function definition: head/2\"]",
+   "cpp4": "[0, \"1\\n1\\n2\", \"\"]",
+   "f9b": "[0, \"1\\n2\", \"Error: Duplicate function definition: head/2\"]",
+   "cand": "[0, \"1\\n2\", \"Error: Duplicate function definition: head/2\"]"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-drop-then-range",
+  "source": "drop(a, b) = 0; 1\ncount([1])\nrange(1, 3)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\", \"Error: Duplicate function definition: drop/2\\nError: Duplicate function definition: list/0\"]",
+   "pin": "[0, \"1\", \"Error: Duplicate function definition: drop/2\\nError: Duplicate function definition: list/0\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: drop/2\\nError: Duplicate function definition: list/0\"]",
+   "cand": "[0, \"1\", \"Error: Duplicate function definition: drop/2\\nError: Duplicate function definition: list/0\"]"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-drop-then-head",
+  "source": "drop(a, b) = 0; 1\ncount([1])\nhead([1, 2])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: drop/2\"]",
+   "pin": "[0, \"1\\n[1]\", \"Error: Duplicate function definition: drop/2\"]",
+   "cpp4": "unsupported",
+   "f9b": "unsupported",
+   "cand": "unsupported"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-reduce-user",
+  "source": "reduce(a, b, c) = 7; 1\ncount([1])\nreduce(1, 2, 3)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n7\", \"Error: Duplicate function definition: reduce/3\"]",
+   "pin": "[0, \"1\\n7\", \"Error: Duplicate function definition: reduce/3\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\\n7\", \"Error: Duplicate function definition: reduce/3\"]",
+   "cand": "[0, \"1\\n7\", \"Error: Duplicate function definition: reduce/3\"]"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-map-user",
+  "source": "map(f, xs) = 7; 1\ncount([1])\nmap(1, 2)",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n7\", \"Error: Duplicate function definition: map/2\"]",
+   "pin": "[0, \"1\\n7\", \"Error: Duplicate function definition: map/2\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\\n7\", \"Error: Duplicate function definition: map/2\"]",
+   "cand": "[0, \"1\\n7\", \"Error: Duplicate function definition: map/2\"]"
+  }
+ },
+ {
+  "id": "ugfail:ug-fail-map-user-then-length",
+  "source": "map(f, xs) = 7; 1\ncount([1])\nlength([1])",
+  "mode": "repl",
+  "results": {
+   "py": "[0, \"1\\n1\", \"Error: Duplicate function definition: map/2\"]",
+   "pin": "[0, \"1\\n1\", \"Error: Duplicate function definition: map/2\"]",
+   "cpp4": "[0, \"1\\n1\", \"Error: Duplicate function definition: map/2\"]",
+   "f9b": "[0, \"1\\n1\", \"Error: Duplicate function definition: map/2\"]",
+   "cand": "[0, \"1\\n1\", \"Error: Duplicate function definition: map/2\"]"
+  }
+ }
+]

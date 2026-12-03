@@ -1,0 +1,23 @@
+terminate called after throwing an instance of 'std::system_error'
+  what():  Resource deadlock avoided
+Filters: R25 a Cell callback may release the session that binds its cell
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+genia-adapter-tests is a Catch v2.13.10 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+R25 a Cell callback may release the session that binds its cell
+-------------------------------------------------------------------------------
+/home/user/rev/negctl/tests/test_r25_hardening.cpp:119
+...............................................................................
+
+/home/user/rev/negctl/tests/test_r25_hardening.cpp:119: FAILED:
+  {Unknown expression after the reported line}
+due to a fatal error condition:
+  SIGABRT - Abort (abnormal termination) signal
+
+===============================================================================
+test cases:  1 |  0 passed | 1 failed
+assertions: 11 | 10 passed | 1 failed
+

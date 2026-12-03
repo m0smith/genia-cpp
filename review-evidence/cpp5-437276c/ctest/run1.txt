@@ -1,0 +1,38 @@
+Internal ctest changing into directory: /home/user/rev/build-437276c
+Test project /home/user/rev/build-437276c
+      Start  1: genia-slice-c-acceptance-check
+      Start  2: genia-adapter-tests
+      Start  3: genia-cpp3-superseded-map-get-miss
+ 1/16 Test  #1: genia-slice-c-acceptance-check .......   Passed    0.02 sec
+      Start  4: genia-cpp5-superseded-lambda-arity
+ 2/16 Test  #3: genia-cpp3-superseded-map-get-miss ...   Passed    0.01 sec
+      Start  5: genia-header-capture-check
+ 3/16 Test  #4: genia-cpp5-superseded-lambda-arity ...   Passed    0.01 sec
+      Start  6: genia-quiescence-check
+ 4/16 Test  #5: genia-header-capture-check ...........   Passed    0.00 sec
+      Start  7: genia-host-repairs-check
+ 5/16 Test  #7: genia-host-repairs-check .............   Passed    0.02 sec
+      Start  8: genia-parser-depth-check
+ 6/16 Test  #8: genia-parser-depth-check .............   Passed    0.01 sec
+      Start  9: genia-source-comments-check
+ 7/16 Test  #9: genia-source-comments-check ..........   Passed    0.00 sec
+      Start 10: genia-model-b-slice-a-check
+ 8/16 Test #10: genia-model-b-slice-a-check ..........   Passed    0.00 sec
+      Start 11: genia-model-b-malformed-ir-check
+ 9/16 Test #11: genia-model-b-malformed-ir-check .....   Passed    0.01 sec
+      Start 12: genia-none-dispatch-check
+10/16 Test  #6: genia-quiescence-check ...............   Passed    0.05 sec
+      Start 13: genia-symbol-check
+11/16 Test #12: genia-none-dispatch-check ............   Passed    0.01 sec
+      Start 14: genia-cpp3-check
+12/16 Test #13: genia-symbol-check ...................   Passed    0.01 sec
+      Start 15: genia-sheet-check
+13/16 Test #15: genia-sheet-check ....................   Passed    0.01 sec
+      Start 16: genia-cpp5-concurrency-check
+14/16 Test #14: genia-cpp3-check .....................   Passed    0.26 sec
+15/16 Test #16: genia-cpp5-concurrency-check .........   Passed    0.48 sec
+16/16 Test  #2: genia-adapter-tests ..................   Passed    1.38 sec
+
+100% tests passed, 0 tests failed out of 16
+
+Total Test time (real) =   1.40 sec

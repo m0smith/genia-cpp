@@ -1,0 +1,11 @@
+cpp4: programs=521 match=51 unsupported=198 diverge=272 regressed=0 reachable=0 changed=0
+ordered CHANGED length scalar-failed-load:length([1])
+ordered CHANGED length_acc scalar-failed-load:length([1])
+ordered CHANGED filter scalar-failed-load:filter((x) -> true, [1])
+ordered CHANGED filter_acc scalar-failed-load:filter((x) -> true, [1])
+ordered: programs=521 match=474 unsupported=43 diverge=4 regressed=0 reachable=0 changed=4
+final CHANGED length scalar-failed-load:length([1])
+final CHANGED length_acc scalar-failed-load:length([1])
+final CHANGED filter scalar-failed-load:filter((x) -> true, [1])
+final CHANGED filter_acc scalar-failed-load:filter((x) -> true, [1])
+final: programs=521 match=474 unsupported=43 diverge=4 regressed=0 reachable=0 changed=4

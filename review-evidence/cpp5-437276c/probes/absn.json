@@ -1,0 +1,11 @@
+[
+{"id":"a1","mode":"repl","source":"append(a, b) = 0; 1\ncount([1])\nappend(none)"},
+{"id":"a2","mode":"repl","source":"f(a, b) = 0; 1\nf(none)"},
+{"id":"a3","mode":"repl","source":"none"},
+{"id":"a4","mode":"repl","source":"append(a, b) = 0; 1\nappend(none)"},
+{"id":"a5","mode":"eval","source":"append(a, b) = 0\nx = count([1])"},
+{"id":"a6","mode":"repl","source":"append(a, b) = 0; 1\ncount([1])\nappend(none, 1, 2)"},
+{"id":"a7","mode":"repl","source":"append(a, b) = 0; 1\ncount([1])\nappend(1, 2, 3)"},
+{"id":"a8","mode":"repl","source":"head(a, b) = 0; 1\ncount([1])\nhead(none)"},
+{"id":"a9","mode":"repl","source":"length(a, b) = 0; 1\ncount([1])\nlength(none)"}
+]

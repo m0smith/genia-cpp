@@ -1,0 +1,215 @@
+### fx:append1-call0  cpp4:n/a cand:U
+    src : 'append(a) = 0; 1\ncount([1])\nappend()' [repl]
+    py  : [0, "1\n[]", "Error: Duplicate function definition: append/1"]
+    cpp4: n/a
+    cand: unsupported
+### fx:append2-call0  cpp4:n/a cand:U
+    src : 'append(a, b) = 0; 1\ncount([1])\nappend()' [repl]
+    py  : [0, "1\n[]", "Error: Duplicate function definition: append/2"]
+    cpp4: n/a
+    cand: unsupported
+### fx:append2-call1  cpp4:n/a cand:U
+    src : 'append(a, b) = 0; 1\ncount([1])\nappend([1])' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: append/2"]
+    cpp4: n/a
+    cand: unsupported
+### fx:head2-call1  cpp4:n/a cand:U
+    src : 'head(a, b) = 0; 1\ncount([1])\nhead([1, 2])' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: head/2"]
+    cpp4: n/a
+    cand: unsupported
+### fx:range2-call1  cpp4:n/a cand:M
+    src : 'range(a, b) = 0; 1\ncount([1])\nrange(3)' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: range/2\nError: Duplicate function definition: list/0"]
+    cpp4: n/a
+### fx:range3-call1  cpp4:n/a cand:U
+    src : 'range(a, b, c) = 0; 1\ncount([1])\nrange(3)' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: range/3"]
+    cpp4: n/a
+    cand: unsupported
+### fx:range3-call2  cpp4:n/a cand:U
+    src : 'range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3)' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: range/3"]
+    cpp4: n/a
+    cand: unsupported
+### fx:range3-call3-user  cpp4:n/a cand:M
+    src : 'range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3, 1)' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: range/3"]
+    cpp4: n/a
+### fx:append2-pipe  cpp4:n/a cand:U
+    src : 'append(a, b) = 0; 1\ncount([1])\n[1] |> append' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: append/2"]
+    cpp4: n/a
+    cand: unsupported
+### fx:head2-alias  cpp4:n/a cand:U
+    src : 'head(a, b) = 0; 1\ncount([1])\nh = head; h([1, 2])' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: head/2"]
+    cpp4: n/a
+    cand: unsupported
+### fx:ug-fail-length-acc-user  cpp4:n/a cand:U
+    src : 'length(a, b) = 5; length_acc(a, b) = 0; 1\ncount([1])\nlength([1, 2])' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: length_acc/2"]
+    cpp4: n/a
+    cand: unsupported
+### fx:ug-fail-length-acc-user2  cpp4:n/a cand:M
+    src : 'length(a, b) = 5; length_acc(a, b) = 0; 1\ncount([1])\nlength(1, 2)' [repl]
+    py  : [0, "1\n5", "Error: Duplicate function definition: length_acc/2"]
+    cpp4: n/a
+### fx:ug-fail-head-user2  cpp4:n/a cand:M
+    src : 'head(a, b) = 0; 1\ncount([1])\nhead(1, 2)' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: head/2"]
+    cpp4: n/a
+### fx:ug-ok-head3  cpp4:n/a cand:U
+    src : 'head(a, b, c) = 0; 1\ncount([1])\nhead([1, 2])' [repl]
+    py  : [0, "1\n1\n[1]", ""]
+    cpp4: n/a
+    cand: unsupported
+### fx:ug-fail-length-then-count  cpp4:n/a cand:M
+    src : 'length(xs) = 5; 1\ncount([1])\ncount([1])' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: length/1\nError: Duplicate function definition: list/0"]
+    cpp4: n/a
+### fx:range2-call1-decimal  cpp4:n/a cand:M
+    src : 'range(a, b) = 0; 1\ncount([1])\nrange(3.0)' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: range/2\nError: Duplicate function definition: list/0"]
+    cpp4: n/a
+### fx:range2-call1-boolean  cpp4:n/a cand:M
+    src : 'range(a, b) = 0; 1\ncount([1])\nrange(true)' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: range/2\nError: Duplicate function definition: list/0"]
+    cpp4: n/a
+### fx:range2-call1-float  cpp4:n/a cand:U
+    src : 'range(a, b) = 0; 1\ncount([1])\nrange(float64(3))' [repl]
+    py  : [0, "1\nnone(\"type-error\", {source: \"-\", left: \"float\", right: \"int\"})", "Error: Duplicate function definition: range/2"]
+    cpp4: n/a
+    cand: unsupported
+### fx:range2-call1-string  cpp4:n/a cand:U
+    src : 'range(a, b) = 0; 1\ncount([1])\nrange("x")' [repl]
+    py  : [0, "1\nnone(\"type-error\", {source: \"-\", left: \"string\", right: \"int\"})", "Error: Duplicate function definition: range/2"]
+    cpp4: n/a
+    cand: unsupported
+### fx:range2-call1-absence  cpp4:n/a cand:M
+    src : 'range(a, b) = 0; 1\ncount([1])\nrange(none("x"))' [repl]
+    py  : [0, "1\nnone(\"x\")", "Error: Duplicate function definition: range/2"]
+    cpp4: n/a
+### ind:append2-call3-genuine  cpp4:n/a cand:M
+    src : 'append(a, b) = 0; 1\ncount([1])\nappend(1, 2, 3)' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: append/2\nError: Duplicate function definition: list/0"]
+    cpp4: n/a
+### ind:append2-apply-raw  cpp4:n/a cand:U
+    src : 'append(a, b) = 0; 1\ncount([1])\napply_raw(append, [[1]])' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: append/2"]
+    cpp4: n/a
+    cand: unsupported
+### ind:append2-callback  cpp4:n/a cand:U
+    src : 'append(a, b) = 0; 1\ncount([1])\ng(f) = f([1]); g(append)' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: append/2"]
+    cpp4: n/a
+    cand: unsupported
+### ind:append2-callback2  cpp4:n/a cand:M
+    src : 'append(a, b) = 0; 1\ncount([1])\ng(f) = f([1], [2]); g(append)' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: append/2"]
+    cpp4: n/a
+### ind:append2-call2-ok  cpp4:n/a cand:M
+    src : 'append(a, b) = 0; 1\ncount([1])\nappend(1, 2)' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: append/2"]
+    cpp4: n/a
+### ind:append2-absence  cpp4:n/a cand:W
+    src : 'append(a, b) = 0; 1\ncount([1])\nappend(none)' [repl]
+    py  : [0, "1\nnone(\"nil\")", "Error: Duplicate function definition: append/2"]
+    cpp4: n/a
+    cand: [0, "1", "Error: Duplicate function definition: append/2"]
+### ind:append2-extend3-call0  cpp4:n/a cand:U
+    src : 'append(a, b) = 0; 1\ncount([1])\nappend(a, b, c) = 9; 1\nappend()' [repl]
+    py  : [0, "1\n1\n[]", "Error: Duplicate function definition: append/2"]
+    cpp4: n/a
+    cand: unsupported
+### ind:append2-declare0  cpp4:n/a cand:U
+    src : 'append(a, b) = 0; 1\ncount([1])\nappend() = 5; 1\nappend()' [repl]
+    py  : [0, "1\n[]", "Error: Duplicate function definition: append/2\nError: Duplicate function definition: append/0"]
+    cpp4: n/a
+    cand: unsupported
+### ind:append2-rebind-scalar  cpp4:n/a cand:U
+    src : 'append(a, b) = 0; 1\ncount([1])\nappend = 3\nappend()' [repl]
+    py  : [0, "1\n3", "Error: Duplicate function definition: append/2\nError: pipeline stage expected a callable value, received int"]
+    cpp4: n/a
+    cand: unsupported
+### ind:append2-second-trigger  cpp4:n/a cand:U
+    src : 'append(a, b) = 0; 1\ncount([1])\nfirst([4, 5])' [repl]
+    py  : [0, "1\nsome(4)", "Error: Duplicate function definition: append/2"]
+    cpp4: n/a
+    cand: unsupported
+### ind:append2-retrigger-count  cpp4:n/a cand:M
+    src : 'append(a, b) = 0; 1\ncount([1])\ncount([1])' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: append/2\nError: Duplicate function definition: list/0"]
+    cpp4: n/a
+### ind:head2-pipe  cpp4:n/a cand:U
+    src : 'head(a, b) = 0; 1\ncount([1])\n[1, 2] |> head' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: head/2"]
+    cpp4: n/a
+    cand: unsupported
+### ind:head2-apply-raw  cpp4:n/a cand:U
+    src : 'head(a, b) = 0; 1\ncount([1])\napply_raw(head, [[1, 2]])' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: head/2"]
+    cpp4: n/a
+    cand: unsupported
+### ind:range2-call1-int  cpp4:n/a cand:M
+    src : 'range(a, b) = 0; 1\ncount([1])\nrange(3)' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: range/2\nError: Duplicate function definition: list/0"]
+    cpp4: n/a
+### ind:range2-call3  cpp4:n/a cand:M
+    src : 'range(a, b) = 0; 1\ncount([1])\nrange(0, 3, 1)' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: range/2\nError: Duplicate function definition: list/0"]
+    cpp4: n/a
+### ind:range2-pipe  cpp4:n/a cand:U
+    src : 'range(a, b) = 0; 1\ncount([1])\n3 |> range' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: range/2\nError: pipeline stage 1 failed in Value mode at range [<memory>:1]: stage received int; Duplicate function definition: list/0"]
+    cpp4: n/a
+    cand: unsupported
+### ind:range1-user-call3  cpp4:n/a cand:M
+    src : 'range(a) = 0; 1\ncount([1])\nrange(0, 3, 1)' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: range/1\nError: Duplicate function definition: list/0"]
+    cpp4: n/a
+### ind:range1-user-call1  cpp4:n/a cand:M
+    src : 'range(a) = 0; 1\ncount([1])\nrange(3)' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: range/1"]
+    cpp4: n/a
+### ind:length2-length1  cpp4:n/a cand:U
+    src : 'length(a, b) = 5; 1\ncount([1])\nlength([1, 2])' [repl]
+    py  : [0, "1\n1\n2", ""]
+    cpp4: n/a
+    cand: unsupported
+### ind:take3-take2  cpp4:n/a cand:U
+    src : 'take(a, b, c) = 0; 1\ncount([1])\ntake(1, [1, 2])' [repl]
+    py  : [0, "1\n1\n[1]", ""]
+    cpp4: n/a
+    cand: unsupported
+### ind:nth3-nth2  cpp4:n/a cand:U
+    src : 'nth(a, b, c) = 0; 1\ncount([1])\nnth(0, [5])' [repl]
+    py  : [0, "1\n1\nsome(5)", ""]
+    cpp4: n/a
+    cand: unsupported
+### ind:ctrl-no-user-append  cpp4:n/a cand:U
+    src : 'count([1])\nappend()\nrange(3)\nhead([1, 2])' [repl]
+    py  : [0, "1\n[]\n[0, 1, 2]\n[1]", ""]
+    cpp4: n/a
+    cand: unsupported
+### ind:ctrl-user-ok-load  cpp4:n/a cand:U
+    src : 'append(a, b, c) = 0; 1\nappend([1], [2])' [repl]
+    py  : [0, "1\n[1, 2]", ""]
+    cpp4: n/a
+    cand: unsupported
+### ind:eval-append2-count  cpp4:n/a cand:M
+    src : 'append(a, b) = 0; count([1])' [eval]
+    py  : [1, "", "Error: Duplicate function definition: append/2\n"]
+    cpp4: n/a
+### ind:eval-append2-then-call  cpp4:n/a cand:M
+    src : 'append(a, b) = 0\nr = append(1, 2)\nr' [eval]
+    py  : [0, "0\n", ""]
+    cpp4: n/a
+### ind:reduce-user-arity  cpp4:n/a cand:M
+    src : 'reduce(a) = 0; 1\ncount([1])\nreduce((a, b) -> a + b, 0, [1, 2])' [repl]
+    py  : [0, "1\n1\n3", ""]
+    cpp4: n/a
+### ind:map-user-arity1  cpp4:n/a cand:M
+    src : 'map(a) = 0; 1\nmap((x) -> x + 1, [1])\nmap(5)' [repl]
+    py  : [0, "1\n[2]\n0", ""]
+    cpp4: n/a

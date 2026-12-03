@@ -1,0 +1,11 @@
+cases 4569 fresh cols ['provider', 'pin', 'cpp4', 'ordered', 'final'] hist cols ['python', 'pin', 'cpp4', 'reviewed', 'candidate', 'ordered']
+reuse-check fresh provider vs hist python: 0 differences []
+reuse-check fresh pin vs hist pin: 0 differences []
+reuse-check fresh cpp4 vs hist cpp4: 0 differences []
+reuse-check fresh ordered vs hist ordered: 0 differences []
+final vs cpp4: lost=0 gained=1459 to_unsupported=0 from_unsupported=1439 new_wrong=8 wrong_changed=0
+final vs 41c73db: lost=0 gained=35 to_unsupported=13 from_unsupported=3 new_wrong=0 wrong_changed=0
+final vs 8b763b4: lost=0 gained=25 to_unsupported=0 from_unsupported=0 new_wrong=0 wrong_changed=0
+final vs f9bdf36: lost=0 gained=0 to_unsupported=0 from_unsupported=0 new_wrong=0 wrong_changed=0
+final totals Counter({'match': 2757, 'unsupported': 1784, 'wrong': 28})
+provider!=pin 9

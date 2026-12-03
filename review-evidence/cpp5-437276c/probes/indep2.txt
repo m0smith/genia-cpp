@@ -1,0 +1,83 @@
+### pi-assign-then-math  cpp4:U f9b:M cand:M
+    src : 'pi = 3; inc(1); pi' [eval]
+    py  : [0, "3\n", ""]
+    cpp4: unsupported
+### pi-fn-assign-then-math  cpp4:U f9b:M cand:M
+    src : 'f() = { pi = 5; 0 }; f(); inc(1); pi' [eval]
+    py  : [0, "5\n", ""]
+    cpp4: unsupported
+### multi-unit-loads  cpp4:U f9b:M cand:M
+    src : 'a = inc(1); b = count([1]); v = validate_each([], (x) -> some(x)); [a, b, dec(3)]' [eval]
+    py  : [0, "[2, 1, 2]\n", ""]
+    cpp4: unsupported
+### flow-map  cpp4:M f9b:M cand:M
+    src : 'lines(["a", "b"]) |> map((x) -> upper(x)) |> collect' [eval]
+    py  : [0, "[\"A\", \"B\"]\n", ""]
+### flow-count-after  cpp4:M f9b:M cand:M
+    src : 'lines(["a"]) |> map((x) -> x) |> collect; count([1, 2])' [eval]
+    py  : [0, "2\n", ""]
+### alias-apply-raw  cpp4:M f9b:M cand:M
+    src : 'g = count; apply_raw(g, [[1, 2]])' [eval]
+    py  : [0, "2\n", ""]
+### local-shadow  cpp4:U f9b:U cand:U
+    src : 'f() = { count(x) = 9; count(1) }; f()' [eval]
+    py  : [1, "", "Error: Assignment target must be a simple name\n"]
+    cpp4: unsupported
+    f9b : unsupported
+    cand: unsupported
+### root-extend-after-load  cpp4:M f9b:M cand:M
+    src : 'count([1]); count(a, b) = 5; count(1, 2)' [eval]
+    py  : [0, "5\n", ""]
+### root-native-dup-after-load  cpp4:W f9b:M cand:M
+    src : 'count([1]); length(x) = 1; 0' [eval]
+    py  : [1, "", "Error: Duplicate function definition: length/1\n"]
+    cpp4: [0, "0\n", ""]
+### range-after-load  cpp4:U f9b:U cand:U
+    src : 'count([1]); range(3)' [eval]
+    py  : [0, "[0, 1, 2]\n", ""]
+    cpp4: unsupported
+    f9b : unsupported
+    cand: unsupported
+### sum-after-inc  cpp4:U f9b:M cand:M
+    src : 'inc(1); sum([1, 2])' [eval]
+    py  : [0, "3\n", ""]
+    cpp4: unsupported
+### map-keys-pipe  cpp4:M f9b:M cand:M
+    src : 'map_put(map_new(), "a", 1) |> map_keys' [eval]
+    py  : [0, "[\"a\"]\n", ""]
+### map-values-callback  cpp4:M f9b:M cand:M
+    src : 'g(f) = f(map_put(map_new(), "a", 1)); g(map_values)' [eval]
+    py  : [0, "[1]\n", ""]
+### user-map-then-keys  cpp4:W f9b:M cand:M
+    src : 'map(f, xs) = 7; map_keys(map_new())' [eval]
+    py  : [0, "7\n", ""]
+    cpp4: [1, "", "Error: Duplicate function definition: map/2\n"]
+### repl-loads  cpp4:U f9b:M cand:M
+    src : 'inc(1)\ncount([1, 2])\nvalidate_each([], (x) -> some(x))\nreduce((a, b) -> a + b, 0, [1, 2])' [repl]
+    py  : [0, "2\n2\n[]\n3", ""]
+    cpp4: unsupported
+### repl-failed-list-recover  cpp4:W f9b:M cand:M
+    src : 'count = 0\nlength([1])\ncount' [repl]
+    py  : [0, "0\n0", "Error: Cannot define function count/1: name already bound to non-function value"]
+    cpp4: [0, "0\n1\n0", ""]
+### reduce-callback-uses-unit  cpp4:U f9b:M cand:M
+    src : 'reduce((a, b) -> a + inc(b), 0, [1, 2])' [eval]
+    py  : [0, "5\n", ""]
+    cpp4: unsupported
+### closure-captures-loaded  cpp4:M f9b:M cand:M
+    src : 'h = (x) -> count(x); h([1, 2, 3])' [eval]
+    py  : [0, "3\n", ""]
+### assign-nearest-root-loaded  cpp4:U f9b:M cand:M
+    src : 'count([1]); f() = { count = 3; 0 }; f(); count' [eval]
+    py  : [0, "3\n", ""]
+    cpp4: unsupported
+### open-fn-unaffected  cpp4:M f9b:M cand:M
+    src : 'open g(1) = "one"\ng(2) = "two"\ng(2)' [eval]
+    py  : [0, "\"two\"\n", ""]
+### cell-basic  cpp4:M f9b:M cand:M
+    src : 'c = cell(1); cell_send(c, (s) -> inc(s)); 0' [eval]
+    py  : [0, "0\n", ""]
+### validate-field  cpp4:U f9b:M cand:M
+    src : 'validate_field("a", map_put(map_new(), "a", 1), (v) -> some(v), "bad")' [eval]
+    py  : [1, "", "Error: validate_field expected a record map, received string\n"]
+    cpp4: unsupported

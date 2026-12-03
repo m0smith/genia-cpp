@@ -1,0 +1,1031 @@
+[
+ {
+  "id": "prior:b1-dec",
+  "source": "inc(1)\ndec(x) = x - 10\ndec(5)"
+ },
+ {
+  "id": "prior:b1-abs",
+  "source": "print(inc(1))\nabs(x) = 99\nabs(5)"
+ },
+ {
+  "id": "prior:b1-abs_impl-before",
+  "source": "abs_impl(x) = 7\nabs(0 - 3)"
+ },
+ {
+  "id": "prior:b1-sum_reduce-after",
+  "source": "sum([1])\nsum_reduce(a,b,c) = 1\n0"
+ },
+ {
+  "id": "prior:b1-private-abs_impl-call",
+  "source": "inc(1)\nabs_impl(0 - 4)"
+ },
+ {
+  "id": "prior:b1-mod-after",
+  "source": "dec(1)\nmod(a, b) = 1\n0"
+ },
+ {
+  "id": "prior:b2-vf",
+  "source": "validate_field(a, b, c, d) = 42\nvalidate_field(1, 2, 3, 4)"
+ },
+ {
+  "id": "prior:b2-ve",
+  "source": "validate_each(a, b) = 42\nvalidate_each(1, 2)"
+ },
+ {
+  "id": "prior:b2-vf-after",
+  "source": "validate_each([], (x) -> some(x))\nvalidate_field(a, b, c, d) = 42\n0"
+ },
+ {
+  "id": "prior:b3-test-meta",
+  "source": "@meta ({m: print(\"sentinel\")})\ntest(x) =: x"
+ },
+ {
+  "id": "prior:b3-test",
+  "source": "test(x) =: x"
+ },
+ {
+  "id": "prior:b3-print-closed",
+  "source": "print(x) =: x"
+ },
+ {
+  "id": "prior:b3-inc-meta",
+  "source": "@meta ({m: print(\"sentinel\")})\ninc(x) =: x"
+ },
+ {
+  "id": "prior:b3-column-meta",
+  "source": "@meta ({m: print(\"s\")})\n@meta ({n: print(\"t\")})\ncolumn(x) =: x"
+ },
+ {
+  "id": "prior:b3-sheet-after-output",
+  "source": "print(1)\n@meta ({m: print(\"s\")})\nsheet(x) =: x"
+ },
+ {
+  "id": "prior:b3-map2-closed",
+  "source": "map2(a,b,c) =: a"
+ },
+ {
+  "id": "prior:b3-validate_field-closed",
+  "source": "validate_field(a,b,c,d) =: a"
+ },
+ {
+  "id": "prior:b3-inner_join-closed",
+  "source": "inner_join(a) =: a"
+ },
+ {
+  "id": "prior:b3-count-closed",
+  "source": "count(x) =: x"
+ },
+ {
+  "id": "prior:b3-pi-closed",
+  "source": "pi(x) =: x"
+ },
+ {
+  "id": "prior:b3-map_acc-closed",
+  "source": "map_acc(a,b,c) =: a"
+ },
+ {
+  "id": "prior:n1-count",
+  "source": "f() = { count = (xs) -> 99; count([1]) }; [f(), count([1, 2])]"
+ },
+ {
+  "id": "prior:n1-reduce",
+  "source": "f() = { reduce = (a, b, c) -> 99; reduce(0, 0, 0) }; [f(), reduce((a, x) -> a + x, 0, [1, 2])]"
+ },
+ {
+  "id": "prior:n1-map",
+  "source": "f() = { map = (g, xs) -> 99; map(0, 0) }; [f(), map((x) -> x, [1])]"
+ },
+ {
+  "id": "prior:n1-map_acc",
+  "source": "f() = { map_acc = 1; map_acc }; [f(), map_acc]"
+ },
+ {
+  "id": "prior:n1-tally",
+  "source": "tally(xs) = { count = 0; count = count + 1; count }; tally([1]); count([4, 5])"
+ },
+ {
+  "id": "prior:n1-f-len",
+  "source": "f(xs) = { count = 0; count = count + length(xs); count }; [f([1, 2, 3]), count([4, 5])]"
+ },
+ {
+  "id": "prior:n1-map-new",
+  "source": "f() = { map = map_new(); map }; f(); map((x) -> x + 1, [1, 2])"
+ },
+ {
+  "id": "prior:n1-map_acc-0",
+  "source": "f() = { map_acc = 1; 0 }; f(); map((x) -> x, [1, 2])"
+ },
+ {
+  "id": "prior:n1-after-load-map",
+  "source": "map((x) -> x, [1]); f() = { map = (g, xs) -> 5; 0 }; f(); map((x) -> x, [1])"
+ },
+ {
+  "id": "prior:n1-after-load-count",
+  "source": "count([1]); f() = { count = 1; 0 }; f(); count"
+ },
+ {
+  "id": "prior:n1-after-load-reduce",
+  "source": "reduce((a,b)->a, 0, [1]); f() = { reduce = 3; 0 }; f(); reduce"
+ },
+ {
+  "id": "prior:n2-pi",
+  "source": "f() = { pi = 3; pi }; [f(), inc(1), pi == 3]"
+ },
+ {
+  "id": "prior:n2-pi2",
+  "source": "f() = { pi = 1; 0 }; f(); inc(1); pi"
+ },
+ {
+  "id": "prior:n2-pi-top-before",
+  "source": "pi = 3; inc(1); pi"
+ },
+ {
+  "id": "prior:n2-pi-top-after",
+  "source": "inc(1); pi = 3; pi"
+ },
+ {
+  "id": "prior:n2-pi-plain",
+  "source": "pi"
+ },
+ {
+  "id": "prior:lex-bump",
+  "source": "bump(v) = { total = total + v; v }; total = 0; map(bump, [1, 2, 3]); total"
+ },
+ {
+  "id": "prior:lex-h",
+  "source": "h(x) = x; f() = { h = 9; 0 }; f(); h(y) = y"
+ },
+ {
+  "id": "prior:lex-param",
+  "source": "g(x) = { x = x + 1; x }; x = 10; [g(1), x]"
+ },
+ {
+  "id": "prior:lex-capture",
+  "source": "mk() = { n = 0; inc2 = () -> { n = n + 1; n }; inc2 }; c = mk(); c(); c()"
+ },
+ {
+  "id": "prior:lex-no-dynamic",
+  "source": "f() = y; g() = { y = 2; f() }; y = 1; g()"
+ },
+ {
+  "id": "prior:lex-two-instances",
+  "source": "mk() = { n = 0; () -> { n = n + 1; n } }; a = mk(); b = mk(); a(); a(); [a(), b()]"
+ },
+ {
+  "id": "prior:lex-print-rebind",
+  "source": "f() = { print = 1; 0 }; f(); print"
+ },
+ {
+  "id": "prior:lex-inc-after-load",
+  "source": "inc(1); f() = { inc = (x) -> 100; inc(2) }; [f(), inc(2)]"
+ },
+ {
+  "id": "prior:lex-root-after-def",
+  "source": "f() = { z = z + 1; z }; z = 1; [f(), z]"
+ },
+ {
+  "id": "prior:debt-execproc",
+  "source": "f() = { _execution_process = 1; 0 }; f(); _execution_process"
+ },
+ {
+  "id": "prior:debt-apply_raw",
+  "source": "f() = { apply_raw = 1; apply_raw }; f(); count([1, 2])"
+ },
+ {
+  "id": "prior:debt-count-decl",
+  "source": "count(xs) = 42\ncount([1])"
+ },
+ {
+  "id": "prior:debt-reduce-decl",
+  "source": "reduce(f, a, x) = 42\nreduce(1,2,3)"
+ },
+ {
+  "id": "prior:debt-map2-override",
+  "source": "map2(f, a, b) = 42\nmap2(1, 2, 3)"
+ },
+ {
+  "id": "prior:debt-cv-override",
+  "source": "collect_validated(x) = 42\ncollect_validated(1)"
+ },
+ {
+  "id": "prior:debt-length-scalar",
+  "source": "length = 0; length([1])"
+ },
+ {
+  "id": "prior:debt-decl-over-value",
+  "source": "x = 1; x(a) = 2; x(3)"
+ },
+ {
+  "id": "prior:debt-user-length-count",
+  "source": "length(xs) = 99; count([1]); length([1])"
+ },
+ {
+  "id": "review3:r-mk-declare-map",
+  "source": "map_keys(map_new()); map(x,y) = 99; 0"
+ },
+ {
+  "id": "review3:r-mk-map_acc",
+  "source": "map_keys(map_new()); map_acc((x) -> x, [], [])"
+ },
+ {
+  "id": "review3:r-mv-map_acc",
+  "source": "map_values(map_new()); map_acc((x) -> x, [], [])"
+ },
+ {
+  "id": "review3:r-mk-count-local",
+  "source": "f() = { count = (x) -> 9; 0 }; map_keys(map_new()); f(); count([])"
+ },
+ {
+  "id": "review3:r-mk-alias",
+  "source": "k = map_keys; k(map_new()); map_acc((x) -> x, [], [])"
+ },
+ {
+  "id": "review3:r-mk-pipe",
+  "source": "map_new() |> map_keys; map(x, y) = 99; 0"
+ },
+ {
+  "id": "review3:r-mk-apply_raw",
+  "source": "apply_raw(map_keys, [map_new()]); map(x, y) = 99; 0"
+ },
+ {
+  "id": "review3:r-mk-callback",
+  "source": "g(f) = f(map_new()); g(map_keys); map_acc((x) -> x, [], [])"
+ },
+ {
+  "id": "review3:r-mk-length-between",
+  "source": "map_keys(map_new()); length([1]); map_acc((x) -> x, [], [])"
+ },
+ {
+  "id": "review3:r-mk-assign-count",
+  "source": "map_keys(map_new()); f() = { count = 5; 0 }; f(); count"
+ },
+ {
+  "id": "review3:r-repl-mk",
+  "mode": "repl",
+  "source": "map_keys(map_new())\nmap(x, y) = 99\n0"
+ },
+ {
+  "id": "review3:r-repl-failed-list",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nlength([])"
+ },
+ {
+  "id": "review3:r-repl-failed-list-first",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nfirst([1])"
+ },
+ {
+  "id": "review3:r-repl-failed-list-find",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nfind_opt((x) -> true, [1])"
+ },
+ {
+  "id": "review3:r-repl-failed-list-reduce",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nreduce((a, b) -> a + b, 0, [1, 2])"
+ },
+ {
+  "id": "review3:r-repl-failed-list-map_acc",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nmap_acc((x) -> x, [], [])"
+ },
+ {
+  "id": "review3:r-repl-failed-list-arity",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nreduce((a, b) -> a, 0)"
+ },
+ {
+  "id": "scope:lam0-parse",
+  "source": "((x) -> x + 1)(2)",
+  "mode": "parse"
+ },
+ {
+  "id": "scope:lam0-lower",
+  "source": "((x) -> x + 1)(2)",
+  "mode": "lower"
+ },
+ {
+  "id": "scope:lam0-eval",
+  "source": "((x) -> x + 1)(2)"
+ },
+ {
+  "id": "scope:lam1-parse",
+  "source": "k = 5; ((x) -> x + k)(1)",
+  "mode": "parse"
+ },
+ {
+  "id": "scope:lam1-lower",
+  "source": "k = 5; ((x) -> x + k)(1)",
+  "mode": "lower"
+ },
+ {
+  "id": "scope:lam1-eval",
+  "source": "k = 5; ((x) -> x + k)(1)"
+ },
+ {
+  "id": "scope:lam2-parse",
+  "source": "((a, b) -> a * b)(3, 4)",
+  "mode": "parse"
+ },
+ {
+  "id": "scope:lam2-lower",
+  "source": "((a, b) -> a * b)(3, 4)",
+  "mode": "lower"
+ },
+ {
+  "id": "scope:lam2-eval",
+  "source": "((a, b) -> a * b)(3, 4)"
+ },
+ {
+  "id": "scope:lam3-parse",
+  "source": "(() -> 7)()",
+  "mode": "parse"
+ },
+ {
+  "id": "scope:lam3-lower",
+  "source": "(() -> 7)()",
+  "mode": "lower"
+ },
+ {
+  "id": "scope:lam3-eval",
+  "source": "(() -> 7)()"
+ },
+ {
+  "id": "scope:lam4-parse",
+  "source": "f(g) = g(1); f(((x) -> x)(2))",
+  "mode": "parse"
+ },
+ {
+  "id": "scope:lam4-lower",
+  "source": "f(g) = g(1); f(((x) -> x)(2))",
+  "mode": "lower"
+ },
+ {
+  "id": "scope:lam4-eval",
+  "source": "f(g) = g(1); f(((x) -> x)(2))"
+ },
+ {
+  "id": "scope:lam5-parse",
+  "source": "1 |> ((x) -> x + 1)",
+  "mode": "parse"
+ },
+ {
+  "id": "scope:lam5-lower",
+  "source": "1 |> ((x) -> x + 1)",
+  "mode": "lower"
+ },
+ {
+  "id": "scope:lam5-eval",
+  "source": "1 |> ((x) -> x + 1)"
+ },
+ {
+  "id": "scope:lam6-parse",
+  "source": "((a) -> (b) -> a + b)(1)(2)",
+  "mode": "parse"
+ },
+ {
+  "id": "scope:lam6-lower",
+  "source": "((a) -> (b) -> a + b)(1)(2)",
+  "mode": "lower"
+ },
+ {
+  "id": "scope:lam6-eval",
+  "source": "((a) -> (b) -> a + b)(1)(2)"
+ },
+ {
+  "id": "scope:lam7-parse",
+  "source": "(((x) -> x))(3)",
+  "mode": "parse"
+ },
+ {
+  "id": "scope:lam7-lower",
+  "source": "(((x) -> x))(3)",
+  "mode": "lower"
+ },
+ {
+  "id": "scope:lam7-eval",
+  "source": "(((x) -> x))(3)"
+ },
+ {
+  "id": "scope:lam8-parse",
+  "source": "((x) -> x)(1)(2)",
+  "mode": "parse"
+ },
+ {
+  "id": "scope:lam8-lower",
+  "source": "((x) -> x)(1)(2)",
+  "mode": "lower"
+ },
+ {
+  "id": "scope:lam8-eval",
+  "source": "((x) -> x)(1)(2)"
+ },
+ {
+  "id": "scope:lk-num",
+  "source": "m = map_put(map_new(), [1, 2], \"a\"); [map_get(m, [1.0, 2]), map_get(m, [rational(2, 2), 2.0])]"
+ },
+ {
+  "id": "scope:lk-float",
+  "source": "m = map_put(map_new(), [float64(1)], \"a\"); map_get(m, [1])"
+ },
+ {
+  "id": "scope:lk-bool-int",
+  "source": "m = map_put(map_new(), [true], \"a\"); [map_has?(m, [1]), map_has?(m, [true])]"
+ },
+ {
+  "id": "scope:lk-sym-str",
+  "source": "m = map_put(map_new(), [quote(a)], 1); [map_has?(m, [\"a\"]), map_has?(m, [quote(a)])]"
+ },
+ {
+  "id": "scope:lk-nested-empty",
+  "source": "m = map_put(map_put(map_new(), [], 1), [[]], 2); [map_get(m, []), map_get(m, [[]]), map_count(m)]"
+ },
+ {
+  "id": "scope:lk-ambig",
+  "source": "m = map_put(map_put(map_new(), [\"a,b\"], 1), [\"a\", \"b\"], 2); map_count(m)"
+ },
+ {
+  "id": "scope:lk-raw-retained",
+  "source": "m = map_put(map_put(map_new(), [1.0], 1), [1], 2); map_items(m)"
+ },
+ {
+  "id": "scope:lk-remove",
+  "source": "m = map_put(map_new(), [1, [2]], 1); [map_has?(map_remove(m, [1.0, [2]]), [1, [2]]), map_count(map_remove(m, [1, [2.0]]))]"
+ },
+ {
+  "id": "scope:lk-illegal-map",
+  "source": "map_put(map_new(), [map_new()], 1)"
+ },
+ {
+  "id": "scope:lk-illegal-opt",
+  "source": "map_put(map_new(), [some(1)], 1)"
+ },
+ {
+  "id": "scope:lk-illegal-fn",
+  "source": "map_put(map_new(), [(x) -> x], 1)"
+ },
+ {
+  "id": "scope:lk-bigint",
+  "source": "m = map_put(map_new(), [100000000000000000000], 1); map_get(m, [100000000000000000000.0])"
+ },
+ {
+  "id": "scope:m2-basic",
+  "source": "map2((a, b) -> a + b, [1, 2], [10, 20])"
+ },
+ {
+  "id": "scope:m2-len",
+  "source": "map2((a, b) -> a, [1], [1, 2])"
+ },
+ {
+  "id": "scope:m2-notfn",
+  "source": "map2(1, [1], [2])"
+ },
+ {
+  "id": "scope:m2-notlist",
+  "source": "map2((a, b) -> a, 1, [2])"
+ },
+ {
+  "id": "scope:m2-cat-first",
+  "source": "map2(1, 2, [1, 2])"
+ },
+ {
+  "id": "scope:m2-empty",
+  "source": "map2((a, b) -> print(a), [], [])"
+ },
+ {
+  "id": "scope:m2-none-outer",
+  "source": "map2((a, b) -> a, none(\"x\"), [1])"
+ },
+ {
+  "id": "scope:m2-raw-outcomes",
+  "source": "map2((a, b) -> b, [1, 2], [err(\"e\"), none(\"n\")])"
+ },
+ {
+  "id": "scope:m2-effects-then-fail",
+  "source": "map2((a, b) -> { print(a); 10 / b }, [1, 2], [1, 0])"
+ },
+ {
+  "id": "scope:m2-map-callable",
+  "source": "map2(map_new(), [1], [2])"
+ },
+ {
+  "id": "scope:m2-string-callable",
+  "source": "map2(\"a\", [1], [2])"
+ },
+ {
+  "id": "scope:m2-alias",
+  "source": "g = map2; g((a, b) -> [a, b], [1], [2])"
+ },
+ {
+  "id": "scope:m2-pipe",
+  "source": "[1, 2] |> map2((a, b) -> a + b, [3, 4])"
+ },
+ {
+  "id": "scope:vf-exact-before-dotted",
+  "source": "r = map_put(map_put(map_new(), \"a.b\", 1), \"a\", map_put(map_new(), \"b\", 2)); validate_field(\"a.b\", (x) -> some(x), \"num\", r)"
+ },
+ {
+  "id": "scope:vf-dotted",
+  "source": "r = map_put(map_new(), \"a\", map_put(map_new(), \"b\", 2)); validate_field(\"a.b\", (x) -> some(x), \"num\", r)"
+ },
+ {
+  "id": "scope:vf-missing",
+  "source": "validate_field(\"z\", (x) -> some(x), \"num\", map_new())"
+ },
+ {
+  "id": "scope:vf-invalid",
+  "source": "validate_field(\"a\", (x) -> none(\"bad\"), \"num\", map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "scope:vf-notcallable",
+  "source": "validate_field(\"a\", 5, \"num\", map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "scope:ve-list",
+  "source": "validate_each([1, 2], (x) -> some(x * 2))"
+ },
+ {
+  "id": "scope:ve-collect",
+  "source": "collect_validated(validate_each([1, none(\"n\"), 3], (x) -> if x == 3 then none(\"three\") else some(x)))"
+ },
+ {
+  "id": "scope:ve-flow-lazy",
+  "source": "[1, 2, 3] |> lines |> collect"
+ },
+ {
+  "id": "scope:cv-flow",
+  "source": "collect_validated([\"1\", \"2\"] |> lines |> map((x) -> some(x)))"
+ },
+ {
+  "id": "scope:cv-list",
+  "source": "collect_validated([some(1), none(\"x\"), err(\"e\")])"
+ },
+ {
+  "id": "scope:cv-notseq",
+  "source": "collect_validated(5)"
+ },
+ {
+  "id": "scope:f1-inc-before",
+  "source": "inc(x) =: x"
+ },
+ {
+  "id": "scope:f1-inc-after",
+  "source": "inc(1); inc(x) =: x"
+ },
+ {
+  "id": "scope:f1-print-meta",
+  "source": "@meta ({m: print(\"s\")})\nprint(x) =: x"
+ },
+ {
+  "id": "scope:f1-nonreserved",
+  "source": "myfn(x) =: x"
+ },
+ {
+  "id": "scope:f1-nonreserved-meta",
+  "source": "@meta ({m: print(\"s\")})\nmyfn(x) =: x"
+ },
+ {
+  "id": "scope:f1-local",
+  "source": "f() = { inc(x) =: x; 0 }; f()"
+ },
+ {
+  "id": "scope:f1-validate_each-meta",
+  "source": "@meta ({m: print(\"s\")})\nvalidate_each(a, b) =: a"
+ },
+ {
+  "id": "scope:f1-abs_impl",
+  "source": "abs_impl(x) =: x"
+ },
+ {
+  "id": "scope:f1-length",
+  "source": "length(x) =: x"
+ },
+ {
+  "id": "indep:ug-length2-before",
+  "source": "length(a, b) = 1; count([1]); length([1, 2])"
+ },
+ {
+  "id": "indep:ug-length2-before-call2",
+  "source": "length(a, b) = 1; count([1]); length(1, 2)"
+ },
+ {
+  "id": "indep:ug-first2-before",
+  "source": "first(a, b) = 1; count([1]); first(1, 2)"
+ },
+ {
+  "id": "indep:ug-reduce1-before",
+  "source": "reduce(a) = 1; count([1])"
+ },
+ {
+  "id": "indep:ug-reduce1-before-call",
+  "source": "reduce(a) = 1; count([1, 2]); reduce(5)"
+ },
+ {
+  "id": "indep:ug-map1-before-mk",
+  "source": "map(f) = 1; map_keys(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "indep:ug-map1-before-call",
+  "source": "map(f) = 1; map((x) -> x + 1, [1]); map(3)"
+ },
+ {
+  "id": "indep:ug-append3-before",
+  "source": "append(a, b, c) = 1; count([1]); append([1], [2])"
+ },
+ {
+  "id": "indep:nd-first-after",
+  "source": "count([1]); first(xs) = 1; 0"
+ },
+ {
+  "id": "indep:nd-append0-after",
+  "source": "count([1]); append() = 1; 0"
+ },
+ {
+  "id": "indep:nd-append3-after",
+  "source": "count([1]); append(a, b, c) = 1; append(1, 2, 3)"
+ },
+ {
+  "id": "indep:nd-list0-after",
+  "source": "count([1]); list() = 1; 0"
+ },
+ {
+  "id": "indep:nd-list1-after",
+  "source": "count([1]); list(a) = a; 0"
+ },
+ {
+  "id": "indep:nd-list0-before",
+  "source": "list() = 1; count([1])"
+ },
+ {
+  "id": "indep:nd-list1-before",
+  "source": "list(a) = 1; count([1])"
+ },
+ {
+  "id": "indep:nd-length-local-after",
+  "source": "count([1]); f() = { length(xs) = 7; length([1]) }; [f(), length([1, 2])]"
+ },
+ {
+  "id": "indep:nd-length-local-before",
+  "source": "f() = { length(xs) = 7; length([1]) }; [f(), length([1, 2])]"
+ },
+ {
+  "id": "indep:nd-length-value-after",
+  "source": "count([1]); g = length; g([1, 2])"
+ },
+ {
+  "id": "indep:nd-nth-after",
+  "source": "count([1]); nth(0, [5])"
+ },
+ {
+  "id": "indep:nd-length-after-failed",
+  "source": "count = 0; length(xs) = 3; 0"
+ },
+ {
+  "id": "indep:nd-length-decl-then-load-other-arity",
+  "source": "length(xs, ys) = 1; length(xs) = 2; count([1])"
+ },
+ {
+  "id": "indep:pj-badarg-eval",
+  "source": "count = 0; map_keys(5)"
+ },
+ {
+  "id": "indep:pj-failed-load-eval",
+  "source": "count = 0; map_keys(map_new())"
+ },
+ {
+  "id": "indep:pj-failed-load-mv",
+  "source": "count = 0; map_values(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "indep:pj-none",
+  "source": "map_keys(none); map(x, y) = 99; 0"
+ },
+ {
+  "id": "indep:pj-some",
+  "source": "map_keys(some(map_put(map_new(), \"a\", 1)))"
+ },
+ {
+  "id": "indep:pj-root-lambda-after",
+  "source": "count([1]); map = (f, xs) -> 42; map_keys(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "indep:pj-root-lambda-before",
+  "source": "map = (f, xs) -> 42; map_keys(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "indep:pj-in-fn-shadow-before",
+  "source": "f() = { map = (a, b) -> 9; map_keys(map_put(map_new(), \"a\", 1)) }; f()"
+ },
+ {
+  "id": "indep:pj-in-fn-shadow-after",
+  "source": "count([1]); f() = { map = (a, b) -> 9; map_keys(map_put(map_new(), \"a\", 1)) }; [f(), map((x) -> x, [1])]"
+ },
+ {
+  "id": "indep:pj-local-def",
+  "source": "f() = { map(g, xs) = 7; map_keys(map_put(map_new(), \"a\", 1)) }; f()"
+ },
+ {
+  "id": "indep:pj-user-map-identity",
+  "source": "map(f, xs) = xs; map_keys(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "indep:pj-user-map-callback",
+  "source": "map(f, xs) = f([\"k\", 2]); [map_keys(map_new()), map_values(map_new())]"
+ },
+ {
+  "id": "indep:pj-user-map3-after",
+  "source": "count([1]); map(a, b, c) = 0; map_keys(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "indep:pj-map-of-mk",
+  "source": "map(map_keys, [map_new(), map_put(map_new(), \"a\", 1)])"
+ },
+ {
+  "id": "indep:pj-map-of-mv-lambda",
+  "source": "map((m) -> map_values(m), [map_put(map_new(), \"a\", 1)])"
+ },
+ {
+  "id": "indep:pj-pipe-chain",
+  "source": "map_put(map_new(), \"a\", 1) |> map_values |> map((x) -> x + 1)"
+ },
+ {
+  "id": "indep:pj-decl-count-after",
+  "source": "map_values(map_new()); count(xs) = 1; 0"
+ },
+ {
+  "id": "indep:pj-alias-before-load-call-after",
+  "source": "k = map_values; count([1]); k(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "indep:pj-alias-then-user-map",
+  "source": "k = map_keys; map(f, xs) = 5; k(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "indep:pj-apply_raw-mv",
+  "source": "apply_raw(map_values, [map_put(map_new(), \"a\", 1)])"
+ },
+ {
+  "id": "indep:pj-mk-assigned-root",
+  "source": "map_keys = 5; map_keys(map_new())"
+ },
+ {
+  "id": "indep:pj-mk-user-decl",
+  "source": "map_keys(m) = 1; map_keys(map_new()); map_acc((x) -> x, [], [])"
+ },
+ {
+  "id": "indep:pj-flow",
+  "source": "[map_put(map_new(), \"a\", 1)] |> lines |> map(map_keys) |> collect"
+ },
+ {
+  "id": "indep:pj-cell",
+  "source": "c = cell(map_put(map_new(), \"a\", 1)); cell_send(c, (m) -> map_put(m, \"b\", 2)); _r25_await_idle(); map_keys(cell_get(c))"
+ },
+ {
+  "id": "indep:pj-cell-load-in-callback",
+  "source": "c = cell(map_put(map_new(), \"a\", 1)); cell_send(c, (m) -> { print(map_keys(m)); m }); _r25_await_idle(); map(x, y) = 1; 0"
+ },
+ {
+  "id": "indep:pj-validation-interplay",
+  "source": "validate_each([], (x) -> some(x)); map_keys(map_new()); map(x, y) = 1; 0"
+ },
+ {
+  "id": "indep:mu-math-fail-list-ok",
+  "source": "dec = 0; inc(1)"
+ },
+ {
+  "id": "indep:mu-math-fail-then-list",
+  "source": "dec = 0\ninc(1)\ncount([1, 2])\ninc(2)\nmax(1, 2)",
+  "mode": "repl"
+ },
+ {
+  "id": "indep:mu-list-fail-then-math",
+  "source": "count = 0\nlength([])\ninc(1)\nfind_opt((x) -> true, [1])",
+  "mode": "repl"
+ },
+ {
+  "id": "indep:mu-val-fail",
+  "source": "validate_record = 0\nvalidate_each([], (x) -> some(x))\nvalidate_field(\"a\", (x) -> true, \"x\", map_new())\nvalidate_required(1, 2)",
+  "mode": "repl"
+ },
+ {
+  "id": "indep:mu-val-fail-declared",
+  "source": "diagnostic_error = 0\nvalidate_each([], (x) -> some(x))\nvalidate_each([], (x) -> some(x))",
+  "mode": "repl"
+ },
+ {
+  "id": "indep:mu-list-fail-twice",
+  "source": "count = 0\nlength([])\nfind_opt((x) -> true, [1])\nfind_opt((x) -> true, [1])\nreduce((a, b) -> a + b, 0, [1])",
+  "mode": "repl"
+ },
+ {
+  "id": "indep:mu-list-fail-fix-retry",
+  "source": "count = 0\nlength([])\ncount = 1\nfind_opt((x) -> true, [1])",
+  "mode": "repl"
+ },
+ {
+  "id": "indep:mu-list-fail-map",
+  "source": "map_acc = 0\nmap((x) -> x, [1])\nmap((x) -> x, [1])\nreduce((a, b) -> a + b, 0, [1])",
+  "mode": "repl"
+ },
+ {
+  "id": "indep:mu-list-fail-reduce-flow",
+  "source": "reduce = 0\ncount([1])\n[1, 2] |> map((x) -> x + 1)",
+  "mode": "repl"
+ },
+ {
+  "id": "indep:mu-list-fail-in-fn",
+  "source": "f() = count([1]); count = 0; f()"
+ },
+ {
+  "id": "indep:mu-flow-after-failed",
+  "source": "count = 0\nlength([])\n[1, 2] |> lines |> map((x) -> x) |> collect",
+  "mode": "repl"
+ },
+ {
+  "id": "indep:cl-param-named-map",
+  "source": "f(map) = map_keys(map); f(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "indep:cl-capture-before-load",
+  "source": "g = (xs) -> count(xs); count2 = g; length([1]); count2([1, 2, 3])"
+ },
+ {
+  "id": "indep:cl-root-map-reassign-alias",
+  "source": "count([1]); m = map; map = (f, xs) -> 0; [m((x) -> x, [1]), map_keys(map_put(map_new(), \"a\", 1))]"
+ },
+ {
+  "id": "ugsys:append1-call0",
+  "source": "append(a) = 0; 1\ncount([1])\nappend()",
+  "mode": "repl"
+ },
+ {
+  "id": "ugsys:append2-call0",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend()",
+  "mode": "repl"
+ },
+ {
+  "id": "ugsys:append2-call1",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend([1])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugsys:head2-call1",
+  "source": "head(a, b) = 0; 1\ncount([1])\nhead([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugsys:range2-call1",
+  "source": "range(a, b) = 0; 1\ncount([1])\nrange(3)",
+  "mode": "repl"
+ },
+ {
+  "id": "ugsys:range3-call1",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(3)",
+  "mode": "repl"
+ },
+ {
+  "id": "ugsys:range3-call2",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3)",
+  "mode": "repl"
+ },
+ {
+  "id": "ugsys:range3-call3-user",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3, 1)",
+  "mode": "repl"
+ },
+ {
+  "id": "ugsys:append2-pipe",
+  "source": "append(a, b) = 0; 1\ncount([1])\n[1] |> append",
+  "mode": "repl"
+ },
+ {
+  "id": "ugsys:head2-alias",
+  "source": "head(a, b) = 0; 1\ncount([1])\nh = head; h([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-head",
+  "source": "head(a, b) = 0; 1\ncount([1])\nhead([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-head-user2",
+  "source": "head(a, b) = 0; 1\ncount([1])\nhead(1, 2)",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-range",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(3)",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-append",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend([1])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-append0",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend()",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-length-acc",
+  "source": "length_acc(a, b) = 0; 1\ncount([1])\nlength([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-length-acc-user",
+  "source": "length(a, b) = 5; length_acc(a, b) = 0; 1\ncount([1])\nlength([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-length-acc-user2",
+  "source": "length(a, b) = 5; length_acc(a, b) = 0; 1\ncount([1])\nlength(1, 2)",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-take",
+  "source": "take_acc(a, b, c) = 0; 1\ncount([1])\ntake(1, [1])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-ok-head3",
+  "source": "head(a, b, c) = 0; 1\ncount([1])\nhead([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-nth",
+  "source": "nth_impl(a, b, c, d) = 0; 1\ncount([1])\nnth(0, [5])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-reverse",
+  "source": "reverse_acc(a, b) = 0; 1\ncount([1])\nreverse([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-first",
+  "source": "first_opt(xs) = 0; 1\ncount([1])\nfirst([1])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-length-then-length",
+  "source": "length(xs) = 5; 1\ncount([1])\nlength([1])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-length-then-count",
+  "source": "length(xs) = 5; 1\ncount([1])\ncount([1])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-length-then-filter",
+  "source": "length(xs) = 5; 1\ncount([1])\nfilter((x) -> true, [1])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-range-then-range2",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3)",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-head-then-length",
+  "source": "head(a, b) = 0; 1\ncount([1])\nlength([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-head-then-map",
+  "source": "head(a, b) = 0; 1\ncount([1])\nmap((x) -> x, [1])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-head-then-count",
+  "source": "head(a, b) = 0; 1\ncount([1])\ncount([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-drop-then-range",
+  "source": "drop(a, b) = 0; 1\ncount([1])\nrange(1, 3)",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-drop-then-head",
+  "source": "drop(a, b) = 0; 1\ncount([1])\nhead([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-reduce-user",
+  "source": "reduce(a, b, c) = 7; 1\ncount([1])\nreduce(1, 2, 3)",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-map-user",
+  "source": "map(f, xs) = 7; 1\ncount([1])\nmap(1, 2)",
+  "mode": "repl"
+ },
+ {
+  "id": "ugfail:ug-fail-map-user-then-length",
+  "source": "map(f, xs) = 7; 1\ncount([1])\nlength([1])",
+  "mode": "repl"
+ }
+]

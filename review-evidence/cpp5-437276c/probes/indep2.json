@@ -1,0 +1,92 @@
+[
+ {
+  "id": "pi-assign-then-math",
+  "source": "pi = 3; inc(1); pi"
+ },
+ {
+  "id": "pi-fn-assign-then-math",
+  "source": "f() = { pi = 5; 0 }; f(); inc(1); pi"
+ },
+ {
+  "id": "multi-unit-loads",
+  "source": "a = inc(1); b = count([1]); v = validate_each([], (x) -> some(x)); [a, b, dec(3)]"
+ },
+ {
+  "id": "flow-map",
+  "source": "lines([\"a\", \"b\"]) |> map((x) -> upper(x)) |> collect"
+ },
+ {
+  "id": "flow-count-after",
+  "source": "lines([\"a\"]) |> map((x) -> x) |> collect; count([1, 2])"
+ },
+ {
+  "id": "alias-apply-raw",
+  "source": "g = count; apply_raw(g, [[1, 2]])"
+ },
+ {
+  "id": "local-shadow",
+  "source": "f() = { count(x) = 9; count(1) }; f()"
+ },
+ {
+  "id": "root-extend-after-load",
+  "source": "count([1]); count(a, b) = 5; count(1, 2)"
+ },
+ {
+  "id": "root-native-dup-after-load",
+  "source": "count([1]); length(x) = 1; 0"
+ },
+ {
+  "id": "range-after-load",
+  "source": "count([1]); range(3)"
+ },
+ {
+  "id": "sum-after-inc",
+  "source": "inc(1); sum([1, 2])"
+ },
+ {
+  "id": "map-keys-pipe",
+  "source": "map_put(map_new(), \"a\", 1) |> map_keys"
+ },
+ {
+  "id": "map-values-callback",
+  "source": "g(f) = f(map_put(map_new(), \"a\", 1)); g(map_values)"
+ },
+ {
+  "id": "user-map-then-keys",
+  "source": "map(f, xs) = 7; map_keys(map_new())"
+ },
+ {
+  "id": "repl-loads",
+  "source": "inc(1)\ncount([1, 2])\nvalidate_each([], (x) -> some(x))\nreduce((a, b) -> a + b, 0, [1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "repl-failed-list-recover",
+  "source": "count = 0\nlength([1])\ncount",
+  "mode": "repl"
+ },
+ {
+  "id": "reduce-callback-uses-unit",
+  "source": "reduce((a, b) -> a + inc(b), 0, [1, 2])"
+ },
+ {
+  "id": "closure-captures-loaded",
+  "source": "h = (x) -> count(x); h([1, 2, 3])"
+ },
+ {
+  "id": "assign-nearest-root-loaded",
+  "source": "count([1]); f() = { count = 3; 0 }; f(); count"
+ },
+ {
+  "id": "open-fn-unaffected",
+  "source": "open g(1) = \"one\"\ng(2) = \"two\"\ng(2)"
+ },
+ {
+  "id": "cell-basic",
+  "source": "c = cell(1); cell_send(c, (s) -> inc(s)); 0"
+ },
+ {
+  "id": "validate-field",
+  "source": "validate_field(\"a\", map_put(map_new(), \"a\", 1), (v) -> some(v), \"bad\")"
+ }
+]

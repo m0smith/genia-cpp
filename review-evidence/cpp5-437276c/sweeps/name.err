@@ -1,0 +1,20 @@
+pin: 9 programs differ from provider
+cpp4: programs=4569 match=1298 unsupported=3223 diverge=48 regressed=0 reachable=0 changed=0
+ordered REACHABLE _execution_process fn-before-math
+ordered REACHABLE _execution_process fn-before-validation
+ordered REACHABLE inner_join fn-before-math
+ordered REACHABLE inner_join fn-before-validation
+ordered REACHABLE sort_rows fn-before-math
+ordered REACHABLE sort_rows fn-before-validation
+ordered REACHABLE stdout top-level-math
+ordered REACHABLE stdout top-level-validation
+ordered: programs=4569 match=2757 unsupported=1784 diverge=28 regressed=0 reachable=8 changed=0
+final REACHABLE _execution_process fn-before-math
+final REACHABLE _execution_process fn-before-validation
+final REACHABLE inner_join fn-before-math
+final REACHABLE inner_join fn-before-validation
+final REACHABLE sort_rows fn-before-math
+final REACHABLE sort_rows fn-before-validation
+final REACHABLE stdout top-level-math
+final REACHABLE stdout top-level-validation
+final: programs=4569 match=2757 unsupported=1784 diverge=28 regressed=0 reachable=8 changed=0

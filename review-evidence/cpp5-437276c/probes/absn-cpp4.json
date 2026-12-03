@@ -1,0 +1,101 @@
+[
+ {
+  "id": "a1",
+  "mode": "repl",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend(none)",
+  "results": {
+   "py": "[0, \"1\\nnone(\\\"nil\\\")\", \"Error: Duplicate function definition: append/2\"]",
+   "cpp4": "[0, \"1\\n1\", \"\"]",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: append/2\"]",
+   "cand": "[0, \"1\", \"Error: Duplicate function definition: append/2\"]"
+  }
+ },
+ {
+  "id": "a2",
+  "mode": "repl",
+  "source": "f(a, b) = 0; 1\nf(none)",
+  "results": {
+   "py": "[0, \"1\\nnone(\\\"nil\\\")\", \"\"]",
+   "cpp4": "[0, \"1\", \"\"]",
+   "f9b": "[0, \"1\", \"\"]",
+   "cand": "[0, \"1\", \"\"]"
+  }
+ },
+ {
+  "id": "a3",
+  "mode": "repl",
+  "source": "none",
+  "results": {
+   "py": "[0, \"none(\\\"nil\\\")\", \"\"]",
+   "cpp4": "[0, \"\", \"\"]",
+   "f9b": "[0, \"\", \"\"]",
+   "cand": "[0, \"\", \"\"]"
+  }
+ },
+ {
+  "id": "a4",
+  "mode": "repl",
+  "source": "append(a, b) = 0; 1\nappend(none)",
+  "results": {
+   "py": "[0, \"1\\nnone(\\\"nil\\\")\", \"\"]",
+   "cpp4": "[0, \"1\", \"\"]",
+   "f9b": "[0, \"1\", \"\"]",
+   "cand": "[0, \"1\", \"\"]"
+  }
+ },
+ {
+  "id": "a5",
+  "mode": "eval",
+  "source": "append(a, b) = 0\nx = count([1])",
+  "results": {
+   "py": "[1, \"\", \"Error: Duplicate function definition: append/2\\n\"]",
+   "cpp4": "[0, \"1\\n\", \"\"]",
+   "f9b": "[1, \"\", \"Error: Duplicate function definition: append/2\\n\"]",
+   "cand": "[1, \"\", \"Error: Duplicate function definition: append/2\\n\"]"
+  }
+ },
+ {
+  "id": "a6",
+  "mode": "repl",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend(none, 1, 2)",
+  "results": {
+   "py": "[0, \"1\\nnone(\\\"nil\\\")\", \"Error: Duplicate function definition: append/2\"]",
+   "cpp4": "[0, \"1\\n1\", \"\"]",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: append/2\"]",
+   "cand": "[0, \"1\", \"Error: Duplicate function definition: append/2\"]"
+  }
+ },
+ {
+  "id": "a7",
+  "mode": "repl",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend(1, 2, 3)",
+  "results": {
+   "py": "[0, \"1\", \"Error: Duplicate function definition: append/2\\nError: Duplicate function definition: list/0\"]",
+   "cpp4": "unsupported",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: append/2\\nError: Duplicate function definition: list/0\"]",
+   "cand": "[0, \"1\", \"Error: Duplicate function definition: append/2\\nError: Duplicate function definition: list/0\"]"
+  }
+ },
+ {
+  "id": "a8",
+  "mode": "repl",
+  "source": "head(a, b) = 0; 1\ncount([1])\nhead(none)",
+  "results": {
+   "py": "[0, \"1\\nnone(\\\"nil\\\")\", \"Error: Duplicate function definition: head/2\"]",
+   "cpp4": "[0, \"1\\n1\", \"\"]",
+   "f9b": "[0, \"1\", \"Error: Duplicate function definition: head/2\"]",
+   "cand": "[0, \"1\", \"Error: Duplicate function definition: head/2\"]"
+  }
+ },
+ {
+  "id": "a9",
+  "mode": "repl",
+  "source": "length(a, b) = 0; 1\ncount([1])\nlength(none)",
+  "results": {
+   "py": "[0, \"1\\n1\\nnone(\\\"nil\\\")\", \"\"]",
+   "cpp4": "[0, \"1\\n1\", \"\"]",
+   "f9b": "[0, \"1\\n1\", \"\"]",
+   "cand": "[0, \"1\\n1\", \"\"]"
+  }
+ }
+]

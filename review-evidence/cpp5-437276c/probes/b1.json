@@ -1,0 +1,237 @@
+[
+ {
+  "id": "fx:append1-call0",
+  "source": "append(a) = 0; 1\ncount([1])\nappend()",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:append2-call0",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend()",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:append2-call1",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend([1])",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:head2-call1",
+  "source": "head(a, b) = 0; 1\ncount([1])\nhead([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:range2-call1",
+  "source": "range(a, b) = 0; 1\ncount([1])\nrange(3)",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:range3-call1",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(3)",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:range3-call2",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3)",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:range3-call3-user",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3, 1)",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:append2-pipe",
+  "source": "append(a, b) = 0; 1\ncount([1])\n[1] |> append",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:head2-alias",
+  "source": "head(a, b) = 0; 1\ncount([1])\nh = head; h([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:ug-fail-length-acc-user",
+  "source": "length(a, b) = 5; length_acc(a, b) = 0; 1\ncount([1])\nlength([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:ug-fail-length-acc-user2",
+  "source": "length(a, b) = 5; length_acc(a, b) = 0; 1\ncount([1])\nlength(1, 2)",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:ug-fail-head-user2",
+  "source": "head(a, b) = 0; 1\ncount([1])\nhead(1, 2)",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:ug-ok-head3",
+  "source": "head(a, b, c) = 0; 1\ncount([1])\nhead([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:ug-fail-length-then-count",
+  "source": "length(xs) = 5; 1\ncount([1])\ncount([1])",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:range2-call1-decimal",
+  "source": "range(a, b) = 0; 1\ncount([1])\nrange(3.0)",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:range2-call1-boolean",
+  "source": "range(a, b) = 0; 1\ncount([1])\nrange(true)",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:range2-call1-float",
+  "source": "range(a, b) = 0; 1\ncount([1])\nrange(float64(3))",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:range2-call1-string",
+  "source": "range(a, b) = 0; 1\ncount([1])\nrange(\"x\")",
+  "mode": "repl"
+ },
+ {
+  "id": "fx:range2-call1-absence",
+  "source": "range(a, b) = 0; 1\ncount([1])\nrange(none(\"x\"))",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:append2-call3-genuine",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend(1, 2, 3)",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:append2-apply-raw",
+  "source": "append(a, b) = 0; 1\ncount([1])\napply_raw(append, [[1]])",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:append2-callback",
+  "source": "append(a, b) = 0; 1\ncount([1])\ng(f) = f([1]); g(append)",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:append2-callback2",
+  "source": "append(a, b) = 0; 1\ncount([1])\ng(f) = f([1], [2]); g(append)",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:append2-call2-ok",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend(1, 2)",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:append2-absence",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend(none)",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:append2-extend3-call0",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend(a, b, c) = 9; 1\nappend()",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:append2-declare0",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend() = 5; 1\nappend()",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:append2-rebind-scalar",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend = 3\nappend()",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:append2-second-trigger",
+  "source": "append(a, b) = 0; 1\ncount([1])\nfirst([4, 5])",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:append2-retrigger-count",
+  "source": "append(a, b) = 0; 1\ncount([1])\ncount([1])",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:head2-pipe",
+  "source": "head(a, b) = 0; 1\ncount([1])\n[1, 2] |> head",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:head2-apply-raw",
+  "source": "head(a, b) = 0; 1\ncount([1])\napply_raw(head, [[1, 2]])",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:range2-call1-int",
+  "source": "range(a, b) = 0; 1\ncount([1])\nrange(3)",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:range2-call3",
+  "source": "range(a, b) = 0; 1\ncount([1])\nrange(0, 3, 1)",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:range2-pipe",
+  "source": "range(a, b) = 0; 1\ncount([1])\n3 |> range",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:range1-user-call3",
+  "source": "range(a) = 0; 1\ncount([1])\nrange(0, 3, 1)",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:range1-user-call1",
+  "source": "range(a) = 0; 1\ncount([1])\nrange(3)",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:length2-length1",
+  "source": "length(a, b) = 5; 1\ncount([1])\nlength([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:take3-take2",
+  "source": "take(a, b, c) = 0; 1\ncount([1])\ntake(1, [1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:nth3-nth2",
+  "source": "nth(a, b, c) = 0; 1\ncount([1])\nnth(0, [5])",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:ctrl-no-user-append",
+  "source": "count([1])\nappend()\nrange(3)\nhead([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:ctrl-user-ok-load",
+  "source": "append(a, b, c) = 0; 1\nappend([1], [2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:eval-append2-count",
+  "source": "append(a, b) = 0; count([1])",
+  "mode": "eval"
+ },
+ {
+  "id": "ind:eval-append2-then-call",
+  "source": "append(a, b) = 0\nr = append(1, 2)\nr",
+  "mode": "eval"
+ },
+ {
+  "id": "ind:reduce-user-arity",
+  "source": "reduce(a) = 0; 1\ncount([1])\nreduce((a, b) -> a + b, 0, [1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "ind:map-user-arity1",
+  "source": "map(a) = 0; 1\nmap((x) -> x + 1, [1])\nmap(5)",
+  "mode": "repl"
+ }
+]
