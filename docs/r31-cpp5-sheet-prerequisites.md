@@ -45,12 +45,14 @@ promotion, provider synchronization and the corresponding parity evidence.
   load. The root records each declaration as it is made and marks the unit
   loaded only at the end. After a failed load, a name the unit already
   declared resolves without reloading, as it is bound in the reference. Any
-  other trigger, or an arity miss, reloads and fails on the first
-  declaration with `Duplicate function definition: list/0`. A later root
-  declaration of a natively served name and arity reports the reference
-  duplicate. The reference adds a missing arity to a same-named user group;
-  C++ leaves that group unchanged, so a call needing the unit arity stays
-  unsupported. The variadic `list(..xs)` does not occupy fixed arity 0.
+  trigger or arity still missing in the reference retries from the start of
+  the unit. In List, this can report `Duplicate function definition: list/0`.
+  A later root declaration of a natively served name and arity reports the
+  reference duplicate. C++ records fixed arities that the reference adds to
+  an existing user group. A call that needs one of those omitted arities
+  returns `unsupported`. The numeric `range/1` forwarding path preserves
+  the genuine reload error when it reaches a still-missing `range/3`.
+  The variadic `list(..xs)` does not occupy fixed arity 0.
 - `map_keys` and `map_values` stand in for reference bodies that call `map`.
   A call through any form (direct, pipeline, `apply_raw`, callback or alias)
   checks the argument with `map_items` and then resolves `map` in the root,
@@ -73,6 +75,12 @@ promotion, provider synchronization and the corresponding parity evidence.
   local definition. The change applies to the evaluator's existing lexical
   frames, including a root binding installed by prelude loading. General
   block scope, immutable and module assignment remain outside this slice.
+- Entry evaluation and callbacks share synchronized lexical frames. Each unit
+  load installs its declarations in order under the session lock, so another
+  thread sees the completed load or the retained prefix after failure. Group
+  readers retain dispatch records while calls run outside the lock. Replacing
+  a binding releases the displaced runtime value after unlocking. These are
+  host implementation rules. Cell callback scheduling remains host-defined.
 - A Cell callback may hold the last reference to the environment that binds
   its cell. The worker releases retired work at one point, outside every lock.
   If that release destroys the cell, the destructor detaches the worker, which
@@ -115,3 +123,5 @@ prelude initialization correction.
 The [unit loading RED](evidence/cpp5-load-red/README.md) and
 [GREEN](evidence/cpp5-load-green/README.md) evidence covers the reference-order
 loading and `map_keys`/`map_values` correction.
+The final correction has [REPL arity fixtures](evidence/cpp5-arity-red/fixtures.json)
+and [Cell concurrency evidence](evidence/cpp5-concurrency-red/README.md).

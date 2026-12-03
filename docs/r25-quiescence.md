@@ -48,6 +48,12 @@ therefore admitted outside the sender's mutex. The private fixture remains
 unavailable in ordinary evaluation. No capability, protocol, Core IR or semantic
 contract revision changes accompany this accounting repair.
 
+CPP-5 also synchronizes environment lookup, assignment and lazy prelude load
+between the entry thread and callbacks. Unit installation holds the session
+state lock, and declaration extension acquires the function group's lock after
+the session lock. Both are released before evaluating user code or destroying
+a replaced binding. See [the CPP-5 prerequisites](r31-cpp5-sheet-prerequisites.md).
+
 Regression coverage is in `tests/check_quiescence.cpp`: paused Cell and Process
 dispatch, the exact local/shared completion predicates, alternating newly created
 targets, stale restart and stopped draining, failure rollback, self-send, and
