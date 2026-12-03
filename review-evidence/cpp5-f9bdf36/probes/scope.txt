@@ -1,0 +1,336 @@
+### lam0-parse  cpp4:U 41c:M 8b7:M cand:M
+    src: '((x) -> x + 1)(2)'
+    py  : {"ast": {"kind": "Call"}, "kind": "ok"}
+    cpp4: unsupported
+### lam0-lower  cpp4:U 41c:M 8b7:M cand:M
+    src: '((x) -> x + 1)(2)'
+    py  : {"ir": [{"expr": {"args": [{"node": "IrLiteral", "value": {"digits": "2", "kind": "integer"}}], "fn": {"body": {"left": {"name": "x", "node": "IrVar"}, "node": "IrBinary", "op": "PLUS", "right": {"node": "IrLiteral", "value": {"digits": "1", "kind": "integer"}}}, "node": "IrLambda", "params": ["x"]}, "node": "IrCall"}, "node": "IrExprStmt"}]}
+    cpp4: unsupported
+### lam0-eval  cpp4:U 41c:M 8b7:M cand:M
+    src: '((x) -> x + 1)(2)'
+    py  : [0, "3\n", ""]
+    cpp4: unsupported
+### lam1-parse  cpp4:U 41c:M 8b7:M cand:M
+    src: 'k = 5; ((x) -> x + k)(1)'
+    py  : {"ast": [{"kind": "Assign", "name": "k", "value": {"kind": "Literal", "value": 5}}, {"kind": "Call"}], "kind": "ok"}
+    cpp4: unsupported
+### lam1-lower  cpp4:U 41c:M 8b7:M cand:M
+    src: 'k = 5; ((x) -> x + k)(1)'
+    py  : {"ir": [{"expr": {"node": "IrLiteral", "value": {"digits": "5", "kind": "integer"}}, "name": "k", "node": "IrAssign"}, {"expr": {"args": [{"node": "IrLiteral", "value": {"digits": "1", "kind": "integer"}}], "fn": {"body": {"left": {"name": "x", "node": "IrVar"}, "node": "IrBinary", "op": "PLUS", "right": {"name": "k", "node": "IrVar"}}, "node": "IrLambda", "params": ["x"]}, "node": "IrCall"}, "node": "IrExprStmt"}]}
+    cpp4: unsupported
+### lam1-eval  cpp4:U 41c:M 8b7:M cand:M
+    src: 'k = 5; ((x) -> x + k)(1)'
+    py  : [0, "6\n", ""]
+    cpp4: unsupported
+### lam2-parse  cpp4:U 41c:M 8b7:M cand:M
+    src: '((a, b) -> a * b)(3, 4)'
+    py  : {"ast": {"kind": "Call"}, "kind": "ok"}
+    cpp4: unsupported
+### lam2-lower  cpp4:U 41c:M 8b7:M cand:M
+    src: '((a, b) -> a * b)(3, 4)'
+    py  : {"ir": [{"expr": {"args": [{"node": "IrLiteral", "value": {"digits": "3", "kind": "integer"}}, {"node": "IrLiteral", "value": {"digits": "4", "kind": "integer"}}], "fn": {"body": {"left": {"name": "a", "node": "IrVar"}, "node": "IrBinary", "op": "STAR", "right": {"name": "b", "node": "IrVar"}}, "node": "IrLambda", "params": ["a", "b"]}, "node": "IrCall"}, "node": "IrExprStmt"}]}
+    cpp4: unsupported
+### lam2-eval  cpp4:U 41c:M 8b7:M cand:M
+    src: '((a, b) -> a * b)(3, 4)'
+    py  : [0, "12\n", ""]
+    cpp4: unsupported
+### lam3-parse  cpp4:U 41c:M 8b7:M cand:M
+    src: '(() -> 7)()'
+    py  : {"ast": {"kind": "Call"}, "kind": "ok"}
+    cpp4: unsupported
+### lam3-lower  cpp4:U 41c:M 8b7:M cand:M
+    src: '(() -> 7)()'
+    py  : {"ir": [{"expr": {"args": [], "fn": {"body": {"node": "IrLiteral", "value": {"digits": "7", "kind": "integer"}}, "node": "IrLambda", "params": []}, "node": "IrCall"}, "node": "IrExprStmt"}]}
+    cpp4: unsupported
+### lam3-eval  cpp4:U 41c:M 8b7:M cand:M
+    src: '(() -> 7)()'
+    py  : [0, "7\n", ""]
+    cpp4: unsupported
+### lam4-parse  cpp4:U 41c:M 8b7:M cand:M
+    src: 'f(g) = g(1); f(((x) -> x)(2))'
+    py  : {"ast": [{"body": {"kind": "Call"}, "kind": "FuncDef", "name": "f", "params": ["g"]}, {"kind": "Call"}], "kind": "ok"}
+    cpp4: unsupported
+### lam4-lower  cpp4:U 41c:M 8b7:M cand:M
+    src: 'f(g) = g(1); f(((x) -> x)(2))'
+    py  : {"ir": [{"body": {"args": [{"node": "IrLiteral", "value": {"digits": "1", "kind": "integer"}}], "fn": {"name": "g", "node": "IrVar"}, "node": "IrCall"}, "name": "f", "node": "IrFuncDef", "params": ["g"]}, {"expr": {"args": [{"args": [{"node": "IrLiteral", "value": {"digits": "2", "kind": "integer"}}], "fn": {"body": {"name": "x", "node": "IrVar"}, "node": "IrLambda", "params": ["x"]}, "node": "IrCall"}], "fn": {"name": "f", "node": "IrVar"}, "node": "IrCall"}, "node": "IrExprStmt"}]}
+    cpp4: unsupported
+### lam4-eval  cpp4:U 41c:U 8b7:U cand:U
+    src: 'f(g) = g(1); f(((x) -> x)(2))'
+    py  : [1, "", "Error: pipeline stage expected a callable value, received int\n"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### lam5-parse  cpp4:M 41c:M 8b7:M cand:M
+    src: '1 |> ((x) -> x + 1)'
+    py  : {"ast": {"kind": "Binary", "left": {"kind": "Literal", "value": 1}, "op": "|>", "right": {"kind": "Lambda"}}, "kind": "ok"}
+### lam5-lower  cpp4:M 41c:M 8b7:M cand:M
+    src: '1 |> ((x) -> x + 1)'
+    py  : {"ir": [{"expr": {"node": "IrPipeline", "source": {"node": "IrLiteral", "value": {"digits": "1", "kind": "integer"}}, "stages": [{"body": {"left": {"name": "x", "node": "IrVar"}, "node": "IrBinary", "op": "PLUS", "right": {"node": "IrLiteral", "value": {"digits": "1", "kind": "integer"}}}, "node": "IrLambda", "params": ["x"]}]}, "node": "IrExprStmt"}]}
+### lam5-eval  cpp4:M 41c:M 8b7:M cand:M
+    src: '1 |> ((x) -> x + 1)'
+    py  : [0, "2\n", ""]
+### lam6-parse  cpp4:U 41c:U 8b7:U cand:U
+    src: '((a) -> (b) -> a + b)(1)(2)'
+    py  : {"ast": {"kind": "Call"}, "kind": "ok"}
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### lam6-lower  cpp4:U 41c:U 8b7:U cand:U
+    src: '((a) -> (b) -> a + b)(1)(2)'
+    py  : {"ir": [{"expr": {"args": [{"node": "IrLiteral", "value": {"digits": "2", "kind": "integer"}}], "fn": {"args": [{"node": "IrLiteral", "value": {"digits": "1", "kind": "integer"}}], "fn": {"body": {"body": {"left": {"name": "a", "node": "IrVar"}, "node": "IrBinary", "op": "PLUS", "right": {"name": "b", "node": "IrVar"}}, "node": "IrLambda", "params": ["b"]}, "node": "IrLambda", "params": ["a"]}, "node": "IrCall"}, "node": "IrCall"}, "node": "IrExprStmt"}]}
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### lam6-eval  cpp4:U 41c:U 8b7:U cand:U
+    src: '((a) -> (b) -> a + b)(1)(2)'
+    py  : [0, "3\n", ""]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### lam7-parse  cpp4:U 41c:M 8b7:M cand:M
+    src: '(((x) -> x))(3)'
+    py  : {"ast": {"kind": "Call"}, "kind": "ok"}
+    cpp4: unsupported
+### lam7-lower  cpp4:U 41c:M 8b7:M cand:M
+    src: '(((x) -> x))(3)'
+    py  : {"ir": [{"expr": {"args": [{"node": "IrLiteral", "value": {"digits": "3", "kind": "integer"}}], "fn": {"body": {"name": "x", "node": "IrVar"}, "node": "IrLambda", "params": ["x"]}, "node": "IrCall"}, "node": "IrExprStmt"}]}
+    cpp4: unsupported
+### lam7-eval  cpp4:U 41c:M 8b7:M cand:M
+    src: '(((x) -> x))(3)'
+    py  : [0, "3\n", ""]
+    cpp4: unsupported
+### lam8-parse  cpp4:U 41c:U 8b7:U cand:U
+    src: '((x) -> x)(1)(2)'
+    py  : {"ast": {"kind": "Call"}, "kind": "ok"}
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### lam8-lower  cpp4:U 41c:U 8b7:U cand:U
+    src: '((x) -> x)(1)(2)'
+    py  : {"ir": [{"expr": {"args": [{"node": "IrLiteral", "value": {"digits": "2", "kind": "integer"}}], "fn": {"args": [{"node": "IrLiteral", "value": {"digits": "1", "kind": "integer"}}], "fn": {"body": {"name": "x", "node": "IrVar"}, "node": "IrLambda", "params": ["x"]}, "node": "IrCall"}, "node": "IrCall"}, "node": "IrExprStmt"}]}
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### lam8-eval  cpp4:U 41c:U 8b7:U cand:U
+    src: '((x) -> x)(1)(2)'
+    py  : [1, "", "Error: pipeline stage expected a callable value, received int\n"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### lk-num  cpp4:U 41c:M 8b7:M cand:M
+    src: 'm = map_put(map_new(), [1, 2], "a"); [map_get(m, [1.0, 2]), map_get(m, [rational(2, 2), 2.0])]'
+    py  : [0, "[\"a\", \"a\"]\n", ""]
+    cpp4: unsupported
+### lk-float  cpp4:U 41c:M 8b7:M cand:M
+    src: 'm = map_put(map_new(), [float64(1)], "a"); map_get(m, [1])'
+    py  : [0, "\"a\"\n", ""]
+    cpp4: unsupported
+### lk-bool-int  cpp4:U 41c:M 8b7:M cand:M
+    src: 'm = map_put(map_new(), [true], "a"); [map_has?(m, [1]), map_has?(m, [true])]'
+    py  : [0, "[false, true]\n", ""]
+    cpp4: unsupported
+### lk-sym-str  cpp4:U 41c:M 8b7:M cand:M
+    src: 'm = map_put(map_new(), [quote(a)], 1); [map_has?(m, ["a"]), map_has?(m, [quote(a)])]'
+    py  : [0, "[false, true]\n", ""]
+    cpp4: unsupported
+### lk-nested-empty  cpp4:U 41c:M 8b7:M cand:M
+    src: 'm = map_put(map_put(map_new(), [], 1), [[]], 2); [map_get(m, []), map_get(m, [[]]), map_count(m)]'
+    py  : [0, "[1, 2, 2]\n", ""]
+    cpp4: unsupported
+### lk-ambig  cpp4:U 41c:M 8b7:M cand:M
+    src: 'm = map_put(map_put(map_new(), ["a,b"], 1), ["a", "b"], 2); map_count(m)'
+    py  : [0, "2\n", ""]
+    cpp4: unsupported
+### lk-raw-retained  cpp4:U 41c:M 8b7:M cand:M
+    src: 'm = map_put(map_put(map_new(), [1.0], 1), [1], 2); map_items(m)'
+    py  : [0, "[[[1], 2]]\n", ""]
+    cpp4: unsupported
+### lk-remove  cpp4:U 41c:M 8b7:M cand:M
+    src: 'm = map_put(map_new(), [1, [2]], 1); [map_has?(map_remove(m, [1.0, [2]]), [1, [2]]), map_count(map_remove(m, [1, [2.0]]))]'
+    py  : [0, "[false, 0]\n", ""]
+    cpp4: unsupported
+### lk-illegal-map  cpp4:U 41c:U 8b7:U cand:U
+    src: 'map_put(map_new(), [map_new()], 1)'
+    py  : [1, "", "Error: map key type is not supported: GeniaMap\n"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### lk-illegal-opt  cpp4:U 41c:U 8b7:U cand:U
+    src: 'map_put(map_new(), [some(1)], 1)'
+    py  : [1, "", "Error: map key type is not supported: GeniaOptionSome\n"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### lk-illegal-fn  cpp4:U 41c:U 8b7:U cand:U
+    src: 'map_put(map_new(), [(x) -> x], 1)'
+    py  : [1, "", "Error: map key type is not supported: function\n"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### lk-bigint  cpp4:U 41c:M 8b7:M cand:M
+    src: 'm = map_put(map_new(), [100000000000000000000], 1); map_get(m, [100000000000000000000.0])'
+    py  : [0, "1\n", ""]
+    cpp4: unsupported
+### m2-basic  cpp4:U 41c:M 8b7:M cand:M
+    src: 'map2((a, b) -> a + b, [1, 2], [10, 20])'
+    py  : [0, "[11, 22]\n", ""]
+    cpp4: unsupported
+### m2-len  cpp4:U 41c:M 8b7:M cand:M
+    src: 'map2((a, b) -> a, [1], [1, 2])'
+    py  : [1, "", "Error: map2 expected equal lengths; received 1 and 2\n"]
+    cpp4: unsupported
+### m2-notfn  cpp4:U 41c:M 8b7:M cand:M
+    src: 'map2(1, [1], [2])'
+    py  : [1, "", "Error: map2 expected a function\n"]
+    cpp4: unsupported
+### m2-notlist  cpp4:U 41c:M 8b7:M cand:M
+    src: 'map2((a, b) -> a, 1, [2])'
+    py  : [1, "", "Error: map2 expected two Lists\n"]
+    cpp4: unsupported
+### m2-cat-first  cpp4:U 41c:M 8b7:M cand:M
+    src: 'map2(1, 2, [1, 2])'
+    py  : [1, "", "Error: map2 expected a function\n"]
+    cpp4: unsupported
+### m2-empty  cpp4:U 41c:M 8b7:M cand:M
+    src: 'map2((a, b) -> print(a), [], [])'
+    py  : [0, "[]\n", ""]
+    cpp4: unsupported
+### m2-none-outer  cpp4:U 41c:M 8b7:M cand:M
+    src: 'map2((a, b) -> a, none("x"), [1])'
+    py  : [0, "none(\"x\")\n", ""]
+    cpp4: unsupported
+### m2-raw-outcomes  cpp4:U 41c:M 8b7:M cand:M
+    src: 'map2((a, b) -> b, [1, 2], [err("e"), none("n")])'
+    py  : [0, "[err(\"e\"), none(\"n\")]\n", ""]
+    cpp4: unsupported
+### m2-effects-then-fail  cpp4:U 41c:U 8b7:U cand:U
+    src: 'map2((a, b) -> { print(a); 10 / b }, [1, 2], [1, 0])'
+    py  : [1, "1\n2\n", "Error: exact division by zero\n"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### m2-map-callable  cpp4:U 41c:M 8b7:M cand:M
+    src: 'map2(map_new(), [1], [2])'
+    py  : [0, "[2]\n", ""]
+    cpp4: unsupported
+### m2-string-callable  cpp4:U 41c:M 8b7:M cand:M
+    src: 'map2("a", [1], [2])'
+    py  : [1, "", "Error: string projector expected a map-like target as first argument\n"]
+    cpp4: unsupported
+### m2-alias  cpp4:U 41c:M 8b7:M cand:M
+    src: 'g = map2; g((a, b) -> [a, b], [1], [2])'
+    py  : [0, "[[1, 2]]\n", ""]
+    cpp4: unsupported
+### m2-pipe  cpp4:U 41c:M 8b7:M cand:M
+    src: '[1, 2] |> map2((a, b) -> a + b, [3, 4])'
+    py  : [0, "[4, 6]\n", ""]
+    cpp4: unsupported
+### vf-exact-before-dotted  cpp4:U 41c:M 8b7:M cand:M
+    src: 'r = map_put(map_put(map_new(), "a.b", 1), "a", map_put(map_new(), "b", 2)); validate_field("a.b", (x) -> some(x), "num", r)'
+    py  : [0, "err(\"invalid field\", {field: \"a.b\", expected: \"num\", actual: 1, reason: \"invalid field\"})\n", ""]
+    cpp4: unsupported
+### vf-dotted  cpp4:U 41c:M 8b7:M cand:M
+    src: 'r = map_put(map_new(), "a", map_put(map_new(), "b", 2)); validate_field("a.b", (x) -> some(x), "num", r)'
+    py  : [0, "err(\"invalid field\", {field: \"a.b\", expected: \"num\", actual: 2, reason: \"invalid field\"})\n", ""]
+    cpp4: unsupported
+### vf-missing  cpp4:U 41c:M 8b7:M cand:M
+    src: 'validate_field("z", (x) -> some(x), "num", map_new())'
+    py  : [0, "err(\"missing required field\", {field: \"z\", reason: \"missing required field\"})\n", ""]
+    cpp4: unsupported
+### vf-invalid  cpp4:U 41c:M 8b7:M cand:M
+    src: 'validate_field("a", (x) -> none("bad"), "num", map_put(map_new(), "a", 1))'
+    py  : [0, "err(\"invalid field\", {field: \"a\", expected: \"num\", actual: 1, reason: \"invalid field\"})\n", ""]
+    cpp4: unsupported
+### vf-notcallable  cpp4:U 41c:M 8b7:M cand:M
+    src: 'validate_field("a", 5, "num", map_put(map_new(), "a", 1))'
+    py  : [1, "", "Error: validate_field expected predicate to be callable\n"]
+    cpp4: unsupported
+### ve-list  cpp4:U 41c:M 8b7:M cand:M
+    src: 'validate_each([1, 2], (x) -> some(x * 2))'
+    py  : [0, "[some(2), some(4)]\n", ""]
+    cpp4: unsupported
+### ve-collect  cpp4:U 41c:U 8b7:U cand:U
+    src: 'collect_validated(validate_each([1, none("n"), 3], (x) -> if x == 3 then none("three") else some(x)))'
+    py  : [1, "", "Error: Expected RPAREN, got IDENT at 61\n"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### ve-flow-lazy  cpp4:U 41c:U 8b7:U cand:U
+    src: '[1, 2, 3] |> lines |> collect'
+    py  : [1, "", "Error: pipeline stage 1 failed in Explicit bridge mode at lines [<command>:1]: stage received list; lines expected a list of strings\n"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### cv-flow  cpp4:U 41c:U 8b7:U cand:U
+    src: 'collect_validated(["1", "2"] |> lines |> map((x) -> some(x)))'
+    py  : [0, "{clean: [\"1\", \"2\"], diagnostics: []}\n", ""]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### cv-list  cpp4:U 41c:M 8b7:M cand:M
+    src: 'collect_validated([some(1), none("x"), err("e")])'
+    py  : [0, "{clean: [1], diagnostics: [{index: 1, kind: skipped, reason: \"x\", context: none(\"nil\")}, {index: 2, kind: error, reason: \"e\", context: none(\"nil\")}]}\n", ""]
+    cpp4: unsupported
+### cv-notseq  cpp4:U 41c:M 8b7:M cand:M
+    src: 'collect_validated(5)'
+    py  : [1, "", "Error: collect_validated expected a Seq-compatible value (list or Flow); received int.\n"]
+    cpp4: unsupported
+### f1-inc-before  cpp4:U 41c:M 8b7:M cand:M
+    src: 'inc(x) =: x'
+    py  : [1, "", "Error: Cannot declare immutable binding inc: name is reserved by the runtime\n"]
+    cpp4: unsupported
+### f1-inc-after  cpp4:U 41c:M 8b7:M cand:M
+    src: 'inc(1); inc(x) =: x'
+    py  : [1, "", "Error: Cannot declare immutable binding inc: name is reserved by the runtime\n"]
+    cpp4: unsupported
+### f1-print-meta  cpp4:U 41c:M 8b7:M cand:M
+    src: '@meta ({m: print("s")})\nprint(x) =: x'
+    py  : [1, "", "Error: Cannot declare immutable binding print: name is reserved by the runtime\n"]
+    cpp4: unsupported
+### f1-nonreserved  cpp4:U 41c:U 8b7:U cand:U
+    src: 'myfn(x) =: x'
+    py  : [0, "<closed-function myfn>\n", ""]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### f1-nonreserved-meta  cpp4:U 41c:U 8b7:U cand:U
+    src: '@meta ({m: print("s")})\nmyfn(x) =: x'
+    py  : [0, "s\n<closed-function myfn>\n", ""]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### f1-local  cpp4:U 41c:U 8b7:U cand:U
+    src: 'f() = { inc(x) =: x; 0 }; f()'
+    py  : [1, "", "Error: Assignment target must be a simple name\n"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### f1-validate_each-meta  cpp4:U 41c:M 8b7:M cand:M
+    src: '@meta ({m: print("s")})\nvalidate_each(a, b) =: a'
+    py  : [1, "", "Error: Cannot declare immutable binding validate_each: name is reserved by the runtime\n"]
+    cpp4: unsupported
+### f1-abs_impl  cpp4:U 41c:M 8b7:M cand:M
+    src: 'abs_impl(x) =: x'
+    py  : [1, "", "Error: Cannot declare immutable binding abs_impl: name is reserved by the runtime\n"]
+    cpp4: unsupported
+### f1-length  cpp4:U 41c:M 8b7:M cand:M
+    src: 'length(x) =: x'
+    py  : [1, "", "Error: Cannot declare immutable binding length: name is reserved by the runtime\n"]
+    cpp4: unsupported

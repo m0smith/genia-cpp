@@ -1,0 +1,533 @@
+[1/3] Processing file /home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/main.cpp.
+55453 warnings generated.
+[2/3] Processing file /home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/adapter.hpp.
+111243 warnings generated.
+[3/3] Processing file /home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/protocol.hpp.
+160914 warnings generated.
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/adapter.hpp:6:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    6 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/arithmetic.hpp:14:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   14 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/arithmetic.hpp:138:55: warning: 2 adjacent parameters of 'decimal_from_terminating_fraction' of similar type are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  138 | inline value::Value decimal_from_terminating_fraction(const bignum::Integer& numerator,
+      |                                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  139 |                                                       bignum::Integer denominator) {
+      |                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/arithmetic.hpp:138:78: note: the first parameter in the range is 'numerator'
+  138 | inline value::Value decimal_from_terminating_fraction(const bignum::Integer& numerator,
+      |                                                                              ^~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/arithmetic.hpp:139:71: note: the last parameter in the range is 'denominator'
+  139 |                                                       bignum::Integer denominator) {
+      |                                                                       ^~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/arithmetic.hpp:139:55: note: 'const bignum::Integer &' and 'bignum::Integer' parameters accept and bind the same kind of values
+  139 |                                                       bignum::Integer denominator) {
+      |                                                       ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/arithmetic.hpp:251:25: warning: the const qualified variable 'q' is copy-constructed from a const reference; consider making it a const reference [performance-unnecessary-copy-initialization]
+  251 |   const bignum::Integer q = *q_opt;
+      |                         ^
+      |                        &
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/ast.hpp:13:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   13 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/ast.hpp:90:8: warning: Excessive padding in 'struct genia::ast::Node' (32 padding bytes, where 0 is optimal). Optimal fields order: decimal_exponent, left, right, guard, items, params, header_param_names, case_patterns, case_results, case_guards, map_entries, annotations, integer_digits, decimal_coefficient_digits, string_value, name, op, docstring, rest_param, header, line, kind, bool_value, named_access, is_case_body, consider reordering the fields or adding explicit padding members [clang-analyzer-optin.performance.Padding]
+   90 | struct Node {
+      | ~~~~~~~^~~~~~
+   91 |   Node();
+      |   ~~~~~~~
+   92 |   ~Node();
+      |   ~~~~~~~~
+   93 |   Node(const Node&);
+      |   ~~~~~~~~~~~~~~~~~~
+   94 |   Node(Node&&) noexcept;
+      |   ~~~~~~~~~~~~~~~~~~~~~~
+   95 |   Node& operator=(const Node&);
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   96 |   Node& operator=(Node&&) noexcept;
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   97 | 
+   98 |   Kind kind = Kind::Literal;
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~
+   99 | 
+  100 |   // Literal: unsigned decimal digit text (sign is never part of a
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  101 |   // literal -- R21 keeps sign outside as a unary operator, which this
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  102 |   // slice's grammar does not include at all).
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  103 |   std::string integer_digits;
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  104 | 
+  105 |   // DecimalLiteral: canonical unsigned coefficient digit text (no
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/ast.hpp:90:8: note: Excessive padding in 'struct genia::ast::Node' (32 padding bytes, where 0 is optimal). Optimal fields order: decimal_exponent, left, right, guard, items, params, header_param_names, case_patterns, case_results, case_guards, map_entries, annotations, integer_digits, decimal_coefficient_digits, string_value, name, op, docstring, rest_param, header, line, kind, bool_value, named_access, is_case_body, consider reordering the fields or adding explicit padding members
+   90 | struct Node {
+      | ~~~~~~~^~~~~~
+   91 |   Node();
+      |   ~~~~~~~
+   92 |   ~Node();
+      |   ~~~~~~~~
+   93 |   Node(const Node&);
+      |   ~~~~~~~~~~~~~~~~~~
+   94 |   Node(Node&&) noexcept;
+      |   ~~~~~~~~~~~~~~~~~~~~~~
+   95 |   Node& operator=(const Node&);
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   96 |   Node& operator=(Node&&) noexcept;
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   97 | 
+   98 |   Kind kind = Kind::Literal;
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~
+   99 | 
+  100 |   // Literal: unsigned decimal digit text (sign is never part of a
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  101 |   // literal -- R21 keeps sign outside as a unary operator, which this
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  102 |   // slice's grammar does not include at all).
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  103 |   std::string integer_digits;
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  104 | 
+  105 |   // DecimalLiteral: canonical unsigned coefficient digit text (no
+      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/ast_projection.hpp:17:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   17 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/bignum.hpp:12:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   12 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/cell.hpp:5:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    5 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/cell.hpp:25:57: warning: variable 'g_cell_staged_sends' is non-const and globally accessible, consider making it const [cppcoreguidelines-avoid-non-const-global-variables]
+   25 | inline thread_local std::vector<std::function<void()>>* g_cell_staged_sends = nullptr;
+      |                                                         ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/cell.hpp:25:57: warning: variable 'g_cell_staged_sends' provides global access to a non-const object; consider making the pointed-to data 'const' [cppcoreguidelines-avoid-non-const-global-variables]
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/cell.hpp:27:26: warning: variable 'g_r25_fixture_enabled' is non-const and globally accessible, consider making it const [cppcoreguidelines-avoid-non-const-global-variables]
+   27 | inline thread_local bool g_r25_fixture_enabled = false;
+      |                          ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/cell.hpp:33:33: warning: variable 'g_releasing_cell' is non-const and globally accessible, consider making it const [cppcoreguidelines-avoid-non-const-global-variables]
+   33 | inline thread_local const Cell* g_releasing_cell = nullptr;
+      |                                 ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/cell.hpp:35:26: warning: variable 'g_releasing_cell_destroyed' is non-const and globally accessible, consider making it const [cppcoreguidelines-avoid-non-const-global-variables]
+   35 | inline thread_local bool g_releasing_cell_destroyed = false;
+      |                          ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/cell.hpp:53:7: warning: class 'Cell' defines a non-default destructor but does not define a copy constructor, a copy assignment operator, a move constructor or a move assignment operator [cppcoreguidelines-special-member-functions]
+   53 | class Cell : public std::enable_shared_from_this<Cell> {
+      |       ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/cell.hpp:56:14: warning: enum 'Status' uses a larger base type ('int', size: 4 bytes) than necessary for its value set, consider using 'std::uint8_t' (1 byte) as the base type to reduce its size [performance-enum-size]
+   56 |   enum class Status { Ready, Stopped, Failed };
+      |              ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/cell.hpp:185:10: warning: constructor does not initialize these fields: generation [cppcoreguidelines-pro-type-member-init]
+  185 |   struct Work {
+      |          ^
+  186 |     std::uint64_t generation;
+      |                             
+      |                             {}
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/core_ir.hpp:35:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   35 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/cpp5_prelude.hpp:4:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    4 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/cpp5_prelude.hpp:22:18: warning: do not declare C-style arrays, use 'std::array' instead [cppcoreguidelines-avoid-c-arrays]
+   22 | inline constexpr char math_source[] = R"GENIA(pi = pi
+      |                  ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/cpp5_prelude.hpp:67:18: warning: do not declare C-style arrays, use 'std::array' instead [cppcoreguidelines-avoid-c-arrays]
+   67 | inline constexpr char validation_source[] =
+      |                  ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/cpp5_prelude.hpp:110:18: warning: do not declare C-style arrays, use 'std::array' instead [cppcoreguidelines-avoid-c-arrays]
+  110 | inline constexpr char list_source[] = R"GENIA(reduce(f, acc, xs) =
+      |                  ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/dispatch_key.hpp:7:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    7 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/dispatch_key.hpp:39:12: warning: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+   39 |     key += pattern.literal_is_bool      ? "B"
+      |            ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/engine.hpp:7:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    7 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/engine.hpp:95:10: warning: class 'FixtureGuard' defines a non-default destructor but does not define a copy constructor, a copy assignment operator, a move constructor or a move assignment operator [cppcoreguidelines-special-member-functions]
+   95 |   struct FixtureGuard {
+      |          ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/environment.hpp:10:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   10 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/equality.hpp:22:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   22 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/evaluator.hpp:28:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   28 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/evaluator.hpp:553:9: warning: 'push_back' is called inside a loop; consider pre-allocating the container capacity before the loop [performance-inefficient-vector-operation]
+  552 |       for (const auto& clause : closure.case_clauses)
+  553 |         arities.push_back(clause.pattern.items.size());
+      |         ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/evaluator.hpp:1167:14: warning: the variable 'message' is copy-constructed from a const reference but is only used as const reference; consider making it a const reference [performance-unnecessary-copy-initialization]
+ 1167 |         auto message = args[1];
+      |              ^
+      |         const  &
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/evaluator.hpp:1337:60: warning: string concatenation results in allocation of unnecessary temporary strings; consider using 'operator+=' or 'string::append()' instead [performance-inefficient-string-concatenation]
+ 1337 |                                          ", duplicate at " + source + ":" +
+      |                                                            ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/float64.hpp:3:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    3 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/float64.hpp:72:67: warning: the parameter 'denominator' is copied for each invocation but only used as a const reference; consider making it a const reference [performance-unnecessary-value-param]
+   72 |                                                   bignum::Integer denominator) {
+      |                                                                   ^
+      |                                                   const          &
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:34:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   34 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:291:18: warning: 2 adjacent parameters of 'map' of similar type ('const Value &') are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  291 | inline Value map(const Value& fn, const Value& source, const Invoke& invoke) {
+      |                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:291:31: note: the first parameter in the range is 'fn'
+  291 | inline Value map(const Value& fn, const Value& source, const Invoke& invoke) {
+      |                               ^~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:291:48: note: the last parameter in the range is 'source'
+  291 | inline Value map(const Value& fn, const Value& source, const Invoke& invoke) {
+      |                                                ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:309:21: warning: 2 adjacent parameters of 'filter' of similar type ('const Value &') are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  309 | inline Value filter(const Value& predicate, const Value& source, const Invoke& invoke) {
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:309:34: note: the first parameter in the range is 'predicate'
+  309 | inline Value filter(const Value& predicate, const Value& source, const Invoke& invoke) {
+      |                                  ^~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:309:58: note: the last parameter in the range is 'source'
+  309 | inline Value filter(const Value& predicate, const Value& source, const Invoke& invoke) {
+      |                                                          ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:332:19: warning: 2 adjacent parameters of 'take' of similar type ('const Value &') are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  332 | inline Value take(const Value& count, const Value& source) {
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:332:32: note: the first parameter in the range is 'count'
+  332 | inline Value take(const Value& count, const Value& source) {
+      |                                ^~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:332:52: note: the last parameter in the range is 'source'
+  332 | inline Value take(const Value& count, const Value& source) {
+      |                                                    ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:356:19: warning: 2 adjacent parameters of 'drop' of similar type ('const Value &') are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  356 | inline Value drop(const Value& count, const Value& source) {
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:356:32: note: the first parameter in the range is 'count'
+  356 | inline Value drop(const Value& count, const Value& source) {
+      |                                ^~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:356:52: note: the last parameter in the range is 'source'
+  356 | inline Value drop(const Value& count, const Value& source) {
+      |                                                    ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:380:38: warning: 2 adjacent parameters of 'scan' of similar type ('const Value &') are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  380 | inline Value scan(const Value& step, const Value& initial, const Value& source,
+      |                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:380:51: note: the first parameter in the range is 'initial'
+  380 | inline Value scan(const Value& step, const Value& initial, const Value& source,
+      |                                                   ^~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:380:73: note: the last parameter in the range is 'source'
+  380 | inline Value scan(const Value& step, const Value& initial, const Value& source,
+      |                                                                         ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:427:19: warning: 2 adjacent parameters of 'each' of similar type ('const Value &') are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  427 | inline Value each(const Value& effect, const Value& source, const Invoke& invoke) {
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:427:32: note: the first parameter in the range is 'effect'
+  427 | inline Value each(const Value& effect, const Value& source, const Invoke& invoke) {
+      |                                ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:427:53: note: the last parameter in the range is 'source'
+  427 | inline Value each(const Value& effect, const Value& source, const Invoke& invoke) {
+      |                                                     ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:435:16: warning: constness of 'item' prevents automatic move [performance-no-automatic-move]
+  435 |         return item;
+      |                ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:500:43: warning: 2 adjacent parameters of 'reduce' of similar type are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  500 | inline Value reduce(const Value& reducer, Value accumulator, const Value& source,
+      |                                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:500:49: note: the first parameter in the range is 'accumulator'
+  500 | inline Value reduce(const Value& reducer, Value accumulator, const Value& source,
+      |                                                 ^~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:500:75: note: the last parameter in the range is 'source'
+  500 | inline Value reduce(const Value& reducer, Value accumulator, const Value& source,
+      |                                                                           ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:500:62: note: 'Value' and 'const Value &' parameters accept and bind the same kind of values
+  500 | inline Value reduce(const Value& reducer, Value accumulator, const Value& source,
+      |                                                              ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:523:79: warning: 2 adjacent parameters of 'dispatch' of similar type ('const Invoke &') are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  523 | inline bool dispatch(const std::string& name, const std::vector<Value>& args, const Invoke& invoke,
+      |                                                                               ^~~~~~~~~~~~~~~~~~~~~
+  524 |                      const Invoke& raw, Value& out, bool user_closure_bound = false) {
+      |                      ~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:523:93: note: the first parameter in the range is 'invoke'
+  523 | inline bool dispatch(const std::string& name, const std::vector<Value>& args, const Invoke& invoke,
+      |                                                                                             ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/flow.hpp:524:36: note: the last parameter in the range is 'raw'
+  524 |                      const Invoke& raw, Value& out, bool user_closure_bound = false) {
+      |                                    ^~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/format.hpp:6:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    6 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/format.hpp:26:27: warning: 2 adjacent parameters of 'parse_count' of similar type ('const std::string &') are easily swapped by mistake [bugprone-easily-swappable-parameters]
+   26 | inline size_t parse_count(const std::string& digits, const std::string& spec) {
+      |                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/format.hpp:26:46: note: the first parameter in the range is 'digits'
+   26 | inline size_t parse_count(const std::string& digits, const std::string& spec) {
+      |                                              ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/format.hpp:26:73: note: the last parameter in the range is 'spec'
+   26 | inline size_t parse_count(const std::string& digits, const std::string& spec) {
+      |                                                                         ^~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/genia2026_known_globals.hpp:42:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   42 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/global_env.hpp:42:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   42 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/global_env.hpp:60:26: warning: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+   60 |   static const Unit math{cpp5_prelude::math_source, cpp5_prelude::math_declarations};
+      |                          ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/global_env.hpp:61:32: warning: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+   61 |   static const Unit validation{cpp5_prelude::validation_source,
+      |                                ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/global_env.hpp:63:26: warning: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+   63 |   static const Unit list{cpp5_prelude::list_source, cpp5_prelude::list_declarations};
+      |                          ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/header_capture.hpp:14:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   14 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/ir_projection.hpp:15:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   15 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/ir_projection.hpp:371:61: warning: repeated branch body in conditional chain [bugprone-branch-clone]
+  371 |       } else if (node.left->kind != core_ir::Kind::Literal) {
+      |                                                             ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/ir_projection.hpp:373:8: note: end of the original
+  373 |       } else if (node.left->literal_kind == core_ir::LiteralKind::String) {
+      |        ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/ir_projection.hpp:391:14: note: clone 1 starts here
+  391 |       } else {
+      |              ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:9:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    9 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:29:12: warning: enum 'Error' uses a larger base type ('int', size: 4 bytes) than necessary for its value set, consider using 'std::uint8_t' (1 byte) as the base type to reduce its size [performance-enum-size]
+   29 | enum class Error {
+      |            ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:58:61: warning: parameter 'failure' is passed by value and only copied once; consider moving it to avoid unnecessary copies [performance-unnecessary-value-param]
+   18 | inline Result fail(Failure failure) { return {std::nullopt, failure}; }
+      |                                                             ^      
+      |                                                             std::move( )
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:85:35: warning: 2 adjacent parameters of 'build_context' of similar type ('const std::string &') are easily swapped by mistake [bugprone-easily-swappable-parameters]
+   85 | inline value::Value build_context(const std::string& operation, const std::string& status,
+      |                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:85:54: note: the first parameter in the range is 'operation'
+   85 | inline value::Value build_context(const std::string& operation, const std::string& status,
+      |                                                      ^~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:85:84: note: the last parameter in the range is 'status'
+   85 | inline value::Value build_context(const std::string& operation, const std::string& status,
+      |                                                                                    ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:112:37: warning: 2 adjacent parameters of 'success_context' of similar type ('const std::string &') are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  112 | inline value::Value success_context(const std::string& operation, const std::string& status) {
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:112:56: note: the first parameter in the range is 'operation'
+  112 | inline value::Value success_context(const std::string& operation, const std::string& status) {
+      |                                                        ^~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:112:86: note: the last parameter in the range is 'status'
+  112 | inline value::Value success_context(const std::string& operation, const std::string& status) {
+      |                                                                                      ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:208:41: warning: unchecked access to optional value [bugprone-unchecked-optional-access]
+  208 |   static const bignum::Integer bound = *bignum::Integer::from_unsigned_decimal("9007199254740991");
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:233:22: warning: member 'text_' of type 'const std::string &' (aka 'const basic_string<char> &') is a reference [cppcoreguidelines-avoid-const-or-ref-data-members]
+  233 |   const std::string& text_;
+      |                      ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:239:12: warning: do not use reinterpret_cast [cppcoreguidelines-pro-type-reinterpret-cast]
+  239 |     return reinterpret_cast<const unsigned char*>(text_.data());
+      |            ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:259:26: warning: 2 adjacent parameters of 'advance_codepoint' of convertible types are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  259 |   void advance_codepoint(std::uint32_t codepoint, std::size_t length) {
+      |                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:259:40: note: the first parameter in the range is 'codepoint'
+  259 |   void advance_codepoint(std::uint32_t codepoint, std::size_t length) {
+      |                                        ^~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:259:63: note: the last parameter in the range is 'length'
+  259 |   void advance_codepoint(std::uint32_t codepoint, std::size_t length) {
+      |                                                               ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:259:26: note: 
+  259 |   void advance_codepoint(std::uint32_t codepoint, std::size_t length) {
+      |                          ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:259:51: note: 'std::uint32_t' and 'std::size_t' may be implicitly converted: 'std::uint32_t' (as 'unsigned int') -> 'std::size_t' (as 'unsigned long'), 'std::size_t' (as 'unsigned long') -> 'std::uint32_t' (as 'unsigned int')
+  259 |   void advance_codepoint(std::uint32_t codepoint, std::size_t length) {
+      |                                                   ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:575:13: warning: do not declare C-style arrays, use 'std::array' instead [cppcoreguidelines-avoid-c-arrays]
+  575 |   constexpr char hex[] = "0123456789abcdef";
+      |             ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:602:28: warning: do not use array subscript when the index is not an integer constant expression [cppcoreguidelines-pro-bounds-constant-array-index]
+  602 |           output.push_back(hex[c >> 4]);
+      |                            ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:603:28: warning: do not use array subscript when the index is not an integer constant expression [cppcoreguidelines-pro-bounds-constant-array-index]
+  603 |           output.push_back(hex[c & 0x0f]);
+      |                            ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:613:88: warning: 2 adjacent parameters of 'encode_container_items' of convertible types are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  613 | inline Result encode_container_items(const std::vector<std::string>& lines, char open, char close,
+      |                                                                                        ^~~~~~~~~~~
+  614 |                                      int depth) {
+      |                                      ~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:613:93: note: the first parameter in the range is 'close'
+  613 | inline Result encode_container_items(const std::vector<std::string>& lines, char open, char close,
+      |                                                                                             ^~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:614:42: note: the last parameter in the range is 'depth'
+  614 |                                      int depth) {
+      |                                          ^~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/json.hpp:614:38: note: 'char' and 'int' may be implicitly converted
+  614 |                                      int depth) {
+      |                                      ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/lowering.hpp:7:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    7 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/native_functions.hpp:30:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   30 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/native_functions.hpp:119:37: warning: unchecked access to optional value [bugprone-unchecked-optional-access]
+  119 |       {"base", Value::make_integer(*bignum::Integer::from_unsigned_decimal("10"))}};
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/parser.hpp:38:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   38 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/parser.hpp:946:46: warning: 'push_back' is called inside a loop; consider pre-allocating the container capacity before the loop [performance-inefficient-vector-operation]
+  946 |         for (const auto& name : param_names) patterns.push_back(pattern::Pattern::bind(name));
+      |                                              ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/parser.hpp:1058:12: warning: class 'BlockDepthGuard' defines a non-default destructor but does not define a copy constructor, a copy assignment operator, a move constructor or a move assignment operator [cppcoreguidelines-special-member-functions]
+ 1058 |     struct BlockDepthGuard {
+      |            ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/parser.hpp:1059:12: warning: member 'depth' of type 'int &' is a reference [cppcoreguidelines-avoid-const-or-ref-data-members]
+ 1059 |       int& depth;
+      |            ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/pattern.hpp:22:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   22 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/pattern_match.hpp:20:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   20 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/pipe_mode.hpp:16:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   16 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/pipe_mode.hpp:124:12: warning: constness of 'detail' prevents automatic move [performance-no-automatic-move]
+  124 |     return detail;
+      |            ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/process.hpp:5:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    5 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/process.hpp:25:7: warning: class 'Process' defines a non-default destructor but does not define a copy constructor, a copy assignment operator, a move constructor or a move assignment operator [cppcoreguidelines-special-member-functions]
+   25 | class Process : public std::enable_shared_from_this<Process> {
+      |       ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/protocol.hpp:10:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   10 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/r25_quiescence.hpp:3:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    3 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/rational.hpp:9:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    9 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/ref.hpp:4:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    4 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/ref.hpp:32:13: warning: unchecked access to optional value [bugprone-unchecked-optional-access]
+   32 |     return *value_;
+      |             ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/ref.hpp:63:34: warning: unchecked access to optional value [bugprone-unchecked-optional-access]
+   63 |     Value replacement = updater(*value_);
+      |                                  ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/render.hpp:10:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   10 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/render.hpp:32:3: warning: do not declare C-style arrays, use 'std::array' instead [cppcoreguidelines-avoid-c-arrays]
+   32 |   char buffer[64];
+      |   ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/render.hpp:33:37: warning: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+   33 |   auto [end, error] = std::to_chars(buffer, buffer + sizeof(buffer), number);
+      |                                     ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/render.hpp:33:45: warning: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+   33 |   auto [end, error] = std::to_chars(buffer, buffer + sizeof(buffer), number);
+      |                                             ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/render.hpp:35:21: warning: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+   35 |   std::string inner(buffer, end);
+      |                     ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/render.hpp:139:26: warning: do not use reinterpret_cast [cppcoreguidelines-pro-type-reinterpret-cast]
+  139 |       const auto* data = reinterpret_cast<const unsigned char*>(value.text.data());
+      |                          ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/render.hpp:171:25: warning: do not declare C-style arrays, use 'std::array' instead [cppcoreguidelines-avoid-c-arrays]
+  171 |               constexpr char hex[] = "0123456789abcdef";
+      |                         ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/render.hpp:173:32: warning: do not use array subscript when the index is not an integer constant expression [cppcoreguidelines-pro-bounds-constant-array-index]
+  173 |               quoted.push_back(hex[(cp >> 12) & 0xF]);
+      |                                ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/render.hpp:174:32: warning: do not use array subscript when the index is not an integer constant expression [cppcoreguidelines-pro-bounds-constant-array-index]
+  174 |               quoted.push_back(hex[(cp >> 8) & 0xF]);
+      |                                ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/render.hpp:175:32: warning: do not use array subscript when the index is not an integer constant expression [cppcoreguidelines-pro-bounds-constant-array-index]
+  175 |               quoted.push_back(hex[(cp >> 4) & 0xF]);
+      |                                ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/render.hpp:176:32: warning: do not use array subscript when the index is not an integer constant expression [cppcoreguidelines-pro-bounds-constant-array-index]
+  176 |               quoted.push_back(hex[cp & 0xF]);
+      |                                ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/runtime_io.hpp:9:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    9 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/sheet.hpp:4:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    4 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/sheet.hpp:139:3: warning: do not declare C-style arrays, use 'std::array' instead [cppcoreguidelines-avoid-c-arrays]
+  139 |   char buffer[64];
+      |   ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/sheet.hpp:141:21: warning: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+  141 |       std::to_chars(buffer, buffer + sizeof(buffer), number,
+      |                     ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/sheet.hpp:141:29: warning: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+  141 |       std::to_chars(buffer, buffer + sizeof(buffer), number,
+      |                             ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/sheet.hpp:145:20: warning: do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead [cppcoreguidelines-pro-bounds-array-to-pointer-decay]
+  145 |   std::string text(buffer, end);
+      |                    ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/sheet.hpp:218:22: warning: 2 adjacent parameters of 'row_get' of similar type ('const Value &') are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  218 | inline Value row_get(const Value& input, const Value& name) {
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/sheet.hpp:218:35: note: the first parameter in the range is 'input'
+  218 | inline Value row_get(const Value& input, const Value& name) {
+      |                                   ^~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/sheet.hpp:218:55: note: the last parameter in the range is 'name'
+  218 | inline Value row_get(const Value& input, const Value& name) {
+      |                                                       ^~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/sheet.hpp:338:13: warning: unchecked access to optional value [bugprone-unchecked-optional-access]
+  338 |     text = *render::display(cell);
+      |             ^~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/sheet.hpp:377:23: warning: 2 adjacent parameters of 'dispatch' of similar type ('std::string_view') are easily swapped by mistake [bugprone-easily-swappable-parameters]
+  377 | inline Value dispatch(std::string_view name, std::string_view call_name,
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/sheet.hpp:377:40: note: the first parameter in the range is 'name'
+  377 | inline Value dispatch(std::string_view name, std::string_view call_name,
+      |                                        ^~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/sheet.hpp:377:63: note: the last parameter in the range is 'call_name'
+  377 | inline Value dispatch(std::string_view name, std::string_view call_name,
+      |                                                               ^~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/utf8.hpp:19:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   19 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/utf8.hpp:28:22: warning: do not use reinterpret_cast [cppcoreguidelines-pro-type-reinterpret-cast]
+   28 |   const auto* data = reinterpret_cast<const unsigned char*>(bytes.data());
+      |                      ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/validation.hpp:5:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+    5 | #pragma once
+      | ^
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/validation.hpp:98:19: warning: 2 adjacent parameters of 'each' of similar type ('const Value &') are easily swapped by mistake [bugprone-easily-swappable-parameters]
+   98 | inline Value each(const Value& source, const Value& validator, const flow::Invoke& invoke) {
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/validation.hpp:98:32: note: the first parameter in the range is 'source'
+   98 | inline Value each(const Value& source, const Value& validator, const flow::Invoke& invoke) {
+      |                                ^~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/validation.hpp:98:53: note: the last parameter in the range is 'validator'
+   98 | inline Value each(const Value& source, const Value& validator, const flow::Invoke& invoke) {
+      |                                                     ^~~~~~~~~
+/home/runner/work/genia-cpp/genia-cpp/genia-cpp/src/value.hpp:18:1: warning: avoid 'pragma once' directive; use include guards instead [portability-avoid-pragma-once]
+   18 | #pragma once
+      | ^
+Suppressed 160805 warnings (160687 in non-user code, 116 NOLINT, 2 with check filters).
+Use -header-filter=.* to display errors from all non-system headers. Use -system-headers to display errors from system headers as well.

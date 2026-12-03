@@ -1,0 +1,179 @@
+[
+ {
+  "id": "r-mk-declare-map",
+  "source": "map_keys(map_new()); map(x,y) = 99; 0",
+  "py": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+  "pin": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+  "cpp4": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+  "41c": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+  "8b7": "[0, \"0\\n\", \"\"]",
+  "cand": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]"
+ },
+ {
+  "id": "r-mk-map_acc",
+  "source": "map_keys(map_new()); map_acc((x) -> x, [], [])",
+  "py": "[0, \"[]\\n\", \"\"]",
+  "pin": "[0, \"[]\\n\", \"\"]",
+  "cpp4": "[0, \"[]\\n\", \"\"]",
+  "41c": "[0, \"[]\\n\", \"\"]",
+  "8b7": "unsupported",
+  "cand": "[0, \"[]\\n\", \"\"]"
+ },
+ {
+  "id": "r-mv-map_acc",
+  "source": "map_values(map_new()); map_acc((x) -> x, [], [])",
+  "py": "[0, \"[]\\n\", \"\"]",
+  "pin": "[0, \"[]\\n\", \"\"]",
+  "cpp4": "[0, \"[]\\n\", \"\"]",
+  "41c": "[0, \"[]\\n\", \"\"]",
+  "8b7": "unsupported",
+  "cand": "[0, \"[]\\n\", \"\"]"
+ },
+ {
+  "id": "r-mk-count-local",
+  "source": "f() = { count = (x) -> 9; 0 }; map_keys(map_new()); f(); count([])",
+  "py": "[0, \"9\\n\", \"\"]",
+  "pin": "[0, \"9\\n\", \"\"]",
+  "cpp4": "[0, \"0\\n\", \"\"]",
+  "41c": "[0, \"9\\n\", \"\"]",
+  "8b7": "[0, \"0\\n\", \"\"]",
+  "cand": "[0, \"9\\n\", \"\"]"
+ },
+ {
+  "id": "r-mk-alias",
+  "source": "k = map_keys; k(map_new()); map_acc((x) -> x, [], [])",
+  "py": "[0, \"[]\\n\", \"\"]",
+  "pin": "[0, \"[]\\n\", \"\"]",
+  "cpp4": "[0, \"[]\\n\", \"\"]",
+  "41c": "[0, \"[]\\n\", \"\"]",
+  "8b7": "unsupported",
+  "cand": "[0, \"[]\\n\", \"\"]"
+ },
+ {
+  "id": "r-mk-pipe",
+  "source": "map_new() |> map_keys; map(x, y) = 99; 0",
+  "py": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+  "pin": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+  "cpp4": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+  "41c": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+  "8b7": "[0, \"0\\n\", \"\"]",
+  "cand": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]"
+ },
+ {
+  "id": "r-mk-apply_raw",
+  "source": "apply_raw(map_keys, [map_new()]); map(x, y) = 99; 0",
+  "py": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+  "pin": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+  "cpp4": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+  "41c": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]",
+  "8b7": "[0, \"0\\n\", \"\"]",
+  "cand": "[1, \"\", \"Error: Duplicate function definition: map/2\\n\"]"
+ },
+ {
+  "id": "r-mk-callback",
+  "source": "g(f) = f(map_new()); g(map_keys); map_acc((x) -> x, [], [])",
+  "py": "[0, \"[]\\n\", \"\"]",
+  "pin": "[0, \"[]\\n\", \"\"]",
+  "cpp4": "[0, \"[]\\n\", \"\"]",
+  "41c": "[0, \"[]\\n\", \"\"]",
+  "8b7": "unsupported",
+  "cand": "[0, \"[]\\n\", \"\"]"
+ },
+ {
+  "id": "r-mk-length-between",
+  "source": "map_keys(map_new()); length([1]); map_acc((x) -> x, [], [])",
+  "py": "[0, \"[]\\n\", \"\"]",
+  "pin": "[0, \"[]\\n\", \"\"]",
+  "cpp4": "[0, \"[]\\n\", \"\"]",
+  "41c": "[0, \"[]\\n\", \"\"]",
+  "8b7": "[0, \"[]\\n\", \"\"]",
+  "cand": "[0, \"[]\\n\", \"\"]"
+ },
+ {
+  "id": "r-mk-assign-count",
+  "source": "map_keys(map_new()); f() = { count = 5; 0 }; f(); count",
+  "py": "[0, \"5\\n\", \"\"]",
+  "pin": "[0, \"5\\n\", \"\"]",
+  "cpp4": "unsupported",
+  "41c": "[0, \"5\\n\", \"\"]",
+  "8b7": "unsupported",
+  "cand": "[0, \"5\\n\", \"\"]"
+ },
+ {
+  "id": "r-repl-mk",
+  "mode": "repl",
+  "source": "map_keys(map_new())\nmap(x, y) = 99\n0",
+  "py": "[0, \"[]\\n0\", \"Error: Duplicate function definition: map/2\"]",
+  "pin": "[0, \"[]\\n0\", \"Error: Duplicate function definition: map/2\"]",
+  "cpp4": "[0, \"[]\\n0\", \"Error: Duplicate function definition: map/2\"]",
+  "41c": "[0, \"[]\\n0\", \"Error: Duplicate function definition: map/2\"]",
+  "8b7": "unsupported",
+  "cand": "[0, \"[]\\n0\", \"Error: Duplicate function definition: map/2\"]"
+ },
+ {
+  "id": "r-repl-failed-list",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nlength([])",
+  "py": "[0, \"0\\n0\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+  "pin": "[0, \"0\\n0\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+  "cpp4": "[0, \"0\\n0\\n0\", \"\"]",
+  "41c": "[0, \"0\\n0\\n0\", \"\"]",
+  "8b7": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: reduce/3\"]",
+  "cand": "[0, \"0\\n0\", \"Error: Cannot define function count/1: name already bound to non-function value\"]"
+ },
+ {
+  "id": "r-repl-failed-list-first",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nfirst([1])",
+  "py": "[0, \"0\\nsome(1)\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+  "pin": "[0, \"0\\nsome(1)\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+  "cpp4": "unsupported",
+  "41c": "unsupported",
+  "8b7": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: reduce/3\"]",
+  "cand": "unsupported"
+ },
+ {
+  "id": "r-repl-failed-list-find",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nfind_opt((x) -> true, [1])",
+  "py": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+  "pin": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+  "cpp4": "unsupported",
+  "41c": "unsupported",
+  "8b7": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: reduce/3\"]",
+  "cand": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]"
+ },
+ {
+  "id": "r-repl-failed-list-reduce",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nreduce((a, b) -> a + b, 0, [1, 2])",
+  "py": "[0, \"0\\n3\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+  "pin": "[0, \"0\\n3\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+  "cpp4": "[0, \"0\\n0\\n3\", \"\"]",
+  "41c": "[0, \"0\\n0\\n3\", \"\"]",
+  "8b7": "[0, \"0\\n3\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+  "cand": "[0, \"0\\n3\", \"Error: Cannot define function count/1: name already bound to non-function value\"]"
+ },
+ {
+  "id": "r-repl-failed-list-map_acc",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nmap_acc((x) -> x, [], [])",
+  "py": "[0, \"0\\n[]\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+  "pin": "[0, \"0\\n[]\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+  "cpp4": "[0, \"0\\n0\\n[]\", \"\"]",
+  "41c": "[0, \"0\\n0\\n[]\", \"\"]",
+  "8b7": "[0, \"0\\n[]\", \"Error: Cannot define function count/1: name already bound to non-function value\"]",
+  "cand": "[0, \"0\\n[]\", \"Error: Cannot define function count/1: name already bound to non-function value\"]"
+ },
+ {
+  "id": "r-repl-failed-list-arity",
+  "mode": "repl",
+  "source": "count = 0\nlength([])\nreduce((a, b) -> a, 0)",
+  "py": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+  "pin": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]",
+  "cpp4": "unsupported",
+  "41c": "unsupported",
+  "8b7": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: reduce/3\"]",
+  "cand": "[0, \"0\", \"Error: Cannot define function count/1: name already bound to non-function value\\nError: Duplicate function definition: list/0\"]"
+ }
+]

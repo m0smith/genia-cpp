@@ -1,0 +1,67 @@
+cpp4: programs=521 match=51 unsupported=198 diverge=272 regressed=0 reachable=0 changed=0
+reviewed: programs=521 match=159 unsupported=90 diverge=272 regressed=0 reachable=0 changed=0
+candidate REACHABLE reduce scalar-failed-load:length([1])
+candidate REACHABLE reduce scalar-failed-load:count([1])
+candidate REACHABLE reduce scalar-failed-load:map((x) -> x, [1])
+candidate REACHABLE reduce scalar-failed-load:filter((x) -> true, [1])
+candidate REACHABLE reduce scalar-failed-load:take(1, [1])
+candidate REACHABLE reduce scalar-failed-load:map((x) -> x)
+candidate CHANGED map scalar-failed-load:length([1])
+candidate CHANGED map scalar-failed-load:count([1])
+candidate CHANGED map scalar-failed-load:filter((x) -> true, [1])
+candidate REACHABLE map scalar-failed-load:take(1, [1])
+candidate CHANGED map_acc scalar-failed-load:length([1])
+candidate CHANGED map_acc scalar-failed-load:count([1])
+candidate CHANGED map_acc scalar-failed-load:filter((x) -> true, [1])
+candidate REACHABLE map_acc scalar-failed-load:take(1, [1])
+candidate REACHABLE map_acc scalar-failed-load:map((x) -> x)
+candidate CHANGED count scalar-failed-load:length([1])
+candidate CHANGED count scalar-failed-load:filter((x) -> true, [1])
+candidate REACHABLE count scalar-failed-load:take(1, [1])
+candidate REACHABLE count scalar-failed-load:map((x) -> x)
+candidate REGRESSED map_keys call:map_new():declare-map
+candidate REGRESSED map_keys call:map_new():map-acc
+candidate REGRESSED map_keys call:map_put(map_new(), "a", 1):declare-map
+candidate REGRESSED map_keys call:map_put(map_new(), "a", 1):map-acc
+candidate REGRESSED map_keys pipe:map_new():declare-map
+candidate REGRESSED map_keys pipe:map_new():map-acc
+candidate REGRESSED map_keys pipe:map_put(map_new(), "a", 1):declare-map
+candidate REGRESSED map_keys pipe:map_put(map_new(), "a", 1):map-acc
+candidate REGRESSED map_keys apply-raw:map_new():declare-map
+candidate REGRESSED map_keys apply-raw:map_new():map-acc
+candidate REGRESSED map_keys apply-raw:map_put(map_new(), "a", 1):declare-map
+candidate REGRESSED map_keys apply-raw:map_put(map_new(), "a", 1):map-acc
+candidate REGRESSED map_keys callback:map_new():declare-map
+candidate REGRESSED map_keys callback:map_new():map-acc
+candidate REGRESSED map_keys callback:map_put(map_new(), "a", 1):declare-map
+candidate REGRESSED map_keys callback:map_put(map_new(), "a", 1):map-acc
+candidate REGRESSED map_keys alias:map_new():declare-map
+candidate REGRESSED map_keys alias:map_new():map-acc
+candidate REGRESSED map_keys alias:map_put(map_new(), "a", 1):declare-map
+candidate REGRESSED map_keys alias:map_put(map_new(), "a", 1):map-acc
+candidate REGRESSED map_values call:map_new():declare-map
+candidate REGRESSED map_values call:map_new():map-acc
+candidate REGRESSED map_values call:map_put(map_new(), "a", 1):declare-map
+candidate REGRESSED map_values call:map_put(map_new(), "a", 1):map-acc
+candidate REGRESSED map_values pipe:map_new():declare-map
+candidate REGRESSED map_values pipe:map_new():map-acc
+candidate REGRESSED map_values pipe:map_put(map_new(), "a", 1):declare-map
+candidate REGRESSED map_values pipe:map_put(map_new(), "a", 1):map-acc
+candidate REGRESSED map_values apply-raw:map_new():declare-map
+candidate REGRESSED map_values apply-raw:map_new():map-acc
+candidate REGRESSED map_values apply-raw:map_put(map_new(), "a", 1):declare-map
+candidate REGRESSED map_values apply-raw:map_put(map_new(), "a", 1):map-acc
+candidate REGRESSED map_values callback:map_new():declare-map
+candidate REGRESSED map_values callback:map_new():map-acc
+candidate REGRESSED map_values callback:map_put(map_new(), "a", 1):declare-map
+candidate REGRESSED map_values callback:map_put(map_new(), "a", 1):map-acc
+candidate REGRESSED map_values alias:map_new():declare-map
+candidate REGRESSED map_values alias:map_new():map-acc
+candidate REGRESSED map_values alias:map_put(map_new(), "a", 1):declare-map
+candidate REGRESSED map_values alias:map_put(map_new(), "a", 1):map-acc
+candidate: programs=521 match=124 unsupported=100 diverge=297 regressed=40 reachable=11 changed=8
+ordered CHANGED length scalar-failed-load:length([1])
+ordered CHANGED length_acc scalar-failed-load:length([1])
+ordered CHANGED filter scalar-failed-load:filter((x) -> true, [1])
+ordered CHANGED filter_acc scalar-failed-load:filter((x) -> true, [1])
+ordered: programs=521 match=474 unsupported=43 diverge=4 regressed=0 reachable=0 changed=4

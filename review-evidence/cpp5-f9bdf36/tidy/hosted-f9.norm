@@ -1,0 +1,109 @@
+src/adapter.hpp	6	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/arithmetic.hpp	138	bugprone-easily-swappable-parameters	2 adjacent parameters of 'decimal_from_terminating_fraction' of similar type are easily swapped by mistake
+src/arithmetic.hpp	14	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/arithmetic.hpp	251	performance-unnecessary-copy-initialization	the const qualified variable 'q' is copy-constructed from a const reference; consider making it a const reference
+src/ast.hpp	13	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/ast.hpp	90	clang-analyzer-optin.performance.Padding	Excessive padding in 'struct genia::ast::Node' (32 padding bytes, where 0 is optimal). Optimal fields order: decimal_exponent, left, right, guard, items, params, header_param_names, case_patterns, case_results, case_guards, map_entries, annotations, integer_digits, decimal_coefficient_digits, string_value, name, op, docstring, rest_param, header, line, kind, bool_value, named_access, is_case_body, consider reordering the fields or adding explicit padding members
+src/ast_projection.hpp	17	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/bignum.hpp	12	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/cell.hpp	185	cppcoreguidelines-pro-type-member-init	constructor does not initialize these fields: generation
+src/cell.hpp	25	cppcoreguidelines-avoid-non-const-global-variables	variable 'g_cell_staged_sends' is non-const and globally accessible, consider making it const
+src/cell.hpp	25	cppcoreguidelines-avoid-non-const-global-variables	variable 'g_cell_staged_sends' provides global access to a non-const object; consider making the pointed-to data 'const'
+src/cell.hpp	27	cppcoreguidelines-avoid-non-const-global-variables	variable 'g_r25_fixture_enabled' is non-const and globally accessible, consider making it const
+src/cell.hpp	33	cppcoreguidelines-avoid-non-const-global-variables	variable 'g_releasing_cell' is non-const and globally accessible, consider making it const
+src/cell.hpp	35	cppcoreguidelines-avoid-non-const-global-variables	variable 'g_releasing_cell_destroyed' is non-const and globally accessible, consider making it const
+src/cell.hpp	5	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/cell.hpp	53	cppcoreguidelines-special-member-functions	class 'Cell' defines a non-default destructor but does not define a copy constructor, a copy assignment operator, a move constructor or a move assignment operator
+src/cell.hpp	56	performance-enum-size	enum 'Status' uses a larger base type ('int', size: 4 bytes) than necessary for its value set, consider using 'std::uint8_t' (1 byte) as the base type to reduce its size
+src/core_ir.hpp	35	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/cpp5_prelude.hpp	110	cppcoreguidelines-avoid-c-arrays	do not declare C-style arrays, use 'std::array' instead
+src/cpp5_prelude.hpp	22	cppcoreguidelines-avoid-c-arrays	do not declare C-style arrays, use 'std::array' instead
+src/cpp5_prelude.hpp	4	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/cpp5_prelude.hpp	67	cppcoreguidelines-avoid-c-arrays	do not declare C-style arrays, use 'std::array' instead
+src/dispatch_key.hpp	39	cppcoreguidelines-pro-bounds-array-to-pointer-decay	do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead
+src/dispatch_key.hpp	7	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/engine.hpp	7	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/engine.hpp	95	cppcoreguidelines-special-member-functions	class 'FixtureGuard' defines a non-default destructor but does not define a copy constructor, a copy assignment operator, a move constructor or a move assignment operator
+src/environment.hpp	10	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/equality.hpp	22	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/evaluator.hpp	1167	performance-unnecessary-copy-initialization	the variable 'message' is copy-constructed from a const reference but is only used as const reference; consider making it a const reference
+src/evaluator.hpp	1337	performance-inefficient-string-concatenation	string concatenation results in allocation of unnecessary temporary strings; consider using 'operator+=' or 'string::append()' instead
+src/evaluator.hpp	28	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/evaluator.hpp	553	performance-inefficient-vector-operation	'push_back' is called inside a loop; consider pre-allocating the container capacity before the loop
+src/float64.hpp	3	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/float64.hpp	72	performance-unnecessary-value-param	the parameter 'denominator' is copied for each invocation but only used as a const reference; consider making it a const reference
+src/flow.hpp	291	bugprone-easily-swappable-parameters	2 adjacent parameters of 'map' of similar type ('const Value &') are easily swapped by mistake
+src/flow.hpp	309	bugprone-easily-swappable-parameters	2 adjacent parameters of 'filter' of similar type ('const Value &') are easily swapped by mistake
+src/flow.hpp	332	bugprone-easily-swappable-parameters	2 adjacent parameters of 'take' of similar type ('const Value &') are easily swapped by mistake
+src/flow.hpp	34	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/flow.hpp	356	bugprone-easily-swappable-parameters	2 adjacent parameters of 'drop' of similar type ('const Value &') are easily swapped by mistake
+src/flow.hpp	380	bugprone-easily-swappable-parameters	2 adjacent parameters of 'scan' of similar type ('const Value &') are easily swapped by mistake
+src/flow.hpp	427	bugprone-easily-swappable-parameters	2 adjacent parameters of 'each' of similar type ('const Value &') are easily swapped by mistake
+src/flow.hpp	435	performance-no-automatic-move	constness of 'item' prevents automatic move
+src/flow.hpp	500	bugprone-easily-swappable-parameters	2 adjacent parameters of 'reduce' of similar type are easily swapped by mistake
+src/flow.hpp	523	bugprone-easily-swappable-parameters	2 adjacent parameters of 'dispatch' of similar type ('const Invoke &') are easily swapped by mistake
+src/format.hpp	26	bugprone-easily-swappable-parameters	2 adjacent parameters of 'parse_count' of similar type ('const std::string &') are easily swapped by mistake
+src/format.hpp	6	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/genia2026_known_globals.hpp	42	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/global_env.hpp	42	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/global_env.hpp	60	cppcoreguidelines-pro-bounds-array-to-pointer-decay	do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead
+src/global_env.hpp	61	cppcoreguidelines-pro-bounds-array-to-pointer-decay	do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead
+src/global_env.hpp	63	cppcoreguidelines-pro-bounds-array-to-pointer-decay	do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead
+src/header_capture.hpp	14	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/ir_projection.hpp	15	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/ir_projection.hpp	371	bugprone-branch-clone	repeated branch body in conditional chain
+src/json.hpp	112	bugprone-easily-swappable-parameters	2 adjacent parameters of 'success_context' of similar type ('const std::string &') are easily swapped by mistake
+src/json.hpp	208	bugprone-unchecked-optional-access	unchecked access to optional value
+src/json.hpp	233	cppcoreguidelines-avoid-const-or-ref-data-members	member 'text_' of type 'const std::string &' (aka 'const basic_string<char> &') is a reference
+src/json.hpp	239	cppcoreguidelines-pro-type-reinterpret-cast	do not use reinterpret_cast
+src/json.hpp	259	bugprone-easily-swappable-parameters	2 adjacent parameters of 'advance_codepoint' of convertible types are easily swapped by mistake
+src/json.hpp	29	performance-enum-size	enum 'Error' uses a larger base type ('int', size: 4 bytes) than necessary for its value set, consider using 'std::uint8_t' (1 byte) as the base type to reduce its size
+src/json.hpp	575	cppcoreguidelines-avoid-c-arrays	do not declare C-style arrays, use 'std::array' instead
+src/json.hpp	58	performance-unnecessary-value-param	parameter 'failure' is passed by value and only copied once; consider moving it to avoid unnecessary copies
+src/json.hpp	602	cppcoreguidelines-pro-bounds-constant-array-index	do not use array subscript when the index is not an integer constant expression
+src/json.hpp	603	cppcoreguidelines-pro-bounds-constant-array-index	do not use array subscript when the index is not an integer constant expression
+src/json.hpp	613	bugprone-easily-swappable-parameters	2 adjacent parameters of 'encode_container_items' of convertible types are easily swapped by mistake
+src/json.hpp	85	bugprone-easily-swappable-parameters	2 adjacent parameters of 'build_context' of similar type ('const std::string &') are easily swapped by mistake
+src/json.hpp	9	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/lowering.hpp	7	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/native_functions.hpp	119	bugprone-unchecked-optional-access	unchecked access to optional value
+src/native_functions.hpp	30	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/parser.hpp	1058	cppcoreguidelines-special-member-functions	class 'BlockDepthGuard' defines a non-default destructor but does not define a copy constructor, a copy assignment operator, a move constructor or a move assignment operator
+src/parser.hpp	1059	cppcoreguidelines-avoid-const-or-ref-data-members	member 'depth' of type 'int &' is a reference
+src/parser.hpp	38	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/parser.hpp	946	performance-inefficient-vector-operation	'push_back' is called inside a loop; consider pre-allocating the container capacity before the loop
+src/pattern.hpp	22	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/pattern_match.hpp	20	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/pipe_mode.hpp	124	performance-no-automatic-move	constness of 'detail' prevents automatic move
+src/pipe_mode.hpp	16	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/process.hpp	25	cppcoreguidelines-special-member-functions	class 'Process' defines a non-default destructor but does not define a copy constructor, a copy assignment operator, a move constructor or a move assignment operator
+src/process.hpp	5	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/protocol.hpp	10	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/r25_quiescence.hpp	3	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/rational.hpp	9	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/ref.hpp	32	bugprone-unchecked-optional-access	unchecked access to optional value
+src/ref.hpp	4	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/ref.hpp	63	bugprone-unchecked-optional-access	unchecked access to optional value
+src/render.hpp	10	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/render.hpp	139	cppcoreguidelines-pro-type-reinterpret-cast	do not use reinterpret_cast
+src/render.hpp	171	cppcoreguidelines-avoid-c-arrays	do not declare C-style arrays, use 'std::array' instead
+src/render.hpp	173	cppcoreguidelines-pro-bounds-constant-array-index	do not use array subscript when the index is not an integer constant expression
+src/render.hpp	174	cppcoreguidelines-pro-bounds-constant-array-index	do not use array subscript when the index is not an integer constant expression
+src/render.hpp	175	cppcoreguidelines-pro-bounds-constant-array-index	do not use array subscript when the index is not an integer constant expression
+src/render.hpp	176	cppcoreguidelines-pro-bounds-constant-array-index	do not use array subscript when the index is not an integer constant expression
+src/render.hpp	32	cppcoreguidelines-avoid-c-arrays	do not declare C-style arrays, use 'std::array' instead
+src/render.hpp	33	cppcoreguidelines-pro-bounds-array-to-pointer-decay	do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead
+src/render.hpp	35	cppcoreguidelines-pro-bounds-array-to-pointer-decay	do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead
+src/runtime_io.hpp	9	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/sheet.hpp	139	cppcoreguidelines-avoid-c-arrays	do not declare C-style arrays, use 'std::array' instead
+src/sheet.hpp	141	cppcoreguidelines-pro-bounds-array-to-pointer-decay	do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead
+src/sheet.hpp	145	cppcoreguidelines-pro-bounds-array-to-pointer-decay	do not implicitly decay an array into a pointer; consider using gsl::array_view or an explicit cast instead
+src/sheet.hpp	218	bugprone-easily-swappable-parameters	2 adjacent parameters of 'row_get' of similar type ('const Value &') are easily swapped by mistake
+src/sheet.hpp	338	bugprone-unchecked-optional-access	unchecked access to optional value
+src/sheet.hpp	377	bugprone-easily-swappable-parameters	2 adjacent parameters of 'dispatch' of similar type ('std::string_view') are easily swapped by mistake
+src/sheet.hpp	4	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/utf8.hpp	19	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/utf8.hpp	28	cppcoreguidelines-pro-type-reinterpret-cast	do not use reinterpret_cast
+src/validation.hpp	5	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead
+src/validation.hpp	98	bugprone-easily-swappable-parameters	2 adjacent parameters of 'each' of similar type ('const Value &') are easily swapped by mistake
+src/value.hpp	18	portability-avoid-pragma-once	avoid 'pragma once' directive; use include guards instead

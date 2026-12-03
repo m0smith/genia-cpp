@@ -1,0 +1,68 @@
+### append1-call0  cpp4:U 41c:U 8b7:U cand:W
+    src: 'append(a) = 0; 1\ncount([1])\nappend()' [repl]
+    py  : [0, "1\n[]", "Error: Duplicate function definition: append/1"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: [0, "1", "Error: Duplicate function definition: append/1\nError: Duplicate function definition: list/0"]
+### append2-call0  cpp4:U 41c:U 8b7:U cand:W
+    src: 'append(a, b) = 0; 1\ncount([1])\nappend()' [repl]
+    py  : [0, "1\n[]", "Error: Duplicate function definition: append/2"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: [0, "1", "Error: Duplicate function definition: append/2\nError: Duplicate function definition: list/0"]
+### append2-call1  cpp4:U 41c:U 8b7:U cand:W
+    src: 'append(a, b) = 0; 1\ncount([1])\nappend([1])' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: append/2"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: [0, "1", "Error: Duplicate function definition: append/2\nError: Duplicate function definition: list/0"]
+### head2-call1  cpp4:U 41c:U 8b7:U cand:W
+    src: 'head(a, b) = 0; 1\ncount([1])\nhead([1, 2])' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: head/2"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: [0, "1", "Error: Duplicate function definition: head/2\nError: Duplicate function definition: list/0"]
+### range2-call1  cpp4:U 41c:U 8b7:U cand:M
+    src: 'range(a, b) = 0; 1\ncount([1])\nrange(3)' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: range/2\nError: Duplicate function definition: list/0"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+### range3-call1  cpp4:U 41c:U 8b7:U cand:W
+    src: 'range(a, b, c) = 0; 1\ncount([1])\nrange(3)' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: range/3"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: [0, "1", "Error: Duplicate function definition: range/3\nError: Duplicate function definition: list/0"]
+### range3-call2  cpp4:U 41c:U 8b7:U cand:W
+    src: 'range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3)' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: range/3"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: [0, "1", "Error: Duplicate function definition: range/3\nError: Duplicate function definition: list/0"]
+### range3-call3-user  cpp4:W 41c:W 8b7:W cand:M
+    src: 'range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3, 1)' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: range/3"]
+    cpp4: [0, "1\n1\n0", ""]
+    41c : [0, "1\n1\n0", ""]
+    8b7 : [0, "1\n1\n0", ""]
+### append2-pipe  cpp4:U 41c:U 8b7:U cand:U
+    src: 'append(a, b) = 0; 1\ncount([1])\n[1] |> append' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: append/2"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### head2-alias  cpp4:U 41c:U 8b7:U cand:U
+    src: 'head(a, b) = 0; 1\ncount([1])\nh = head; h([1, 2])' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: head/2"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported

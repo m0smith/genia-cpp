@@ -1,0 +1,46 @@
+TSan (c++ -fsanitize=thread -O1 -g, RelWithDebInfo) 20 runs each of the Finding 2 program via genia-adapter eval
+f9bdf36: data-race reports=177 runs_with_reports=11/20
+bb7fced: data-race reports=14 runs_with_reports=14/20
+
+f9bdf36 project source locations in report stacks (count):
+    488 src/adapter.hpp:88
+    488 src/adapter.hpp:214
+    460 src/evaluator.hpp:1811
+    460 src/engine.hpp:139
+    458 src/evaluator.hpp:1090
+    372 src/evaluator.hpp:894
+    283 src/evaluator.hpp:1017
+    206 src/evaluator.hpp:107
+    196 src/cell.hpp:193
+    194 src/evaluator.hpp:1693
+    182 src/evaluator.hpp:1152
+    182 src/cell.hpp:215
+    178 src/environment.hpp:89
+    177 src/native_functions.hpp:274
+    177 src/evaluator.hpp:1214
+    177 src/evaluator.hpp:1030
+    177 src/cell.hpp:69
+    177 src/cell.hpp:63
+    176 src/evaluator.hpp:876
+    176 src/evaluator.hpp:866
+    176 src/evaluator.hpp:1387
+    152 src/evaluator.hpp:873
+     96 src/evaluator.hpp:831
+     96 src/environment.hpp:64
+     86 src/evaluator.hpp:893
+
+f9bdf36 'Previous write' stack functions:
+    258 genia::evaluator::eval_node(
+    236 genia::evaluator::autoload_prelude(
+    142 genia::evaluator::resolve_prelude_name(
+     94 genia::evaluator::Environment::define(
+     48 genia::evaluator::declare_native(
+     48 genia::evaluator::Environment::record_unit_declaration(
+     12 genia::value::Cell::create_with_state(
+     12 genia::value::Cell::create(
+     12 genia::native_functions::call(
+     10 genia::evaluator::eval_in_environment(
+
+bb7fced top frames (all reports):
+     14 #0 pthread_cond_broadcast
+     14 #0 pthread_cond_destroy

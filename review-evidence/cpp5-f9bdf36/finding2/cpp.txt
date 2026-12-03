@@ -1,0 +1,10 @@
+== cpp4
+400 ["ok", 0, "6\n", ""]
+== 8b7
+381 ["ok", 0, "6\n", ""]
+17 ["ok", 1, "", "Error: Duplicate function definition: reduce/3\n"]
+2 ["ok", 1, "", "Error: Duplicate function definition: map/2\n"]
+== cand
+389 ["ok", 0, "6\n", ""]
+11 ["ok", 1, "", "Error: Duplicate function definition: list/0\n"]
+400 ["ok", 0, "6\n", ""]

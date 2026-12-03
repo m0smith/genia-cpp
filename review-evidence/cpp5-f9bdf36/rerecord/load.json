@@ -1,0 +1,2582 @@
+[
+ {
+  "id": "mk-then-map-decl",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "mv-then-map-decl",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "mk-then-map-acc",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "candidate": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  }
+ },
+ {
+  "id": "mv-then-map-acc",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "candidate": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  }
+ },
+ {
+  "id": "mk-nonempty-then-map-acc",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[\"a\"]\n[]"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[\"a\"]\n[]"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[\"a\"]\n[]"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[\"a\"]\n[]"
+   }
+  },
+  "candidate": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[\"a\"]\n[]"
+   }
+  }
+ },
+ {
+  "id": "mk-pipe-then-map-acc",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  },
+  "candidate": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  }
+ },
+ {
+  "id": "mv-pipe-then-map-acc",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  },
+  "candidate": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  }
+ },
+ {
+  "id": "mk-apply-raw-then-map-acc",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  },
+  "candidate": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n[]"
+   }
+  }
+ },
+ {
+  "id": "mk-callback-then-map-acc",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "candidate": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  }
+ },
+ {
+  "id": "mv-callback-then-map-decl",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "mk-local-map-ignored",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  }
+ },
+ {
+  "id": "mk-user-map1-arity-retry",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  }
+ },
+ {
+  "id": "mk-user-map2-used",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "7\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "7\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "7\n"
+   }
+  }
+ },
+ {
+  "id": "mk-root-map-scalar",
+  "classification": "boundary",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: pipeline stage expected a callable value, received int",
+    "stdout": "0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: pipeline stage expected a callable value, received int",
+    "stdout": "0"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n[]"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n[]"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n[]"
+   }
+  },
+  "ordered": {
+   "status": "unsupported",
+   "result": null
+  }
+ },
+ {
+  "id": "mk-bad-arg-no-load",
+  "classification": "boundary",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: map_items expected a map as first argument, received int\nError: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: map_items expected a map as first argument, received int\nError: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "candidate": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "unsupported",
+   "result": null
+  }
+ },
+ {
+  "id": "mk-reference-no-load",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\n",
+    "stdout": "1\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\n",
+    "stdout": "1\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n0\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n0\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\n",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\n",
+    "stdout": "1\n"
+   }
+  }
+ },
+ {
+  "id": "mv-failed-load-then-length",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n[]\n0"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n[]\n0"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n[]"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  }
+ },
+ {
+  "id": "mk-control",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[\"a\"]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[\"a\"]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[\"a\"]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[\"a\"]\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[\"a\"]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[\"a\"]\n"
+   }
+  }
+ },
+ {
+  "id": "mv-control",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1]\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1]\n"
+   }
+  }
+ },
+ {
+  "id": "count0-length-length",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n0"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n0"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: reduce/3",
+    "stdout": "0"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  }
+ },
+ {
+  "id": "count0-filter-filter",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n[1]"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n[1]"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n[1]\n[1]"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n[1]\n[1]"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: reduce/3",
+    "stdout": "0"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n[1]"
+   }
+  }
+ },
+ {
+  "id": "count0-length-take",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: list/0",
+    "stdout": "0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: list/0",
+    "stdout": "0"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: reduce/3",
+    "stdout": "0"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: list/0",
+    "stdout": "0"
+   }
+  }
+ },
+ {
+  "id": "count0-length-reduce",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n1"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n1"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n1"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n1"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n1"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n1"
+   }
+  }
+ },
+ {
+  "id": "count0-length-map-acc",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n[]"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n[]"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n[]"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n[]"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n[]"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n[]"
+   }
+  }
+ },
+ {
+  "id": "count0-length-count",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n0"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n0"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  }
+ },
+ {
+  "id": "count0-length-first",
+  "classification": "boundary",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\nsome(1)"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value",
+    "stdout": "0\nsome(1)"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: reduce/3",
+    "stdout": "0"
+   }
+  },
+  "ordered": {
+   "status": "unsupported",
+   "result": null
+  }
+ },
+ {
+  "id": "count0-length-range",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: list/0",
+    "stdout": "0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: list/0",
+    "stdout": "0"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: reduce/3",
+    "stdout": "0"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: list/0",
+    "stdout": "0"
+   }
+  }
+ },
+ {
+  "id": "map0-length-length",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function map/2: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function map/2: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n0"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n0"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function map/2: name already bound to non-function value\nError: Duplicate function definition: reduce/3",
+    "stdout": "0"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function map/2: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  }
+ },
+ {
+  "id": "map0-length-reduce",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function map/2: name already bound to non-function value",
+    "stdout": "0\n1"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function map/2: name already bound to non-function value",
+    "stdout": "0\n1"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n1"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n1"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function map/2: name already bound to non-function value",
+    "stdout": "0\n1"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function map/2: name already bound to non-function value",
+    "stdout": "0\n1"
+   }
+  }
+ },
+ {
+  "id": "reduce0-length-length",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n0"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n0\n0"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\nError: Cannot define function reduce/3: name already bound to non-function value",
+    "stdout": "0"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  }
+ },
+ {
+  "id": "reduce0-count-filter",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\nError: Duplicate function definition: list/0",
+    "stdout": "0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\nError: Duplicate function definition: list/0",
+    "stdout": "0"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\nError: Cannot define function reduce/3: name already bound to non-function value",
+    "stdout": "0"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\nError: Duplicate function definition: list/0",
+    "stdout": "0"
+   }
+  }
+ },
+ {
+  "id": "length0-then-count",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function length/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function length/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function length/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "first0-then-count",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function first/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function first/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function first/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "filter-acc0-then-count",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function filter_acc/3: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function filter_acc/3: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function filter_acc/3: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "take-acc0-then-count",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function take_acc/3: name already bound to non-function value",
+    "stdout": "0\n1"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function take_acc/3: name already bound to non-function value",
+    "stdout": "0\n1"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n1\n1"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n1\n1"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n1\n1"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function take_acc/3: name already bound to non-function value",
+    "stdout": "0\n1"
+   }
+  }
+ },
+ {
+  "id": "user-length-then-count",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: length/1\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: length/1\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: length/1\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "user-append2-then-count",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: append/2\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: append/2\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: append/2\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "user-length2-then-count",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  }
+ },
+ {
+  "id": "user-take-acc-then-count",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: take_acc/3\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: take_acc/3\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: take_acc/3\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "length-then-length-acc0",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n0\n0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n0\n0"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n0\n0"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n0\n0"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n0\n0"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n0\n0"
+   }
+  }
+ },
+ {
+  "id": "min0-inc-dec",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function min/2: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function min/2: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function min/2: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function min/2: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function min/2: name already bound to non-function value",
+    "stdout": "0\n0"
+   }
+  }
+ },
+ {
+  "id": "min0-inc-max",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function min/2: name already bound to non-function value\nError: Duplicate function definition: inc/1",
+    "stdout": "0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function min/2: name already bound to non-function value\nError: Duplicate function definition: inc/1",
+    "stdout": "0"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function min/2: name already bound to non-function value\nError: Duplicate function definition: inc/1",
+    "stdout": "0"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function min/2: name already bound to non-function value\nError: Duplicate function definition: inc/1",
+    "stdout": "0"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function min/2: name already bound to non-function value\nError: Duplicate function definition: inc/1",
+    "stdout": "0"
+   }
+  }
+ },
+ {
+  "id": "sum0-inc-inc",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function sum/1: name already bound to non-function value",
+    "stdout": "0\n2"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function sum/1: name already bound to non-function value",
+    "stdout": "0\n2"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function sum/1: name already bound to non-function value",
+    "stdout": "0\n2"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function sum/1: name already bound to non-function value",
+    "stdout": "0\n2"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function sum/1: name already bound to non-function value",
+    "stdout": "0\n2"
+   }
+  }
+ },
+ {
+  "id": "validate-field0-each-each",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function validate_field/4: name already bound to non-function value",
+    "stdout": "0\n[]"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function validate_field/4: name already bound to non-function value",
+    "stdout": "0\n[]"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function validate_field/4: name already bound to non-function value",
+    "stdout": "0\n[]"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function validate_field/4: name already bound to non-function value",
+    "stdout": "0\n[]"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function validate_field/4: name already bound to non-function value",
+    "stdout": "0\n[]"
+   }
+  }
+ },
+ {
+  "id": "load-then-take",
+  "classification": "boundary",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n[1]"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n[1]"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "candidate": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "unsupported",
+   "result": null
+  }
+ },
+ {
+  "id": "length-control",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  }
+ },
+ {
+  "id": "count-control",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  }
+ },
+ {
+  "id": "decl-after-load-length",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: length/1\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: length/1\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: length/1\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "decl-after-load-take-acc",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: take_acc/3\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: take_acc/3\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: take_acc/3\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "decl-after-load-parameter",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  }
+ },
+ {
+  "id": "decl-after-load-other-arity",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  }
+ },
+ {
+  "id": "count0-length-map-arity-miss",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: list/0",
+    "stdout": "0"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: list/0",
+    "stdout": "0"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "candidate": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: reduce/3",
+    "stdout": "0"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\nError: Duplicate function definition: list/0",
+    "stdout": "0"
+   }
+  }
+ }
+]

@@ -1,0 +1,6 @@
+== py
+185 ["ok", 0, "6\n", ""]
+15 ["ok", 1, "", "Error: Autoload cycle detected while loading .../src/genia/std/prelude/list.genia\n"]
+== pin
+189 ["ok", 0, "6\n", ""]
+11 ["ok", 1, "", "Error: Autoload cycle detected while loading .../src/genia/std/prelude/list.genia\n"]

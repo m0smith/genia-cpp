@@ -1,0 +1,36 @@
+Internal ctest changing into directory: /home/user/review/cpp-f9bdf36/build
+Test project /home/user/review/cpp-f9bdf36/build
+      Start  2: genia-adapter-tests
+      Start 14: genia-cpp3-check
+      Start  6: genia-quiescence-check
+ 1/15 Test  #6: genia-quiescence-check ...............   Passed    0.06 sec
+      Start 11: genia-model-b-malformed-ir-check
+ 2/15 Test #11: genia-model-b-malformed-ir-check .....   Passed    0.02 sec
+      Start  8: genia-parser-depth-check
+ 3/15 Test  #8: genia-parser-depth-check .............   Passed    0.02 sec
+      Start  1: genia-slice-c-acceptance-check
+ 4/15 Test  #1: genia-slice-c-acceptance-check .......   Passed    0.01 sec
+      Start 15: genia-sheet-check
+ 5/15 Test #15: genia-sheet-check ....................   Passed    0.02 sec
+      Start  3: genia-cpp3-superseded-map-get-miss
+ 6/15 Test  #3: genia-cpp3-superseded-map-get-miss ...   Passed    0.01 sec
+      Start 13: genia-symbol-check
+ 7/15 Test #13: genia-symbol-check ...................   Passed    0.02 sec
+      Start  4: genia-cpp5-superseded-lambda-arity
+ 8/15 Test  #4: genia-cpp5-superseded-lambda-arity ...   Passed    0.01 sec
+      Start 10: genia-model-b-slice-a-check
+ 9/15 Test #10: genia-model-b-slice-a-check ..........   Passed    0.01 sec
+      Start  5: genia-header-capture-check
+10/15 Test  #5: genia-header-capture-check ...........   Passed    0.01 sec
+      Start  7: genia-host-repairs-check
+11/15 Test  #7: genia-host-repairs-check .............   Passed    0.01 sec
+      Start  9: genia-source-comments-check
+12/15 Test  #9: genia-source-comments-check ..........   Passed    0.01 sec
+      Start 12: genia-none-dispatch-check
+13/15 Test #12: genia-none-dispatch-check ............   Passed    0.01 sec
+14/15 Test #14: genia-cpp3-check .....................   Passed    0.26 sec
+15/15 Test  #2: genia-adapter-tests ..................   Passed    1.20 sec
+
+100% tests passed, 0 tests failed out of 15
+
+Total Test time (real) =   1.20 sec

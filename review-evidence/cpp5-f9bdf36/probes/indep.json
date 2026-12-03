@@ -1,0 +1,255 @@
+[
+ {
+  "id": "ug-length2-before",
+  "source": "length(a, b) = 1; count([1]); length([1, 2])"
+ },
+ {
+  "id": "ug-length2-before-call2",
+  "source": "length(a, b) = 1; count([1]); length(1, 2)"
+ },
+ {
+  "id": "ug-first2-before",
+  "source": "first(a, b) = 1; count([1]); first(1, 2)"
+ },
+ {
+  "id": "ug-reduce1-before",
+  "source": "reduce(a) = 1; count([1])"
+ },
+ {
+  "id": "ug-reduce1-before-call",
+  "source": "reduce(a) = 1; count([1, 2]); reduce(5)"
+ },
+ {
+  "id": "ug-map1-before-mk",
+  "source": "map(f) = 1; map_keys(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "ug-map1-before-call",
+  "source": "map(f) = 1; map((x) -> x + 1, [1]); map(3)"
+ },
+ {
+  "id": "ug-append3-before",
+  "source": "append(a, b, c) = 1; count([1]); append([1], [2])"
+ },
+ {
+  "id": "nd-first-after",
+  "source": "count([1]); first(xs) = 1; 0"
+ },
+ {
+  "id": "nd-append0-after",
+  "source": "count([1]); append() = 1; 0"
+ },
+ {
+  "id": "nd-append3-after",
+  "source": "count([1]); append(a, b, c) = 1; append(1, 2, 3)"
+ },
+ {
+  "id": "nd-list0-after",
+  "source": "count([1]); list() = 1; 0"
+ },
+ {
+  "id": "nd-list1-after",
+  "source": "count([1]); list(a) = a; 0"
+ },
+ {
+  "id": "nd-list0-before",
+  "source": "list() = 1; count([1])"
+ },
+ {
+  "id": "nd-list1-before",
+  "source": "list(a) = 1; count([1])"
+ },
+ {
+  "id": "nd-length-local-after",
+  "source": "count([1]); f() = { length(xs) = 7; length([1]) }; [f(), length([1, 2])]"
+ },
+ {
+  "id": "nd-length-local-before",
+  "source": "f() = { length(xs) = 7; length([1]) }; [f(), length([1, 2])]"
+ },
+ {
+  "id": "nd-length-value-after",
+  "source": "count([1]); g = length; g([1, 2])"
+ },
+ {
+  "id": "nd-nth-after",
+  "source": "count([1]); nth(0, [5])"
+ },
+ {
+  "id": "nd-length-after-failed",
+  "source": "count = 0; length(xs) = 3; 0"
+ },
+ {
+  "id": "nd-length-decl-then-load-other-arity",
+  "source": "length(xs, ys) = 1; length(xs) = 2; count([1])"
+ },
+ {
+  "id": "pj-badarg-eval",
+  "source": "count = 0; map_keys(5)"
+ },
+ {
+  "id": "pj-failed-load-eval",
+  "source": "count = 0; map_keys(map_new())"
+ },
+ {
+  "id": "pj-failed-load-mv",
+  "source": "count = 0; map_values(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "pj-none",
+  "source": "map_keys(none); map(x, y) = 99; 0"
+ },
+ {
+  "id": "pj-some",
+  "source": "map_keys(some(map_put(map_new(), \"a\", 1)))"
+ },
+ {
+  "id": "pj-root-lambda-after",
+  "source": "count([1]); map = (f, xs) -> 42; map_keys(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "pj-root-lambda-before",
+  "source": "map = (f, xs) -> 42; map_keys(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "pj-in-fn-shadow-before",
+  "source": "f() = { map = (a, b) -> 9; map_keys(map_put(map_new(), \"a\", 1)) }; f()"
+ },
+ {
+  "id": "pj-in-fn-shadow-after",
+  "source": "count([1]); f() = { map = (a, b) -> 9; map_keys(map_put(map_new(), \"a\", 1)) }; [f(), map((x) -> x, [1])]"
+ },
+ {
+  "id": "pj-local-def",
+  "source": "f() = { map(g, xs) = 7; map_keys(map_put(map_new(), \"a\", 1)) }; f()"
+ },
+ {
+  "id": "pj-user-map-identity",
+  "source": "map(f, xs) = xs; map_keys(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "pj-user-map-callback",
+  "source": "map(f, xs) = f([\"k\", 2]); [map_keys(map_new()), map_values(map_new())]"
+ },
+ {
+  "id": "pj-user-map3-after",
+  "source": "count([1]); map(a, b, c) = 0; map_keys(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "pj-map-of-mk",
+  "source": "map(map_keys, [map_new(), map_put(map_new(), \"a\", 1)])"
+ },
+ {
+  "id": "pj-map-of-mv-lambda",
+  "source": "map((m) -> map_values(m), [map_put(map_new(), \"a\", 1)])"
+ },
+ {
+  "id": "pj-pipe-chain",
+  "source": "map_put(map_new(), \"a\", 1) |> map_values |> map((x) -> x + 1)"
+ },
+ {
+  "id": "pj-decl-count-after",
+  "source": "map_values(map_new()); count(xs) = 1; 0"
+ },
+ {
+  "id": "pj-alias-before-load-call-after",
+  "source": "k = map_values; count([1]); k(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "pj-alias-then-user-map",
+  "source": "k = map_keys; map(f, xs) = 5; k(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "pj-apply_raw-mv",
+  "source": "apply_raw(map_values, [map_put(map_new(), \"a\", 1)])"
+ },
+ {
+  "id": "pj-mk-assigned-root",
+  "source": "map_keys = 5; map_keys(map_new())"
+ },
+ {
+  "id": "pj-mk-user-decl",
+  "source": "map_keys(m) = 1; map_keys(map_new()); map_acc((x) -> x, [], [])"
+ },
+ {
+  "id": "pj-flow",
+  "source": "[map_put(map_new(), \"a\", 1)] |> lines |> map(map_keys) |> collect"
+ },
+ {
+  "id": "pj-cell",
+  "source": "c = cell(map_put(map_new(), \"a\", 1)); cell_send(c, (m) -> map_put(m, \"b\", 2)); _r25_await_idle(); map_keys(cell_get(c))"
+ },
+ {
+  "id": "pj-cell-load-in-callback",
+  "source": "c = cell(map_put(map_new(), \"a\", 1)); cell_send(c, (m) -> { print(map_keys(m)); m }); _r25_await_idle(); map(x, y) = 1; 0"
+ },
+ {
+  "id": "pj-validation-interplay",
+  "source": "validate_each([], (x) -> some(x)); map_keys(map_new()); map(x, y) = 1; 0"
+ },
+ {
+  "id": "mu-math-fail-list-ok",
+  "source": "dec = 0; inc(1)"
+ },
+ {
+  "id": "mu-math-fail-then-list",
+  "source": "dec = 0\ninc(1)\ncount([1, 2])\ninc(2)\nmax(1, 2)",
+  "mode": "repl"
+ },
+ {
+  "id": "mu-list-fail-then-math",
+  "source": "count = 0\nlength([])\ninc(1)\nfind_opt((x) -> true, [1])",
+  "mode": "repl"
+ },
+ {
+  "id": "mu-val-fail",
+  "source": "validate_record = 0\nvalidate_each([], (x) -> some(x))\nvalidate_field(\"a\", (x) -> true, \"x\", map_new())\nvalidate_required(1, 2)",
+  "mode": "repl"
+ },
+ {
+  "id": "mu-val-fail-declared",
+  "source": "diagnostic_error = 0\nvalidate_each([], (x) -> some(x))\nvalidate_each([], (x) -> some(x))",
+  "mode": "repl"
+ },
+ {
+  "id": "mu-list-fail-twice",
+  "source": "count = 0\nlength([])\nfind_opt((x) -> true, [1])\nfind_opt((x) -> true, [1])\nreduce((a, b) -> a + b, 0, [1])",
+  "mode": "repl"
+ },
+ {
+  "id": "mu-list-fail-fix-retry",
+  "source": "count = 0\nlength([])\ncount = 1\nfind_opt((x) -> true, [1])",
+  "mode": "repl"
+ },
+ {
+  "id": "mu-list-fail-map",
+  "source": "map_acc = 0\nmap((x) -> x, [1])\nmap((x) -> x, [1])\nreduce((a, b) -> a + b, 0, [1])",
+  "mode": "repl"
+ },
+ {
+  "id": "mu-list-fail-reduce-flow",
+  "source": "reduce = 0\ncount([1])\n[1, 2] |> map((x) -> x + 1)",
+  "mode": "repl"
+ },
+ {
+  "id": "mu-list-fail-in-fn",
+  "source": "f() = count([1]); count = 0; f()"
+ },
+ {
+  "id": "mu-flow-after-failed",
+  "source": "count = 0\nlength([])\n[1, 2] |> lines |> map((x) -> x) |> collect",
+  "mode": "repl"
+ },
+ {
+  "id": "cl-param-named-map",
+  "source": "f(map) = map_keys(map); f(map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "cl-capture-before-load",
+  "source": "g = (xs) -> count(xs); count2 = g; length([1]); count2([1, 2, 3])"
+ },
+ {
+  "id": "cl-root-map-reassign-alias",
+  "source": "count([1]); m = map; map = (f, xs) -> 0; [m((x) -> x, [1]), map_keys(map_put(map_new(), \"a\", 1))]"
+ }
+]

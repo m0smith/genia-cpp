@@ -1,0 +1,308 @@
+[
+ {
+  "id": "lam0-parse",
+  "source": "((x) -> x + 1)(2)",
+  "op": "parse"
+ },
+ {
+  "id": "lam0-lower",
+  "source": "((x) -> x + 1)(2)",
+  "op": "lower"
+ },
+ {
+  "id": "lam0-eval",
+  "source": "((x) -> x + 1)(2)"
+ },
+ {
+  "id": "lam1-parse",
+  "source": "k = 5; ((x) -> x + k)(1)",
+  "op": "parse"
+ },
+ {
+  "id": "lam1-lower",
+  "source": "k = 5; ((x) -> x + k)(1)",
+  "op": "lower"
+ },
+ {
+  "id": "lam1-eval",
+  "source": "k = 5; ((x) -> x + k)(1)"
+ },
+ {
+  "id": "lam2-parse",
+  "source": "((a, b) -> a * b)(3, 4)",
+  "op": "parse"
+ },
+ {
+  "id": "lam2-lower",
+  "source": "((a, b) -> a * b)(3, 4)",
+  "op": "lower"
+ },
+ {
+  "id": "lam2-eval",
+  "source": "((a, b) -> a * b)(3, 4)"
+ },
+ {
+  "id": "lam3-parse",
+  "source": "(() -> 7)()",
+  "op": "parse"
+ },
+ {
+  "id": "lam3-lower",
+  "source": "(() -> 7)()",
+  "op": "lower"
+ },
+ {
+  "id": "lam3-eval",
+  "source": "(() -> 7)()"
+ },
+ {
+  "id": "lam4-parse",
+  "source": "f(g) = g(1); f(((x) -> x)(2))",
+  "op": "parse"
+ },
+ {
+  "id": "lam4-lower",
+  "source": "f(g) = g(1); f(((x) -> x)(2))",
+  "op": "lower"
+ },
+ {
+  "id": "lam4-eval",
+  "source": "f(g) = g(1); f(((x) -> x)(2))"
+ },
+ {
+  "id": "lam5-parse",
+  "source": "1 |> ((x) -> x + 1)",
+  "op": "parse"
+ },
+ {
+  "id": "lam5-lower",
+  "source": "1 |> ((x) -> x + 1)",
+  "op": "lower"
+ },
+ {
+  "id": "lam5-eval",
+  "source": "1 |> ((x) -> x + 1)"
+ },
+ {
+  "id": "lam6-parse",
+  "source": "((a) -> (b) -> a + b)(1)(2)",
+  "op": "parse"
+ },
+ {
+  "id": "lam6-lower",
+  "source": "((a) -> (b) -> a + b)(1)(2)",
+  "op": "lower"
+ },
+ {
+  "id": "lam6-eval",
+  "source": "((a) -> (b) -> a + b)(1)(2)"
+ },
+ {
+  "id": "lam7-parse",
+  "source": "(((x) -> x))(3)",
+  "op": "parse"
+ },
+ {
+  "id": "lam7-lower",
+  "source": "(((x) -> x))(3)",
+  "op": "lower"
+ },
+ {
+  "id": "lam7-eval",
+  "source": "(((x) -> x))(3)"
+ },
+ {
+  "id": "lam8-parse",
+  "source": "((x) -> x)(1)(2)",
+  "op": "parse"
+ },
+ {
+  "id": "lam8-lower",
+  "source": "((x) -> x)(1)(2)",
+  "op": "lower"
+ },
+ {
+  "id": "lam8-eval",
+  "source": "((x) -> x)(1)(2)"
+ },
+ {
+  "id": "lk-num",
+  "source": "m = map_put(map_new(), [1, 2], \"a\"); [map_get(m, [1.0, 2]), map_get(m, [rational(2, 2), 2.0])]"
+ },
+ {
+  "id": "lk-float",
+  "source": "m = map_put(map_new(), [float64(1)], \"a\"); map_get(m, [1])"
+ },
+ {
+  "id": "lk-bool-int",
+  "source": "m = map_put(map_new(), [true], \"a\"); [map_has?(m, [1]), map_has?(m, [true])]"
+ },
+ {
+  "id": "lk-sym-str",
+  "source": "m = map_put(map_new(), [quote(a)], 1); [map_has?(m, [\"a\"]), map_has?(m, [quote(a)])]"
+ },
+ {
+  "id": "lk-nested-empty",
+  "source": "m = map_put(map_put(map_new(), [], 1), [[]], 2); [map_get(m, []), map_get(m, [[]]), map_count(m)]"
+ },
+ {
+  "id": "lk-ambig",
+  "source": "m = map_put(map_put(map_new(), [\"a,b\"], 1), [\"a\", \"b\"], 2); map_count(m)"
+ },
+ {
+  "id": "lk-raw-retained",
+  "source": "m = map_put(map_put(map_new(), [1.0], 1), [1], 2); map_items(m)"
+ },
+ {
+  "id": "lk-remove",
+  "source": "m = map_put(map_new(), [1, [2]], 1); [map_has?(map_remove(m, [1.0, [2]]), [1, [2]]), map_count(map_remove(m, [1, [2.0]]))]"
+ },
+ {
+  "id": "lk-illegal-map",
+  "source": "map_put(map_new(), [map_new()], 1)"
+ },
+ {
+  "id": "lk-illegal-opt",
+  "source": "map_put(map_new(), [some(1)], 1)"
+ },
+ {
+  "id": "lk-illegal-fn",
+  "source": "map_put(map_new(), [(x) -> x], 1)"
+ },
+ {
+  "id": "lk-bigint",
+  "source": "m = map_put(map_new(), [100000000000000000000], 1); map_get(m, [100000000000000000000.0])"
+ },
+ {
+  "id": "m2-basic",
+  "source": "map2((a, b) -> a + b, [1, 2], [10, 20])"
+ },
+ {
+  "id": "m2-len",
+  "source": "map2((a, b) -> a, [1], [1, 2])"
+ },
+ {
+  "id": "m2-notfn",
+  "source": "map2(1, [1], [2])"
+ },
+ {
+  "id": "m2-notlist",
+  "source": "map2((a, b) -> a, 1, [2])"
+ },
+ {
+  "id": "m2-cat-first",
+  "source": "map2(1, 2, [1, 2])"
+ },
+ {
+  "id": "m2-empty",
+  "source": "map2((a, b) -> print(a), [], [])"
+ },
+ {
+  "id": "m2-none-outer",
+  "source": "map2((a, b) -> a, none(\"x\"), [1])"
+ },
+ {
+  "id": "m2-raw-outcomes",
+  "source": "map2((a, b) -> b, [1, 2], [err(\"e\"), none(\"n\")])"
+ },
+ {
+  "id": "m2-effects-then-fail",
+  "source": "map2((a, b) -> { print(a); 10 / b }, [1, 2], [1, 0])"
+ },
+ {
+  "id": "m2-map-callable",
+  "source": "map2(map_new(), [1], [2])"
+ },
+ {
+  "id": "m2-string-callable",
+  "source": "map2(\"a\", [1], [2])"
+ },
+ {
+  "id": "m2-alias",
+  "source": "g = map2; g((a, b) -> [a, b], [1], [2])"
+ },
+ {
+  "id": "m2-pipe",
+  "source": "[1, 2] |> map2((a, b) -> a + b, [3, 4])"
+ },
+ {
+  "id": "vf-exact-before-dotted",
+  "source": "r = map_put(map_put(map_new(), \"a.b\", 1), \"a\", map_put(map_new(), \"b\", 2)); validate_field(\"a.b\", (x) -> some(x), \"num\", r)"
+ },
+ {
+  "id": "vf-dotted",
+  "source": "r = map_put(map_new(), \"a\", map_put(map_new(), \"b\", 2)); validate_field(\"a.b\", (x) -> some(x), \"num\", r)"
+ },
+ {
+  "id": "vf-missing",
+  "source": "validate_field(\"z\", (x) -> some(x), \"num\", map_new())"
+ },
+ {
+  "id": "vf-invalid",
+  "source": "validate_field(\"a\", (x) -> none(\"bad\"), \"num\", map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "vf-notcallable",
+  "source": "validate_field(\"a\", 5, \"num\", map_put(map_new(), \"a\", 1))"
+ },
+ {
+  "id": "ve-list",
+  "source": "validate_each([1, 2], (x) -> some(x * 2))"
+ },
+ {
+  "id": "ve-collect",
+  "source": "collect_validated(validate_each([1, none(\"n\"), 3], (x) -> if x == 3 then none(\"three\") else some(x)))"
+ },
+ {
+  "id": "ve-flow-lazy",
+  "source": "[1, 2, 3] |> lines |> collect"
+ },
+ {
+  "id": "cv-flow",
+  "source": "collect_validated([\"1\", \"2\"] |> lines |> map((x) -> some(x)))"
+ },
+ {
+  "id": "cv-list",
+  "source": "collect_validated([some(1), none(\"x\"), err(\"e\")])"
+ },
+ {
+  "id": "cv-notseq",
+  "source": "collect_validated(5)"
+ },
+ {
+  "id": "f1-inc-before",
+  "source": "inc(x) =: x"
+ },
+ {
+  "id": "f1-inc-after",
+  "source": "inc(1); inc(x) =: x"
+ },
+ {
+  "id": "f1-print-meta",
+  "source": "@meta ({m: print(\"s\")})\nprint(x) =: x"
+ },
+ {
+  "id": "f1-nonreserved",
+  "source": "myfn(x) =: x"
+ },
+ {
+  "id": "f1-nonreserved-meta",
+  "source": "@meta ({m: print(\"s\")})\nmyfn(x) =: x"
+ },
+ {
+  "id": "f1-local",
+  "source": "f() = { inc(x) =: x; 0 }; f()"
+ },
+ {
+  "id": "f1-validate_each-meta",
+  "source": "@meta ({m: print(\"s\")})\nvalidate_each(a, b) =: a"
+ },
+ {
+  "id": "f1-abs_impl",
+  "source": "abs_impl(x) =: x"
+ },
+ {
+  "id": "f1-length",
+  "source": "length(x) =: x"
+ }
+]

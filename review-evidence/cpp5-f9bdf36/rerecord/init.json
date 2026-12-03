@@ -1,0 +1,3682 @@
+[
+ {
+  "id": "n1-count-callable-in-fn",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 2]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 2]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 2]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 99]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 2]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 2]\n"
+   }
+  }
+ },
+ {
+  "id": "n1-reduce-callable-in-fn",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 3]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 3]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 3]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 99]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 3]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 3]\n"
+   }
+  }
+ },
+ {
+  "id": "n1-map-callable-in-fn",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, [1]]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, [1]]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, [1]]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 99]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, [1]]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, [1]]\n"
+   }
+  }
+ },
+ {
+  "id": "n1-map-acc-scalar-in-fn",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Undefined name: map_acc\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Undefined name: map_acc\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Undefined name: map_acc\n",
+    "stdout": ""
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Undefined name: map_acc\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "n1-count-local-tally",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  }
+ },
+ {
+  "id": "n1-count-local-length",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 2]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 2]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 2]\n"
+   }
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 2]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 2]\n"
+   }
+  }
+ },
+ {
+  "id": "n1-map-local-map-new",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 3]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 3]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 3]\n"
+   }
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 3]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 3]\n"
+   }
+  }
+ },
+ {
+  "id": "n1-map-acc-local-then-map",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 2]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 2]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 2]\n"
+   }
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 2]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 2]\n"
+   }
+  }
+ },
+ {
+  "id": "n2-pi-in-fn-compare",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 2, true]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 2, true]\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 2, false]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 2, true]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 2, true]\n"
+   }
+  }
+ },
+ {
+  "id": "n2-pi-in-fn-display",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "float64(3.141592653589793)\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  }
+ },
+ {
+  "id": "pi-preload",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "float64(3.141592653589793)\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "float64(3.141592653589793)\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "float64(3.141592653589793)\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "float64(3.141592653589793)\n"
+   }
+  }
+ },
+ {
+  "id": "pi-after-load",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "float64(3.141592653589793)\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "float64(3.141592653589793)\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "float64(3.141592653589793)\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "float64(3.141592653589793)\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "float64(3.141592653589793)\n"
+   }
+  }
+ },
+ {
+  "id": "pi-top-before-load",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  }
+ },
+ {
+  "id": "pi-top-after-load",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  }
+ },
+ {
+  "id": "pi-in-fn-no-load",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  }
+ },
+ {
+  "id": "pi-in-fn-repeated",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2, 1]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2, 1]\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2, 1]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2, 1]\n"
+   }
+  }
+ },
+ {
+  "id": "pi-read-in-fn",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[true, 2]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[true, 2]\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[true, 2]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[true, 2]\n"
+   }
+  }
+ },
+ {
+  "id": "pi-callback",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[6, 2, 6]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[6, 2, 6]\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[6, 2, 6]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[6, 2, 6]\n"
+   }
+  }
+ },
+ {
+  "id": "pi-callable",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  }
+ },
+ {
+  "id": "pi-decl-conflict",
+  "classification": "baseline-debt",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function pi/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function pi/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  }
+ },
+ {
+  "id": "count-scalar-in-fn-before",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  }
+ },
+ {
+  "id": "count-scalar-in-fn-after",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  }
+ },
+ {
+  "id": "count-repeated",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1, 2]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1, 2]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1, 2]\n"
+   }
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1, 2]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1, 2]\n"
+   }
+  }
+ },
+ {
+  "id": "count-root-preexisting",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 1]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2]\n"
+   }
+  }
+ },
+ {
+  "id": "count-root-then-sibling",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function count/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "count-callback-root",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 3]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 3]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 0]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 3]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 3]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 3]\n"
+   }
+  }
+ },
+ {
+  "id": "count-decl-before-use",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  }
+ },
+ {
+  "id": "count-decl-then-sibling",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "count-decl-after-load",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: count/1\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "count-arity-retry",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 3]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 3]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 3]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 3]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 3]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[3, 3]\n"
+   }
+  }
+ },
+ {
+  "id": "count-pipeline",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  }
+ },
+ {
+  "id": "count-value",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  }
+ },
+ {
+  "id": "count-after-sibling-trigger",
+  "classification": "boundary",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "unsupported",
+   "result": null
+  }
+ },
+ {
+  "id": "count-after-length-trigger",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  }
+ },
+ {
+  "id": "count-in-fn-lambda",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  }
+ },
+ {
+  "id": "reduce-scalar-in-fn-before",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  }
+ },
+ {
+  "id": "reduce-scalar-in-fn-after",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  }
+ },
+ {
+  "id": "reduce-decl-before-use",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: reduce/3\n",
+    "stdout": ""
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: reduce/3\n",
+    "stdout": ""
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  }
+ },
+ {
+  "id": "reduce-root-then-sibling",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function reduce/3: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "reduce-flow",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  }
+ },
+ {
+  "id": "map-scalar-in-fn-before",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2]\n"
+   }
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2]\n"
+   }
+  }
+ },
+ {
+  "id": "map-scalar-in-fn-after",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  }
+ },
+ {
+  "id": "map-callable-after-load",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 99]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 99]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, [1]]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 99]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 99]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[99, 99]\n"
+   }
+  }
+ },
+ {
+  "id": "map-decl-before-use",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map/2\n",
+    "stdout": ""
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  }
+ },
+ {
+  "id": "map-arity-retry",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, [2]]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, [2]]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, [2]]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, [2]]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, [2]]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, [2]]\n"
+   }
+  }
+ },
+ {
+  "id": "map-value",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2]\n"
+   }
+  }
+ },
+ {
+  "id": "map-pipeline",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 4]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 4]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 4]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 4]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 4]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 4]\n"
+   }
+  }
+ },
+ {
+  "id": "map-in-fn-callback-count",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[[1, 2, 3], 3, 1]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[[1, 2, 3], 3, 1]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[[1, 2, 3], 0, 1]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[[1, 2, 3], 3, 1]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[[1, 2, 3], 3, 1]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[[1, 2, 3], 3, 1]\n"
+   }
+  }
+ },
+ {
+  "id": "map-type-error",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: map expected a Seq-compatible value (list or Flow); received int.\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: map expected a Seq-compatible value (list or Flow); received int.\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: map expected a Seq-compatible value (list or Flow); received int.\n",
+    "stdout": ""
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: map expected a Seq-compatible value (list or Flow); received int.\n",
+    "stdout": ""
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: map expected a Seq-compatible value (list or Flow); received int.\n",
+    "stdout": ""
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: map expected a Seq-compatible value (list or Flow); received int.\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "map-acc-preload",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Undefined name: map_acc\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Undefined name: map_acc\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Undefined name: map_acc\n",
+    "stdout": ""
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Undefined name: map_acc\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "map-acc-after-load",
+  "classification": "boundary",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "GeniaFunctionGroup(name='map_acc', functions={3: <function map_acc/3>}, docstring=None, metadata=<map 1>)\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "GeniaFunctionGroup(name='map_acc', functions={3: <function map_acc/3>}, docstring=None, metadata=<map 0>)\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "unsupported",
+   "result": null
+  }
+ },
+ {
+  "id": "map-acc-call-after-load",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[0, 2]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[0, 2]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[0, 2]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[0, 2]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[0, 2]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[0, 2]\n"
+   }
+  }
+ },
+ {
+  "id": "map-acc-call-preload",
+  "classification": "boundary",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Undefined name: map_acc\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Undefined name: map_acc\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[0, 2]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[0, 2]\n"
+   }
+  },
+  "corrected": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "unsupported",
+   "result": null
+  }
+ },
+ {
+  "id": "map-acc-decl-then-map",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map_acc/3\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map_acc/3\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map_acc/3\n",
+    "stdout": ""
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map_acc/3\n",
+    "stdout": ""
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map_acc/3\n",
+    "stdout": ""
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map_acc/3\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "map-acc-decl-preload",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map_acc/3\n",
+    "stdout": ""
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: map_acc/3\n",
+    "stdout": ""
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "42\n"
+   }
+  }
+ },
+ {
+  "id": "map-acc-assign-after-load",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  }
+ },
+ {
+  "id": "map-acc-root-then-map",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function map_acc/3: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function map_acc/3: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function map_acc/3: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function map_acc/3: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "map-acc-in-fn-after-load-breaks",
+  "classification": "boundary",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: pipeline stage expected a callable value, received int\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: pipeline stage expected a callable value, received int\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1]\n"
+   }
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "unsupported",
+   "result": null
+  }
+ },
+ {
+  "id": "sum-in-fn-before",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  }
+ },
+ {
+  "id": "inc-in-fn-before",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  }
+ },
+ {
+  "id": "dec-in-fn-after",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  }
+ },
+ {
+  "id": "vf-in-fn-after",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[1, 1]\n"
+   }
+  }
+ },
+ {
+  "id": "print-in-fn",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  }
+ },
+ {
+  "id": "map2-in-fn",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  }
+ },
+ {
+  "id": "sheet-in-fn",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[5, 5]\n"
+   }
+  }
+ },
+ {
+  "id": "named-callback-root",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "6\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "6\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "0\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "6\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "6\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "6\n"
+   }
+  }
+ },
+ {
+  "id": "capture-then-root",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 1]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[2, 2]\n"
+   }
+  }
+ },
+ {
+  "id": "reduce-callback-root",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[6, 3]\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[6, 3]\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[6, 0]\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[6, 3]\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[6, 3]\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "[6, 3]\n"
+   }
+  }
+ },
+ {
+  "id": "filter-trigger-then-count-assign",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  }
+ },
+ {
+  "id": "length-then-reduce-in-fn",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "7\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "7\n"
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: reduce expected a Seq-compatible value (list or Flow); received int.\n",
+    "stdout": ""
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "7\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "7\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "7\n"
+   }
+  }
+ },
+ {
+  "id": "user-length-then-count",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: length/1\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: length/1\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "1\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Duplicate function definition: length/1\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "map-root-then-first",
+  "classification": "reference",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function map/2: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function map/2: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function map/2: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function map/2: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  }
+ },
+ {
+  "id": "h-decl-over-value-call",
+  "classification": "baseline-debt",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function h/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function h/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "3\n"
+   }
+  }
+ },
+ {
+  "id": "pi-decl-call",
+  "classification": "baseline-debt",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function pi/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Cannot define function pi/1: name already bound to non-function value\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "reviewed": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "corrected": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  },
+  "ordered": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "2\n"
+   }
+  }
+ },
+ {
+  "id": "first-alone",
+  "classification": "boundary",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "some(1)\n"
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "some(1)\n"
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "unsupported",
+   "result": null
+  }
+ },
+ {
+  "id": "foo-call",
+  "classification": "boundary",
+  "python": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Undefined name: foo\n",
+    "stdout": ""
+   }
+  },
+  "pin": {
+   "status": "ok",
+   "result": {
+    "exit_code": 1,
+    "stderr": "Error: Undefined name: foo\n",
+    "stdout": ""
+   }
+  },
+  "cpp4": {
+   "status": "unsupported",
+   "result": null
+  },
+  "reviewed": {
+   "status": "unsupported",
+   "result": null
+  },
+  "corrected": {
+   "status": "unsupported",
+   "result": null
+  },
+  "ordered": {
+   "status": "unsupported",
+   "result": null
+  }
+ }
+]

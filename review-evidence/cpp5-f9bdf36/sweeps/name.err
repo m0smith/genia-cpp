@@ -1,0 +1,46 @@
+pin: 9 programs differ from python
+cpp4: programs=4569 match=1298 unsupported=3223 diverge=48 regressed=0 reachable=0 changed=0
+reviewed REACHABLE _execution_process fn-before-math
+reviewed REACHABLE _execution_process fn-before-validation
+reviewed REACHABLE count fn-before
+reviewed REACHABLE count fn-before-list
+reviewed REACHABLE count fn-before-math
+reviewed REACHABLE count fn-before-validation
+reviewed REACHABLE inner_join fn-before-math
+reviewed REACHABLE inner_join fn-before-validation
+reviewed REACHABLE map fn-before
+reviewed REACHABLE map fn-before-list
+reviewed REACHABLE map fn-before-math
+reviewed REACHABLE map fn-before-validation
+reviewed REACHABLE map_acc fn-before
+reviewed REACHABLE map_acc fn-before-list
+reviewed REACHABLE map_acc fn-before-math
+reviewed REACHABLE map_acc fn-before-validation
+reviewed REACHABLE pi fn-before-math
+reviewed REACHABLE reduce fn-before
+reviewed REACHABLE reduce fn-before-list
+reviewed REACHABLE reduce fn-before-math
+reviewed REACHABLE reduce fn-before-validation
+reviewed REACHABLE sort_rows fn-before-math
+reviewed REACHABLE sort_rows fn-before-validation
+reviewed REACHABLE stdout top-level-math
+reviewed REACHABLE stdout top-level-validation
+reviewed: programs=4569 match=2722 unsupported=1774 diverge=73 regressed=0 reachable=25 changed=0
+candidate REACHABLE _execution_process fn-before-math
+candidate REACHABLE _execution_process fn-before-validation
+candidate REACHABLE inner_join fn-before-math
+candidate REACHABLE inner_join fn-before-validation
+candidate REACHABLE sort_rows fn-before-math
+candidate REACHABLE sort_rows fn-before-validation
+candidate REACHABLE stdout top-level-math
+candidate REACHABLE stdout top-level-validation
+candidate: programs=4569 match=2732 unsupported=1784 diverge=53 regressed=0 reachable=8 changed=0
+ordered REACHABLE _execution_process fn-before-math
+ordered REACHABLE _execution_process fn-before-validation
+ordered REACHABLE inner_join fn-before-math
+ordered REACHABLE inner_join fn-before-validation
+ordered REACHABLE sort_rows fn-before-math
+ordered REACHABLE sort_rows fn-before-validation
+ordered REACHABLE stdout top-level-math
+ordered REACHABLE stdout top-level-validation
+ordered: programs=4569 match=2757 unsupported=1784 diverge=28 regressed=0 reachable=8 changed=0

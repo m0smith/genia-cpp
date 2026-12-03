@@ -1,0 +1,70 @@
+==================
+WARNING: ThreadSanitizer: data race (pid=21336)
+  Write of size 8 at 0x562f968bfba0 by main thread:
+    #0 pthread_cond_destroy ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1303 (libtsan.so.2+0x5a1ab) (BuildId: 2a13a7710e361d06f7babbea53065ca2be93f738)
+    #1 cxa_at_exit_callback_installed_at ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:436 (libtsan.so.2+0x43e03) (BuildId: 2a13a7710e361d06f7babbea53065ca2be93f738)
+    #2 __static_initialization_and_destruction_0 $SCRATCH/tsan-bb7fced/src/r25_quiescence.hpp:44 (genia-adapter+0xc0f0) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #3 _GLOBAL__sub_I_main $SCRATCH/tsan-bb7fced/src/main.cpp:69 (genia-adapter+0xc0f0)
+
+  Previous read of size 8 at 0x562f968bfba0 by thread T1 (mutexes: write M0, write M1):
+    #0 pthread_cond_broadcast ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1296 (libtsan.so.2+0x598c8) (BuildId: 2a13a7710e361d06f7babbea53065ca2be93f738)
+    #1 genia::value::R25Quiescence::complete(unsigned long) $SCRATCH/tsan-bb7fced/src/r25_quiescence.hpp:30 (genia-adapter+0x6296b) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #2 genia::value::Cell::run() $SCRATCH/tsan-bb7fced/src/cell.hpp:226 (genia-adapter+0x6296b)
+    #3 genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}::operator()() const $SCRATCH/tsan-bb7fced/src/cell.hpp:175 (genia-adapter+0x62c73) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #4 void std::__invoke_impl<void, genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}>(std::__invoke_other, genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}&&) /usr/include/c++/13/bits/invoke.h:61 (genia-adapter+0x62c73)
+    #5 std::__invoke_result<genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}>::type std::__invoke<genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}>(genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}&&) /usr/include/c++/13/bits/invoke.h:96 (genia-adapter+0x62c73)
+    #6 void std::thread::_Invoker<std::tuple<genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}> >::_M_invoke<0ul>(std::_Index_tuple<0ul>) /usr/include/c++/13/bits/std_thread.h:292 (genia-adapter+0x62c73)
+    #7 std::thread::_Invoker<std::tuple<genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}> >::operator()() /usr/include/c++/13/bits/std_thread.h:299 (genia-adapter+0x62c73)
+    #8 std::thread::_State_impl<std::thread::_Invoker<std::tuple<genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}> > >::_M_run() /usr/include/c++/13/bits/std_thread.h:244 (genia-adapter+0x62c73)
+    #9 <null> <null> (libstdc++.so.6+0xecdb3) (BuildId: 753c6c8608b61d4e67be8f0c890e03e0aa046b8b)
+
+  Location is global 'genia::value::R25Quiescence::idle_' of size 48 at 0x562f968bfba0 (genia-adapter+0x138ba0)
+
+  Mutex M0 (0x724800000020) created at:
+    #0 pthread_mutex_lock ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1341 (libtsan.so.2+0x59a13) (BuildId: 2a13a7710e361d06f7babbea53065ca2be93f738)
+    #1 __gthread_mutex_lock /usr/include/x86_64-linux-gnu/c++/13/bits/gthr-default.h:749 (genia-adapter+0x61b6a) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #2 std::mutex::lock() /usr/include/c++/13/bits/std_mutex.h:113 (genia-adapter+0x61b6a)
+    #3 std::unique_lock<std::mutex>::lock() /usr/include/c++/13/bits/unique_lock.h:141 (genia-adapter+0x61b6a)
+    #4 std::unique_lock<std::mutex>::unique_lock(std::mutex&) /usr/include/c++/13/bits/unique_lock.h:71 (genia-adapter+0x61b6a)
+    #5 genia::value::Cell::run() $SCRATCH/tsan-bb7fced/src/cell.hpp:187 (genia-adapter+0x61b6a)
+    #6 genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}::operator()() const $SCRATCH/tsan-bb7fced/src/cell.hpp:175 (genia-adapter+0x62c73) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #7 void std::__invoke_impl<void, genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}>(std::__invoke_other, genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}&&) /usr/include/c++/13/bits/invoke.h:61 (genia-adapter+0x62c73)
+    #8 std::__invoke_result<genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}>::type std::__invoke<genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}>(genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}&&) /usr/include/c++/13/bits/invoke.h:96 (genia-adapter+0x62c73)
+    #9 void std::thread::_Invoker<std::tuple<genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}> >::_M_invoke<0ul>(std::_Index_tuple<0ul>) /usr/include/c++/13/bits/std_thread.h:292 (genia-adapter+0x62c73)
+    #10 std::thread::_Invoker<std::tuple<genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}> >::operator()() /usr/include/c++/13/bits/std_thread.h:299 (genia-adapter+0x62c73)
+    #11 std::thread::_State_impl<std::thread::_Invoker<std::tuple<genia::value::Cell::Cell(std::shared_ptr<genia::value::Ref>)::{lambda()#1}> > >::_M_run() /usr/include/c++/13/bits/std_thread.h:244 (genia-adapter+0x62c73)
+    #12 <null> <null> (libstdc++.so.6+0xecdb3) (BuildId: 753c6c8608b61d4e67be8f0c890e03e0aa046b8b)
+
+  Mutex M1 (0x562f968bfbe0) created at:
+    #0 pthread_mutex_lock ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1341 (libtsan.so.2+0x59a13) (BuildId: 2a13a7710e361d06f7babbea53065ca2be93f738)
+    #1 __gthread_mutex_lock /usr/include/x86_64-linux-gnu/c++/13/bits/gthr-default.h:749 (genia-adapter+0xc6e64) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #2 std::mutex::lock() /usr/include/c++/13/bits/std_mutex.h:113 (genia-adapter+0xc6e64)
+    #3 std::lock_guard<std::mutex>::lock_guard(std::mutex&) /usr/include/c++/13/bits/std_mutex.h:249 (genia-adapter+0xc6e64)
+    #4 genia::value::R25Quiescence::accept() $SCRATCH/tsan-bb7fced/src/r25_quiescence.hpp:20 (genia-adapter+0xc6e64)
+    #5 genia::value::Cell::send(std::function<std::optional<genia::value::Value> (genia::value::Value const&)>) $SCRATCH/tsan-bb7fced/src/cell.hpp:86 (genia-adapter+0xc6e64)
+    #6 genia::evaluator::eval_node(genia::core_ir::Node const&, std::shared_ptr<genia::evaluator::Environment> const&)::{lambda()#1}::operator()() const $SCRATCH/tsan-bb7fced/src/evaluator.hpp:953 (genia-adapter+0xc6e64)
+    #7 genia::evaluator::eval_node(genia::core_ir::Node const&, std::shared_ptr<genia::evaluator::Environment> const&) $SCRATCH/tsan-bb7fced/src/evaluator.hpp:957 (genia-adapter+0xfb9a6) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #8 genia::evaluator::eval_node(genia::core_ir::Node const&, std::shared_ptr<genia::evaluator::Environment> const&) $SCRATCH/tsan-bb7fced/src/evaluator.hpp:825 (genia-adapter+0xf9d37) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #9 genia::evaluator::eval_in_environment(std::vector<genia::core_ir::Node, std::allocator<genia::core_ir::Node> > const&, std::shared_ptr<genia::evaluator::Environment> const&) $SCRATCH/tsan-bb7fced/src/evaluator.hpp:1599 (genia-adapter+0x10164b) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #10 genia::engine::try_run(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, bool, std::optional<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::function<std::optional<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > (std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)> const&, std::optional<std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > >, bool) $SCRATCH/tsan-bb7fced/src/engine.hpp:139 (genia-adapter+0x109805) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #11 genia::adapter::handle_eval(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, nlohmann::json_abi_v3_11_3::basic_json<std::map, std::vector, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::vector<unsigned char, std::allocator<unsigned char> >, void> const&) $SCRATCH/tsan-bb7fced/src/adapter.hpp:88 (genia-adapter+0x10a989) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #12 genia::adapter::handle_request(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) $SCRATCH/tsan-bb7fced/src/adapter.hpp:214 (genia-adapter+0x113229) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #13 main $SCRATCH/tsan-bb7fced/src/main.cpp:48 (genia-adapter+0xc4da) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+
+  Thread T1 (tid=21339, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x5ac1a) (BuildId: 2a13a7710e361d06f7babbea53065ca2be93f738)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xeceb0) (BuildId: 753c6c8608b61d4e67be8f0c890e03e0aa046b8b)
+    #2 genia::value::Cell::create_with_state(std::shared_ptr<genia::value::Ref>) $SCRATCH/tsan-bb7fced/src/cell.hpp:59 (genia-adapter+0x8581f) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #3 genia::value::Cell::create(genia::value::Value) $SCRATCH/tsan-bb7fced/src/cell.hpp:53 (genia-adapter+0xf472b) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #4 genia::native_functions::call(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<genia::value::Value, std::allocator<genia::value::Value> > const&) $SCRATCH/tsan-bb7fced/src/native_functions.hpp:271 (genia-adapter+0xf472b)
+    #5 genia::evaluator::eval_node(genia::core_ir::Node const&, std::shared_ptr<genia::evaluator::Environment> const&) $SCRATCH/tsan-bb7fced/src/evaluator.hpp:1014 (genia-adapter+0xfbbc9) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #6 genia::evaluator::eval_node(genia::core_ir::Node const&, std::shared_ptr<genia::evaluator::Environment> const&) $SCRATCH/tsan-bb7fced/src/evaluator.hpp:838 (genia-adapter+0xfa20b) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #7 genia::evaluator::eval_in_environment(std::vector<genia::core_ir::Node, std::allocator<genia::core_ir::Node> > const&, std::shared_ptr<genia::evaluator::Environment> const&) $SCRATCH/tsan-bb7fced/src/evaluator.hpp:1599 (genia-adapter+0x10164b) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #8 genia::engine::try_run(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, bool, std::optional<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::function<std::optional<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > (std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)> const&, std::optional<std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > >, bool) $SCRATCH/tsan-bb7fced/src/engine.hpp:139 (genia-adapter+0x109805) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #9 genia::adapter::handle_eval(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, nlohmann::json_abi_v3_11_3::basic_json<std::map, std::vector, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, long, unsigned long, double, std::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::vector<unsigned char, std::allocator<unsigned char> >, void> const&) $SCRATCH/tsan-bb7fced/src/adapter.hpp:88 (genia-adapter+0x10a989) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #10 genia::adapter::handle_request(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) $SCRATCH/tsan-bb7fced/src/adapter.hpp:214 (genia-adapter+0x113229) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+    #11 main $SCRATCH/tsan-bb7fced/src/main.cpp:48 (genia-adapter+0xc4da) (BuildId: 9cd937ead5993b30442d6d110d6f7aacfa3b07c0)
+
+SUMMARY: ThreadSanitizer: data race $SCRATCH/tsan-bb7fced/src/r25_quiescence.hpp:44 in __static_initialization_and_destruction_0
+==================
+ThreadSanitizer: reported 1 warnings

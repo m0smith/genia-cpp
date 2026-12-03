@@ -1,0 +1,4 @@
+Filters: R25 a Cell callback may release the session that binds its cell
+===============================================================================
+All tests passed (100 assertions in 1 test case)
+

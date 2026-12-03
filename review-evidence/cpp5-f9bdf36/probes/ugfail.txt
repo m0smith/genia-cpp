@@ -1,0 +1,159 @@
+### ug-fail-head  cpp4:U 41c:U 8b7:U cand:W
+    src: 'head(a, b) = 0; 1\ncount([1])\nhead([1, 2])' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: head/2"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: [0, "1", "Error: Duplicate function definition: head/2\nError: Duplicate function definition: list/0"]
+### ug-fail-head-user2  cpp4:W 41c:W 8b7:W cand:M
+    src: 'head(a, b) = 0; 1\ncount([1])\nhead(1, 2)' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: head/2"]
+    cpp4: [0, "1\n1\n0", ""]
+    41c : [0, "1\n1\n0", ""]
+    8b7 : [0, "1\n1\n0", ""]
+### ug-fail-range  cpp4:U 41c:U 8b7:U cand:W
+    src: 'range(a, b, c) = 0; 1\ncount([1])\nrange(3)' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: range/3"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: [0, "1", "Error: Duplicate function definition: range/3\nError: Duplicate function definition: list/0"]
+### ug-fail-append  cpp4:U 41c:U 8b7:U cand:W
+    src: 'append(a, b) = 0; 1\ncount([1])\nappend([1])' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: append/2"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: [0, "1", "Error: Duplicate function definition: append/2\nError: Duplicate function definition: list/0"]
+### ug-fail-append0  cpp4:U 41c:U 8b7:U cand:W
+    src: 'append(a, b) = 0; 1\ncount([1])\nappend()' [repl]
+    py  : [0, "1\n[]", "Error: Duplicate function definition: append/2"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: [0, "1", "Error: Duplicate function definition: append/2\nError: Duplicate function definition: list/0"]
+### ug-fail-length-acc  cpp4:W 41c:W 8b7:W cand:W
+    src: 'length_acc(a, b) = 0; 1\ncount([1])\nlength([1, 2])' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: length_acc/2"]
+    cpp4: [0, "1\n1\n2", ""]
+    41c : [0, "1\n1\n2", ""]
+    8b7 : [0, "1\n1\n2", ""]
+    cand: [0, "1\n2", "Error: Duplicate function definition: length_acc/2"]
+### ug-fail-length-acc-user  cpp4:U 41c:U 8b7:U cand:W
+    src: 'length(a, b) = 5; length_acc(a, b) = 0; 1\ncount([1])\nlength([1, 2])' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: length_acc/2"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: [0, "1", "Error: Duplicate function definition: length_acc/2\nError: Duplicate function definition: list/0"]
+### ug-fail-length-acc-user2  cpp4:W 41c:W 8b7:W cand:M
+    src: 'length(a, b) = 5; length_acc(a, b) = 0; 1\ncount([1])\nlength(1, 2)' [repl]
+    py  : [0, "1\n5", "Error: Duplicate function definition: length_acc/2"]
+    cpp4: [0, "1\n1\n5", ""]
+    41c : [0, "1\n1\n5", ""]
+    8b7 : [0, "1\n1\n5", ""]
+### ug-fail-take  cpp4:U 41c:U 8b7:U cand:U
+    src: 'take_acc(a, b, c) = 0; 1\ncount([1])\ntake(1, [1])' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: take_acc/3"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### ug-ok-head3  cpp4:U 41c:U 8b7:U cand:U
+    src: 'head(a, b, c) = 0; 1\ncount([1])\nhead([1, 2])' [repl]
+    py  : [0, "1\n1\n[1]", ""]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### ug-fail-nth  cpp4:W 41c:W 8b7:W cand:W
+    src: 'nth_impl(a, b, c, d) = 0; 1\ncount([1])\nnth(0, [5])' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: nth_impl/4"]
+    cpp4: [0, "1\n1\nsome(5)", ""]
+    41c : [0, "1\n1\nsome(5)", ""]
+    8b7 : [0, "1\n1\nsome(5)", ""]
+    cand: [0, "1\nsome(5)", "Error: Duplicate function definition: nth_impl/4"]
+### ug-fail-reverse  cpp4:U 41c:U 8b7:U cand:U
+    src: 'reverse_acc(a, b) = 0; 1\ncount([1])\nreverse([1, 2])' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: reverse_acc/2"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### ug-fail-first  cpp4:U 41c:U 8b7:U cand:U
+    src: 'first_opt(xs) = 0; 1\ncount([1])\nfirst([1])' [repl]
+    py  : [0, "1\nsome(1)", "Error: Duplicate function definition: first_opt/1"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### ug-fail-length-then-length  cpp4:W 41c:W 8b7:W cand:M
+    src: 'length(xs) = 5; 1\ncount([1])\nlength([1])' [repl]
+    py  : [0, "1\n5", "Error: Duplicate function definition: length/1"]
+    cpp4: [0, "1\n1\n5", ""]
+    41c : [0, "1\n1\n5", ""]
+    8b7 : [0, "1\n1\n5", ""]
+### ug-fail-length-then-count  cpp4:W 41c:W 8b7:W cand:M
+    src: 'length(xs) = 5; 1\ncount([1])\ncount([1])' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: length/1\nError: Duplicate function definition: list/0"]
+    cpp4: [0, "1\n1\n1", ""]
+    41c : [0, "1\n1\n1", ""]
+    8b7 : [0, "1\n1\n1", ""]
+### ug-fail-length-then-filter  cpp4:W 41c:W 8b7:W cand:M
+    src: 'length(xs) = 5; 1\ncount([1])\nfilter((x) -> true, [1])' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: length/1\nError: Duplicate function definition: list/0"]
+    cpp4: [0, "1\n1\n[1]", ""]
+    41c : [0, "1\n1\n[1]", ""]
+    8b7 : [0, "1\n1\n[1]", ""]
+### ug-fail-range-then-range2  cpp4:U 41c:U 8b7:U cand:W
+    src: 'range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3)' [repl]
+    py  : [0, "1\n0", "Error: Duplicate function definition: range/3"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: [0, "1", "Error: Duplicate function definition: range/3\nError: Duplicate function definition: list/0"]
+### ug-fail-head-then-length  cpp4:W 41c:W 8b7:W cand:M
+    src: 'head(a, b) = 0; 1\ncount([1])\nlength([1, 2])' [repl]
+    py  : [0, "1\n2", "Error: Duplicate function definition: head/2"]
+    cpp4: [0, "1\n1\n2", ""]
+    41c : [0, "1\n1\n2", ""]
+    8b7 : [0, "1\n1\n2", ""]
+### ug-fail-head-then-map  cpp4:W 41c:W 8b7:W cand:M
+    src: 'head(a, b) = 0; 1\ncount([1])\nmap((x) -> x, [1])' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: head/2"]
+    cpp4: [0, "1\n1\n[1]", ""]
+    41c : [0, "1\n1\n[1]", ""]
+    8b7 : [0, "1\n1\n[1]", ""]
+### ug-fail-head-then-count  cpp4:W 41c:W 8b7:W cand:M
+    src: 'head(a, b) = 0; 1\ncount([1])\ncount([1, 2])' [repl]
+    py  : [0, "1\n2", "Error: Duplicate function definition: head/2"]
+    cpp4: [0, "1\n1\n2", ""]
+    41c : [0, "1\n1\n2", ""]
+    8b7 : [0, "1\n1\n2", ""]
+### ug-fail-drop-then-range  cpp4:U 41c:U 8b7:U cand:M
+    src: 'drop(a, b) = 0; 1\ncount([1])\nrange(1, 3)' [repl]
+    py  : [0, "1", "Error: Duplicate function definition: drop/2\nError: Duplicate function definition: list/0"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+### ug-fail-drop-then-head  cpp4:U 41c:U 8b7:U cand:U
+    src: 'drop(a, b) = 0; 1\ncount([1])\nhead([1, 2])' [repl]
+    py  : [0, "1\n[1]", "Error: Duplicate function definition: drop/2"]
+    cpp4: unsupported
+    41c : unsupported
+    8b7 : unsupported
+    cand: unsupported
+### ug-fail-reduce-user  cpp4:U 41c:U 8b7:M cand:M
+    src: 'reduce(a, b, c) = 7; 1\ncount([1])\nreduce(1, 2, 3)' [repl]
+    py  : [0, "1\n7", "Error: Duplicate function definition: reduce/3"]
+    cpp4: unsupported
+    41c : unsupported
+### ug-fail-map-user  cpp4:U 41c:U 8b7:M cand:M
+    src: 'map(f, xs) = 7; 1\ncount([1])\nmap(1, 2)' [repl]
+    py  : [0, "1\n7", "Error: Duplicate function definition: map/2"]
+    cpp4: unsupported
+    41c : unsupported
+### ug-fail-map-user-then-length  cpp4:M 41c:M 8b7:W cand:M
+    src: 'map(f, xs) = 7; 1\ncount([1])\nlength([1])' [repl]
+    py  : [0, "1\n1", "Error: Duplicate function definition: map/2"]
+    8b7 : [0, "1", "Error: Duplicate function definition: map/2\nError: Duplicate function definition: reduce/3"]

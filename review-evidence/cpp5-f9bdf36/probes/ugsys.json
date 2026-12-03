@@ -1,0 +1,52 @@
+[
+ {
+  "id": "append1-call0",
+  "source": "append(a) = 0; 1\ncount([1])\nappend()",
+  "mode": "repl"
+ },
+ {
+  "id": "append2-call0",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend()",
+  "mode": "repl"
+ },
+ {
+  "id": "append2-call1",
+  "source": "append(a, b) = 0; 1\ncount([1])\nappend([1])",
+  "mode": "repl"
+ },
+ {
+  "id": "head2-call1",
+  "source": "head(a, b) = 0; 1\ncount([1])\nhead([1, 2])",
+  "mode": "repl"
+ },
+ {
+  "id": "range2-call1",
+  "source": "range(a, b) = 0; 1\ncount([1])\nrange(3)",
+  "mode": "repl"
+ },
+ {
+  "id": "range3-call1",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(3)",
+  "mode": "repl"
+ },
+ {
+  "id": "range3-call2",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3)",
+  "mode": "repl"
+ },
+ {
+  "id": "range3-call3-user",
+  "source": "range(a, b, c) = 0; 1\ncount([1])\nrange(1, 3, 1)",
+  "mode": "repl"
+ },
+ {
+  "id": "append2-pipe",
+  "source": "append(a, b) = 0; 1\ncount([1])\n[1] |> append",
+  "mode": "repl"
+ },
+ {
+  "id": "head2-alias",
+  "source": "head(a, b) = 0; 1\ncount([1])\nh = head; h([1, 2])",
+  "mode": "repl"
+ }
+]
