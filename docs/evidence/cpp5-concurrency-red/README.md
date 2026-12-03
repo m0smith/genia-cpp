@@ -70,3 +70,19 @@ and unit identity links stay weak.
 These changes synchronize C++ memory and preserve the sequential reference
 observations. Concurrent program ordering, the Cell release-window exception
 and the existing shutdown condition-variable reports remain outside this fix.
+
+## Prelude table teardown
+
+At `7e187938b1521b401f4dcabee81bae9f8cfc7f65`, both instrumented probes
+produced 20/20 correct protocol replies. The entry thread could still destroy
+the generated prelude lookup tables while the callback thread was reading them.
+The load and assignment probes recorded 60 and 64 such reports, respectively,
+in addition to the original shutdown condvar reports. See the
+[load sample](teardown-load-sample.json.gz) and
+[assignment sample](teardown-assignment-sample.json.gz). No report in either
+run involved a session binding or declaration map.
+
+The four compile-time lifetime assertions also fail with those tables.
+[Compiler output](teardown-compile.txt) records all four failures. The generated
+tables can hold the same sorted names as constant string-view arrays, which
+require no teardown and keep the existing source projection and pin.

@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <string>
 #include <thread>
+#include <type_traits>
 
 #include "../src/evaluator.hpp"
 #include "../src/lowering.hpp"
@@ -14,6 +15,12 @@ namespace {
 using genia::evaluator::EnvPtr;
 using genia::value::Cell;
 using genia::value::Value;
+
+// Workers can still resolve names while the adapter's main thread exits.
+static_assert(std::is_trivially_destructible_v<decltype(genia::cpp5_prelude::math_triggers)>);
+static_assert(std::is_trivially_destructible_v<decltype(genia::cpp5_prelude::validation_triggers)>);
+static_assert(std::is_trivially_destructible_v<decltype(genia::cpp5_prelude::list_triggers)>);
+static_assert(std::is_trivially_destructible_v<decltype(genia::cpp5_prelude::runtime_owned)>);
 
 // Execute a fixture through the regular evaluator in the caller's session.
 std::optional<Value> evaluate(const std::string& source, const EnvPtr& env) {
