@@ -39,8 +39,8 @@ def request(case: dict) -> str:
                                      "stdin": case["source"], "argv": [], "debug_stdio": False}
     else:
         operation, payload = "eval", {"source": case["source"], "argv": None, "stdin": None}
-    return json.dumps({"protocol_version": "1", "case_id": case.get("id", "sweep"), "operation": operation,
-                       "input": payload}) + "\n"
+    return json.dumps({"protocol_version": "1", "case_id": case.get("id", "sweep"),
+                       "operation": operation, "input": payload}) + "\n"
 
 
 def comparable(case: dict, response: dict) -> dict:
@@ -80,7 +80,8 @@ def main() -> None:
         for label, command, cwd, env in hosts:
             case[label] = run(command, cwd, env, case)
         case["expected"] = expected(case)
-        for label in dict.fromkeys(("cpp4", "reviewed", "candidate", "corrected", *adapters)):
+        for label in dict.fromkeys(("cpp4", "reviewed", "candidate", "corrected", "ordered",
+                                    *adapters)):
             if label in case:
                 case[f"{label}_matches"] = case[label] == case["expected"]
     args.fixtures.write_text(json.dumps(cases, indent=2, ensure_ascii=False) + "\n")

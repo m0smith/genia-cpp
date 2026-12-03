@@ -64,6 +64,36 @@ def subset(source: str, names: tuple[str, ...]) -> str:
     return "\n\n".join("\n".join(block) for block in blocks) + "\n"
 
 
+HEADER = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*[?!]?)\(([^)]*)\)\s*=", re.MULTILINE)
+
+
+def declaration_order(source: str, sourced: str) -> list[tuple[str, int, bool, bool]]:
+    """Return each function declaration in reference order as (name, arity, variadic, sourced).
+
+    The loader walks this order so that declarations the C++ unit does not
+    source still get the reference conflict checks at the reference time.
+    """
+    sourced_keys = [(name, arity) for name, arity, _ in parameters(sourced)]
+    rows = [(name, arity, variadic, (name, arity) in sourced_keys)
+            for name, arity, variadic in parameters(source)]
+    keys = [(name, arity) for name, arity, *_ in rows]
+    if len(set(keys)) != len(keys):
+        raise ValueError("CPP-5 prelude declares one name and arity twice")
+    if [key for key, row in zip(keys, rows) if row[3]] != sourced_keys:
+        raise ValueError("CPP-5 sourced declarations are out of reference order")
+    return rows
+
+
+def parameters(source: str) -> list[tuple[str, int, bool]]:
+    """Return each top-level header's name, fixed arity and whether it has a rest parameter."""
+    rows = []
+    for name, params in HEADER.findall(source):
+        names = [param.strip() for param in params.split(",") if param.strip()]
+        rest = [param for param in names if param.startswith("..")]
+        rows.append((name, len(names) - len(rest), bool(rest)))
+    return rows
+
+
 def main() -> None:
     """Write the projection to stdout and reject unrecognized source or registry drift."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -79,15 +109,29 @@ def main() -> None:
 // outside the CPP-5 evaluator subset.
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <string_view>
 #include <unordered_set>
 
 namespace genia::cpp5_prelude {
+
+// One function declaration of a unit, in reference order. The C++ unit
+// evaluates the sourced ones and serves the others natively.
+struct Declaration {
+  std::string_view name;
+  std::size_t arity;
+  bool variadic;
+  bool sourced;
+};
 """)
     for unit, names in current_units.items():
         filename = Path(f"src/genia/std/prelude/{unit}.genia")
         source = declarations((args.provider / filename).read_text())
         pinned_source = declarations((args.pin / filename).read_text())
+        whole = source
+        if parameters(pinned_source) != parameters(whole):
+            raise ValueError(f"CPP-5 prelude declaration order drift: {filename}")
         if unit in SUBSETS:
             source = subset(source, SUBSETS[unit])
             pinned_source = subset(pinned_source, SUBSETS[unit])
@@ -96,6 +140,12 @@ namespace genia::cpp5_prelude {
         if re.search(r"^@", source, re.MULTILINE) or ')GENIA"' in source:
             raise ValueError(f"CPP-5 prelude annotation or delimiter drift: {filename}")
         print(f'inline constexpr char {unit}_source[] = R"GENIA({source})GENIA";')
+        order = declaration_order(whole, source)
+        print(f"inline constexpr std::array<Declaration, {len(order)}> {unit}_declarations{{{{")
+        for name, arity, variadic, sourced in order:
+            print(f"    {{{json.dumps(name)}, {arity}, {str(variadic).lower()}, "
+                  f"{str(sourced).lower()}}},")
+        print("}};")
         print(f'inline const std::unordered_set<std::string_view> {unit}_triggers = {{')
         print("    " + ", ".join(json.dumps(name) for name in names) + "};\n")
     print("// Runtime ownership under the C++ host's existing contract pin.")

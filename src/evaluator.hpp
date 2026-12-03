@@ -797,32 +797,93 @@ inline bool guard_truthy(const value::Value& condition) {
   }
 }
 
-// Load the selected shared declarations through the regular evaluator in the
-// runtime scope. Record the unit only after successful declaration; declaration
-// errors propagate with the reference duplicate checks and effects.
-inline void autoload_prelude(const std::string& name, const EnvPtr& env) {
-  const char* source = global_env::autoload_source(name);
-  if (!source) return;
+// Return the shared record of one fixed-arity stratum of a named group.
+inline std::shared_ptr<const value::Closure> stratum_handle(
+    const std::shared_ptr<value::Closure>& group, size_t arity) {
+  if (group->fixed_arity() == arity) return group;
+  for (const auto& overload : group->overloads) {
+    if (overload->fixed_arity() == arity) return overload;
+  }
+  return nullptr;
+}
+
+// Apply the reference definition checks to a unit declaration the C++ unit
+// serves natively, then record it as declared in the root. The reference adds
+// a missing arity to a same-named user group; that group is left unchanged here,
+// so a call needing the unit arity stays unsupported. A variadic declaration
+// never conflicts with a fixed arity.
+inline void declare_native(const cpp5_prelude::Declaration& declaration, const EnvPtr& root) {
+  const std::string name(declaration.name);
+  const std::string label = name + "/" + std::to_string(declaration.arity);
+  const auto existing = root->lookup(name);
+  if (existing && existing->kind != value::Kind::Closure)
+    throw StatefulRuntimeError{"Cannot define function " + label +
+                               ": name already bound to non-function value"};
+  if (root->unit_declared(name, declaration.arity))
+    throw StatefulRuntimeError{"Duplicate function definition: " + label};
+  if (existing) {
+    const auto& group = *existing->closure;
+    if (group.is_open || !group.is_named_definition || group.name != name)
+      throw value::UnsupportedError{};
+    if (!declaration.variadic && fixed_stratum(group, declaration.arity))
+      throw StatefulRuntimeError{"Duplicate function definition: " + label};
+  }
+  root->record_unit_declaration(name, declaration.arity, false, declaration.variadic, nullptr);
+}
+
+// Load a unit in the root by walking every reference declaration in order.
+// Sourced declarations run through the regular evaluator; the others get the
+// reference conflict checks. Each declaration is recorded as it is made and the
+// unit is marked loaded only at the end, so a failed load keeps the earlier
+// declarations and a later trigger reloads from the first one, as in the
+// reference. A name the unit already declared is bound in the reference, so
+// resolving it while unbound here does not load again.
+inline void autoload_prelude(const std::string& name, const EnvPtr& env, bool unbound = false) {
+  const auto* unit = global_env::autoload_unit(name);
+  if (!unit) return;
   const auto root = env->root_scope();
-  if (root->prelude_loaded(source)) return;
-  const auto program = parser::parse_program(source);
+  if (root->prelude_loaded(unit->source)) return;
+  if (unbound && root->unit_declared(name)) return;
+  const auto program = parser::parse_program(unit->source);
   if (!program) throw value::UnsupportedError{};
   const auto ir = lowering::lower_program(*program);
   if (!ir) throw value::UnsupportedError{};
-  for (const auto& stmt : *ir) {
-    if (stmt.kind == core_ir::Kind::FuncDef) {
-      const auto existing = root->lookup(stmt.name);
-      if (existing && existing->kind != value::Kind::Closure)
-        throw StatefulRuntimeError{"Cannot define function " + stmt.name + "/" +
-                                   std::to_string(stmt.header_param_names.size()) +
-                                   ": name already bound to non-function value"};
-      if (existing && !existing->closure->is_open &&
-          (!existing->closure->is_named_definition || existing->closure->name != stmt.name))
-        throw value::UnsupportedError{};
+  auto next = ir->begin();
+  // Evaluate statements up to and including the next function declaration.
+  auto evaluate_through_declaration = [&]() -> const core_ir::Node* {
+    for (; next != ir->end(); ++next) {
+      const auto& stmt = *next;
+      if (stmt.kind == core_ir::Kind::FuncDef) {
+        const auto existing = root->lookup(stmt.name);
+        if (existing && existing->kind != value::Kind::Closure)
+          throw StatefulRuntimeError{"Cannot define function " + stmt.name + "/" +
+                                     std::to_string(stmt.header_param_names.size()) +
+                                     ": name already bound to non-function value"};
+        if (existing && !existing->closure->is_open &&
+            (!existing->closure->is_named_definition || existing->closure->name != stmt.name))
+          throw value::UnsupportedError{};
+      }
+      if (!eval_node(stmt, root)) throw value::UnsupportedError{};
+      if (stmt.kind == core_ir::Kind::FuncDef) return &*next++;
     }
-    if (!eval_node(stmt, root)) throw value::UnsupportedError{};
+    return nullptr;
+  };
+  for (const auto& declaration : unit->declarations) {
+    if (!declaration.sourced) {
+      declare_native(declaration, root);
+      continue;
+    }
+    const auto* stmt = evaluate_through_declaration();
+    if (!stmt || stmt->name != declaration.name ||
+        stmt->header_param_names.size() != declaration.arity)
+      throw value::UnsupportedError{};
+    const auto group = root->lookup(stmt->name);
+    if (!group || group->kind != value::Kind::Closure) throw value::UnsupportedError{};
+    root->record_unit_declaration(stmt->name, declaration.arity, true, false,
+                                  stratum_handle(group->closure, declaration.arity));
   }
-  root->mark_prelude_loaded(source);
+  if (evaluate_through_declaration()) throw value::UnsupportedError{};
+  root->mark_prelude_loaded(unit->source);
 }
 
 // Search the lexical chain before trying the bounded runtime prelude. A named
@@ -830,7 +891,7 @@ inline void autoload_prelude(const std::string& name, const EnvPtr& env) {
 inline std::optional<value::Value> resolve_prelude_name(const std::string& name,
                                                         const EnvPtr& env) {
   if (auto existing = env->lookup(name)) return existing;
-  autoload_prelude(name, env);
+  autoload_prelude(name, env, true);
   return env->lookup(name);
 }
 
@@ -841,6 +902,37 @@ inline void retry_prelude_arity(const std::string& name, const EnvPtr& env,
   if (callee && callee->kind == value::Kind::Closure && callee->closure->is_named_definition &&
       !callee->closure->is_open && !fixed_stratum(*callee->closure, arity))
     autoload_prelude(name, env);
+}
+
+// The reference declares `map_keys(m) = map(map_item_key, map_items(m))` and
+// `map_values` likewise, so a call resolves `map` in the root, loading the
+// List unit, after `map_items` checks the argument. The native projection
+// answers only while that `map/2` is the unit's own declaration. A user
+// function receives the reference call; any other binding is unsupported.
+inline bool is_map_projection(const std::string& name, size_t arity) {
+  return arity == 1 && (name == "map_keys" || name == "map_values");
+}
+
+// Evaluate a projection's reference body for one argument against root.
+// Argument errors propagate before `map` is resolved, as in the reference.
+inline std::optional<value::Value> call_map_projection(const std::string& name,
+                                                       const std::vector<value::Value>& args,
+                                                       const EnvPtr& root) {
+  auto items = native_functions::call("map_items", args);
+  if (!items) return std::nullopt;
+  auto callee = resolve_prelude_name("map", root);
+  retry_prelude_arity("map", root, callee, 2);
+  callee = root->lookup("map");
+  if (!callee || callee->kind != value::Kind::Closure || !callee->closure->native_name.empty())
+    throw value::UnsupportedError{};
+  const auto& group = *callee->closure;
+  const auto* stratum =
+      group.is_named_definition && !group.is_open ? fixed_stratum(group, 2) : nullptr;
+  if (stratum && root->is_unit_stratum("map", 2, stratum))
+    return native_functions::call(name, args);
+  const auto item =
+      value::Value::make_native_ref(name == "map_keys" ? "map_item_key" : "map_item_value");
+  return invoke_closure(group, {item, *items});
 }
 
 // Evaluates one supported node in env. Declaration validation precedes mutation;
@@ -907,7 +999,9 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         return found;
       }
       if (native_functions::is_first_class(node.name) || sheet::arity(node.name) != 0) {
-        return value::Value::make_native_ref(node.name);
+        auto reference = value::Value::make_native_ref(node.name);
+        if (is_map_projection(node.name, 1)) reference.closure->native_root = env->root_scope();
+        return reference;
       }
       if (genia2026_known_globals::is_known(node.name)) {
         // A real genia-2026 global this slice has not implemented (e.g.
@@ -1115,6 +1209,8 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       if (callee.has_value() && callee->kind == value::Kind::Closure) {
         return invoke_closure(*callee->closure, args);
       }
+      if (!callee && is_map_projection(node.name, args.size()))
+        return call_map_projection(node.name, args, env->root_scope());
       return native_functions::call(node.name, args);
     }
     case core_ir::Kind::Lambda: {
@@ -1181,6 +1277,14 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       // Validate before installing or extending a callable. Ordinary function
       // groups keep one shared identity so existing aliases observe new arities.
       auto existing = env->lookup(node.name);
+      // A root declaration repeats one a unit made natively, as in the reference.
+      if (env->is_entry_scope() && !closure->is_open &&
+          (!existing ||
+           (existing->kind == value::Kind::Closure && existing->closure->is_named_definition &&
+            existing->closure->name == node.name)) &&
+          env->unit_declared_natively(node.name, closure->fixed_arity()))
+        throw StatefulRuntimeError{"Duplicate function definition: " + node.name + "/" +
+                                   std::to_string(closure->fixed_arity())};
       if (existing && existing->kind == value::Kind::Closure &&
           sheet::arity(existing->closure->native_name) != 0) {
         if (closure->is_open || pattern_header) return std::nullopt;
@@ -1510,6 +1614,11 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
   if (!closure.native_name.empty()) {
     if (sheet::arity(closure.native_name) != 0)
       return invoke_sheet_group(closure.native_name, closure, args);
+    if (is_map_projection(closure.native_name, args.size())) {
+      const auto root = closure.native_root.lock();
+      if (!root) throw value::UnsupportedError{};
+      return call_map_projection(closure.native_name, args, root);
+    }
     return call_native_reference(closure.native_name, args);
   }
   if (closure.is_named_definition && !closure.is_open && closure.fixed_arity() != args.size()) {
@@ -1650,6 +1759,8 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
     if (callee.has_value() && callee->kind == value::Kind::Closure) {
       return invoke_closure(*callee->closure, args);
     }
+    if (!callee && is_map_projection(stage.name, args.size()))
+      return call_map_projection(stage.name, args, env->root_scope());
     return native_functions::call(stage.name, args);
   }
   auto callee = eval_node(stage, env);

@@ -259,6 +259,8 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
     throw value::FlowError{"No matching case for function length_acc/2 with arguments " +
                            *rendered};
   }
+  // The evaluator calls this projection only while root `map/2` is the List
+  // unit's own declaration (evaluator.hpp `call_map_projection`).
   if ((name == "map_keys" || name == "map_values") && args.size() == 1) {
     std::vector<Value> selected;
     const size_t index = name == "map_keys" ? 0 : 1;

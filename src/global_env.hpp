@@ -23,7 +23,10 @@
 //   - list.genia, only the `reduce`, `map`, `map_acc` and `count`
 //     declarations, triggered by every name the reference registers for
 //     the list unit. The remaining list declarations stay with the
-//     existing native functions or remain unsupported.
+//     existing native functions or remain unsupported, but the loader still
+//     walks them in reference order with the reference conflict checks and
+//     records them as declared, so a failed load leaves the reference's
+//     partial state.
 // No prelude function is bound at session start, so ordinary assignment
 // never reaches a prelude binding the reference has not yet loaded.
 //
@@ -38,17 +41,29 @@
 // justifying a new grammar feature to parse it.
 #pragma once
 
+#include <span>
 #include <string>
 
 #include "cpp5_prelude.hpp"
 
 namespace genia::global_env {
 
-// Find a registered trigger in one of the bounded shared source units.
-inline const char* autoload_source(const std::string& name) {
-  if (cpp5_prelude::math_triggers.contains(name)) return cpp5_prelude::math_source;
-  if (cpp5_prelude::validation_triggers.contains(name)) return cpp5_prelude::validation_source;
-  if (cpp5_prelude::list_triggers.contains(name)) return cpp5_prelude::list_source;
+// One loadable unit: its bounded source and every reference declaration in
+// order, so the loader can check the declarations it does not source.
+struct Unit {
+  const char* source;
+  std::span<const cpp5_prelude::Declaration> declarations;
+};
+
+// Find the unit registered for a trigger in one of the bounded shared source units.
+inline const Unit* autoload_unit(const std::string& name) {
+  static const Unit math{cpp5_prelude::math_source, cpp5_prelude::math_declarations};
+  static const Unit validation{cpp5_prelude::validation_source,
+                               cpp5_prelude::validation_declarations};
+  static const Unit list{cpp5_prelude::list_source, cpp5_prelude::list_declarations};
+  if (cpp5_prelude::math_triggers.contains(name)) return &math;
+  if (cpp5_prelude::validation_triggers.contains(name)) return &validation;
+  if (cpp5_prelude::list_triggers.contains(name)) return &list;
   return nullptr;
 }
 

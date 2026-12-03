@@ -16,7 +16,7 @@ def main() -> int:
                         default="review")
     parser.add_argument("--recorded", default="expected",
                         choices=("reviewed", "cpp4", "checkpoint", "candidate", "corrected",
-                                 "expected"))
+                                 "ordered", "expected"))
     args = parser.parse_args()
     evidence = Path(__file__).resolve().parents[2] / "docs/evidence"
     suites = {"review": ("b1", "b2", "b3"), "assignment": ("fixtures",),
@@ -24,9 +24,9 @@ def main() -> int:
     failed = False
     for group in suites[args.suite]:
         path = evidence / f"cpp5-{args.suite}-red" / f"{group}.json"
-        # The corrected column is recorded after implementation, in the GREEN copy.
+        # Corrected and ordered columns are recorded after implementation, in the GREEN copy.
         green = evidence / f"cpp5-{args.suite}-green" / f"{group}.json"
-        if args.recorded == "corrected" and green.exists():
+        if args.recorded in ("corrected", "ordered") and green.exists():
             path = green
         for case in json.loads(path.read_text()):
             response = subprocess.run(

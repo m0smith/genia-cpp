@@ -48,6 +48,8 @@ inline bool stage_cell_send(std::function<void()> action) {
 // Accepted updates run FIFO; absent/throwing replacements fail the current
 // generation without overwriting its last committed state. Destroying the cell
 // joins its worker, so callbacks must finish and ownership cycles must be avoided.
+// The one exception is the worker's own release of retired work: if that drops
+// the last reference, the destructor detaches the worker, which returns at once.
 class Cell : public std::enable_shared_from_this<Cell> {
  public:
   // Admission state, not native-thread liveness: stopped/failed workers still wait.

@@ -3,10 +3,21 @@
 // outside the CPP-5 evaluator subset.
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <string_view>
 #include <unordered_set>
 
 namespace genia::cpp5_prelude {
+
+// One function declaration of a unit, in reference order. The C++ unit
+// evaluates the sourced ones and serves the others natively.
+struct Declaration {
+  std::string_view name;
+  std::size_t arity;
+  bool variadic;
+  bool sourced;
+};
 
 inline constexpr char math_source[] = R"GENIA(pi = pi
 
@@ -37,6 +48,19 @@ sum_reduce(f, acc, xs) =
 
 sum(xs) = _sum(xs)
 )GENIA";
+inline constexpr std::array<Declaration, 11> math_declarations{{
+    {"inc", 1, false, true},
+    {"dec", 1, false, true},
+    {"mod", 2, false, true},
+    {"abs", 1, false, true},
+    {"abs_impl", 1, false, true},
+    {"min", 2, false, true},
+    {"min_impl", 2, false, true},
+    {"max", 2, false, true},
+    {"max_impl", 2, false, true},
+    {"sum_reduce", 3, false, true},
+    {"sum", 1, false, true},
+}};
 inline const std::unordered_set<std::string_view> math_triggers = {"abs", "dec", "inc", "max",
                                                                    "min", "mod", "sum"};
 
@@ -65,6 +89,19 @@ diagnostic_field(diagnostic) = map_get(diagnostic, "field")
 
 validate_field(field, predicate, expected, record) = _validate_field(field, predicate, expected, record)
 )GENIA";
+inline constexpr std::array<Declaration, 11> validation_declarations{{
+    {"validate_required", 2, false, true},
+    {"validate_optional", 2, false, true},
+    {"validate_optional", 3, false, true},
+    {"validate_each", 2, false, true},
+    {"validate_record", 2, false, true},
+    {"validate_record", 3, false, true},
+    {"diagnostic_error", 4, false, true},
+    {"diagnostic_skipped", 4, false, true},
+    {"diagnostic_reason", 1, false, true},
+    {"diagnostic_field", 1, false, true},
+    {"validate_field", 4, false, true},
+}};
 inline const std::unordered_set<std::string_view> validation_triggers = {
     "diagnostic_error",   "diagnostic_field", "diagnostic_reason",
     "diagnostic_skipped", "validate_each",    "validate_field",
@@ -84,6 +121,25 @@ map_acc(f, xs, acc) =
 
 count(xs) = reduce((acc, _) -> acc + 1, 0, xs)
 )GENIA";
+inline constexpr std::array<Declaration, 34> list_declarations{{
+    {"list", 0, true, false},        {"first", 1, false, false},
+    {"first_opt", 1, false, false},  {"last", 1, false, false},
+    {"rest", 1, false, false},       {"empty?", 1, false, false},
+    {"nil?", 1, false, false},       {"append", 0, false, false},
+    {"append", 1, false, false},     {"append", 2, false, false},
+    {"length", 1, false, false},     {"length_acc", 2, false, false},
+    {"reverse", 1, false, false},    {"reverse_acc", 2, false, false},
+    {"reduce", 3, false, true},      {"map", 2, false, true},
+    {"map_acc", 3, false, true},     {"filter", 2, false, false},
+    {"filter_acc", 3, false, false}, {"count", 1, false, true},
+    {"find_opt", 2, false, false},   {"any?", 2, false, false},
+    {"nth", 2, false, false},        {"nth_impl", 4, false, false},
+    {"nth_opt", 2, false, false},    {"take", 2, false, false},
+    {"take_acc", 3, false, false},   {"head", 1, false, false},
+    {"head", 2, false, false},       {"drop", 2, false, false},
+    {"range", 1, false, false},      {"range", 2, false, false},
+    {"range", 3, false, false},      {"range_acc", 4, false, false},
+}};
 inline const std::unordered_set<std::string_view> list_triggers = {
     "any?",      "append", "count",  "drop",   "empty?",  "filter", "find_opt", "first",
     "first_opt", "head",   "last",   "length", "list",    "map",    "nil?",     "nth",

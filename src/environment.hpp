@@ -9,6 +9,8 @@
 // genia-2026's own `Env(parent)` model (src/genia/environment.py).
 #pragma once
 
+#include <cstddef>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -20,8 +22,9 @@
 
 namespace genia::evaluator {
 
-// Own local bindings, retain the parent scope and record successful root
-// prelude loads. Lookup borrows no storage and never evaluates source.
+// Own local bindings, retain the parent scope and record root prelude unit
+// declarations and successful loads. Lookup borrows no storage and never
+// evaluates source.
 class Environment : public std::enable_shared_from_this<Environment> {
  public:
   explicit Environment(std::shared_ptr<Environment> parent = nullptr)
@@ -51,6 +54,38 @@ class Environment : public std::enable_shared_from_this<Environment> {
   // Record a successful load; allocation errors propagate to the caller.
   void mark_prelude_loaded(const std::string& source) { prelude_sources_.insert(source); }
 
+  // Record one unit declaration as it is made. A sourced declaration keeps a
+  // weak handle to its installed stratum; a natively served one keeps none.
+  // A variadic declaration is keyed by its fixed arity but does not occupy it.
+  // Records survive a failed load, as the reference keeps earlier declarations.
+  void record_unit_declaration(const std::string& name, std::size_t arity, bool sourced,
+                               bool variadic,
+                               const std::shared_ptr<const value::Closure>& stratum) {
+    unit_declarations_[{name, arity}] = UnitDeclaration{sourced, variadic, stratum};
+  }
+  // Whether a unit has declared this name with any arity.
+  bool unit_declared(const std::string& name) const {
+    const auto it = unit_declarations_.lower_bound({name, 0});
+    return it != unit_declarations_.end() && it->first.first == name;
+  }
+  // Whether a unit has declared this name and arity, sourced or not.
+  bool unit_declared(const std::string& name, std::size_t arity) const {
+    return unit_declarations_.contains({name, arity});
+  }
+  // Whether a unit declared this fixed arity without sourcing it.
+  bool unit_declared_natively(const std::string& name, std::size_t arity) const {
+    const auto it = unit_declarations_.find({name, arity});
+    return it != unit_declarations_.end() && !it->second.sourced && !it->second.variadic;
+  }
+  // Whether stratum is still the one a unit installed for this name and arity.
+  bool is_unit_stratum(const std::string& name, std::size_t arity,
+                       const value::Closure* stratum) const {
+    const auto it = unit_declarations_.find({name, arity});
+    if (it == unit_declarations_.end() || !it->second.sourced) return false;
+    const auto installed = it->second.stratum.lock();
+    return installed && installed.get() == stratum;
+  }
+
   void define(const std::string& name, value::Value v) { bindings_[name] = std::move(v); }
 
   // Update the nearest existing mutable binding. If the name is absent,
@@ -71,6 +106,13 @@ class Environment : public std::enable_shared_from_this<Environment> {
   std::shared_ptr<Environment> parent_;
   std::unordered_map<std::string, value::Value> bindings_;
   std::unordered_set<std::string> prelude_sources_;
+  // One recorded unit declaration; the weak stratum handle never extends its lifetime.
+  struct UnitDeclaration {
+    bool sourced = false;
+    bool variadic = false;
+    std::weak_ptr<const value::Closure> stratum;
+  };
+  std::map<std::pair<std::string, std::size_t>, UnitDeclaration> unit_declarations_;
 };
 
 using EnvPtr = std::shared_ptr<Environment>;

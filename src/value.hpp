@@ -108,6 +108,9 @@ struct Closure {
   // `map(upper)` passing `upper` by name): invocation dispatches to the
   // native function of this name instead of evaluating `body`.
   std::string native_name;
+  // A native reference that stands in for a prelude body resolving names in
+  // the session root keeps that root weakly, so a root binding it does not cycle.
+  std::weak_ptr<evaluator::Environment> native_root;
   // Named ordinary definitions retain a shared identity across arities.
   // Each additional definition owns its body/environment; aliases share this
   // closure and observe later arities. No self-pointer is stored here.
