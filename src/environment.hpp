@@ -55,7 +55,8 @@ class Environment : public std::enable_shared_from_this<Environment> {
   void mark_prelude_loaded(const std::string& source) { prelude_sources_.insert(source); }
 
   // Record one unit declaration as it is made. A sourced declaration keeps a
-  // weak handle to its installed stratum; a natively served one keeps none.
+  // weak handle to its installed stratum. A natively served declaration keeps
+  // a weak handle to any existing user group left without that arity.
   // A variadic declaration is keyed by its fixed arity but does not occupy it.
   // Records survive a failed load, as the reference keeps earlier declarations.
   void record_unit_declaration(const std::string& name, std::size_t arity, bool sourced,
@@ -76,6 +77,13 @@ class Environment : public std::enable_shared_from_this<Environment> {
   bool unit_declared_natively(const std::string& name, std::size_t arity) const {
     const auto it = unit_declarations_.find({name, arity});
     return it != unit_declarations_.end() && !it->second.sourced && !it->second.variadic;
+  }
+  // Whether this exact group lacks a fixed arity the unit declared natively.
+  bool native_arity_omitted(const std::string& name, std::size_t arity,
+                            const value::Closure& group) const {
+    const auto it = unit_declarations_.find({name, arity});
+    return it != unit_declarations_.end() && !it->second.sourced && !it->second.variadic &&
+           it->second.stratum.lock().get() == &group;
   }
   // Whether stratum is still the one a unit installed for this name and arity.
   bool is_unit_stratum(const std::string& name, std::size_t arity,

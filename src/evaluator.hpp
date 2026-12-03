@@ -828,7 +828,8 @@ inline void declare_native(const cpp5_prelude::Declaration& declaration, const E
     if (!declaration.variadic && fixed_stratum(group, declaration.arity))
       throw StatefulRuntimeError{"Duplicate function definition: " + label};
   }
-  root->record_unit_declaration(name, declaration.arity, false, declaration.variadic, nullptr);
+  root->record_unit_declaration(name, declaration.arity, false, declaration.variadic,
+                                existing ? existing->closure : nullptr);
 }
 
 // Load a unit in the root by walking every reference declaration in order.
@@ -895,13 +896,28 @@ inline std::optional<value::Value> resolve_prelude_name(const std::string& name,
   return env->lookup(name);
 }
 
-// Retry only a named ordinary group whose requested arity is absent. Aliases
-// do not trigger another group's autoload and keep their existing identity.
+// Retry only a named ordinary group whose requested arity is absent in the
+// reference. An omitted native arity cannot invoke the user's other arities.
+// The bounded range/1 forwarding case still reaches the reference's retry
+// for missing range/3 if subtracting one produces a number.
 inline void retry_prelude_arity(const std::string& name, const EnvPtr& env,
-                                const std::optional<value::Value>& callee, size_t arity) {
-  if (callee && callee->kind == value::Kind::Closure && callee->closure->is_named_definition &&
-      !callee->closure->is_open && !fixed_stratum(*callee->closure, arity))
-    autoload_prelude(name, env);
+                                const std::optional<value::Value>& callee,
+                                const std::vector<value::Value>& args) {
+  const auto arity = args.size();
+  if (!callee || callee->kind != value::Kind::Closure || !callee->closure->is_named_definition ||
+      callee->closure->is_open || fixed_stratum(*callee->closure, arity))
+    return;
+  const auto& group = *callee->closure;
+  const auto root = env->root_scope();
+  if (root->native_arity_omitted(name, arity, group)) {
+    // list.genia defines range(stop) = range(0, stop - 1, 1). A present
+    // range/3 stays outside the omitted body's execution boundary here.
+    if (name != "range" || arity != 1 ||
+        !(equality::is_exact_family_kind(args[0].kind) || args[0].kind == value::Kind::Boolean) ||
+        fixed_stratum(group, 3) || root->native_arity_omitted(name, 3, group))
+      throw value::UnsupportedError{};
+  }
+  autoload_prelude(name, env);
 }
 
 // The reference declares `map_keys(m) = map(map_item_key, map_items(m))` and
@@ -920,8 +936,11 @@ inline std::optional<value::Value> call_map_projection(const std::string& name,
                                                        const EnvPtr& root) {
   auto items = native_functions::call("map_items", args);
   if (!items) return std::nullopt;
+  const std::vector projection_args{
+      value::Value::make_native_ref(name == "map_keys" ? "map_item_key" : "map_item_value"),
+      std::move(*items)};
   auto callee = resolve_prelude_name("map", root);
-  retry_prelude_arity("map", root, callee, 2);
+  retry_prelude_arity("map", root, callee, projection_args);
   callee = root->lookup("map");
   if (!callee || callee->kind != value::Kind::Closure || !callee->closure->native_name.empty())
     throw value::UnsupportedError{};
@@ -930,9 +949,7 @@ inline std::optional<value::Value> call_map_projection(const std::string& name,
       group.is_named_definition && !group.is_open ? fixed_stratum(group, 2) : nullptr;
   if (stratum && root->is_unit_stratum("map", 2, stratum))
     return native_functions::call(name, args);
-  const auto item =
-      value::Value::make_native_ref(name == "map_keys" ? "map_item_key" : "map_item_value");
-  return invoke_closure(group, {item, *items});
+  return invoke_closure(group, projection_args);
 }
 
 // Evaluates one supported node in env. Declaration validation precedes mutation;
@@ -1102,7 +1119,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       }
       if (auto absence = propagated_none(args, callee ? &*callee : nullptr, node.name))
         return absence;
-      retry_prelude_arity(node.name, env, callee, args.size());
+      retry_prelude_arity(node.name, env, callee, args);
       if (node.name == "apply_raw" && args.size() == 2) {
         // `apply_raw(proc, args)` invokes `proc` with `args` directly
         // (genia-2026's src/genia/builtins.py `apply_raw_fn`); it is
@@ -1749,7 +1766,7 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
                                  ? callee->closure->native_name
                                  : stage.name,
                              args.size());
-    retry_prelude_arity(stage.name, env, callee, args.size());
+    retry_prelude_arity(stage.name, env, callee, args);
     if (auto result = dispatch_sheet(stage.name, args, callee ? &*callee : nullptr)) return result;
     value::Value flow_result;
     if (flow_dispatch_applies(stage.name, bound_closure) &&
@@ -1773,7 +1790,7 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
                            callee->closure->native_name.empty() ? callee->closure.get() : nullptr,
                            callee->closure->native_name, args.size());
   if (stage.kind == core_ir::Kind::Var) {
-    retry_prelude_arity(stage.name, env, callee, args.size());
+    retry_prelude_arity(stage.name, env, callee, args);
     if (auto result = dispatch_sheet(stage.name, args, &*callee)) return result;
   }
   return invoke_closure(*callee->closure, args);
