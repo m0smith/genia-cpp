@@ -19,6 +19,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -89,9 +90,9 @@ struct CaseClause {
   std::shared_ptr<core_ir::Node> guard;  // absent means unconditional pattern match
 };
 
-// A lambda or named-function value. Exactly one of `case_clauses` or
+// A lambda or named-function value. Exactly one of the case arms or
 // `params` is meaningful for a given closure (never both): a
-// case-bodied function (e.g. `map_acc`) carries `case_clauses`; an ordinary
+// case-bodied function (e.g. `map_acc`) carries case arms; an ordinary
 // named grouped definition also binds `header_names` positionally before arm
 // bindings. Explicit-open definitions bind only their arm patterns.
 // An ordinary function/lambda
@@ -99,9 +100,8 @@ struct CaseClause {
 // positional pattern per parameter and a single `body` expression.
 struct Closure {
   std::vector<pattern::Pattern>
-      params;  // one pattern per positional parameter; empty when case_clauses is used
-  std::vector<CaseClause> case_clauses;  // populated only for a case-dispatch body
-  std::shared_ptr<core_ir::Node> body;   // populated only when case_clauses is empty
+      params;  // one pattern per positional parameter; empty when case arms are used
+  std::shared_ptr<core_ir::Node> body;  // populated only when there are no case arms
   std::shared_ptr<evaluator::Environment> captured_env;
   std::string name;  // the bound name for a named function; empty for an anonymous lambda
   // Non-empty for a first-class reference to a native callable (for example
@@ -117,6 +117,10 @@ struct Closure {
   bool is_named_definition = false;
   bool is_open = false;
   std::vector<std::string> header_names;
+  // These declaration fields are mutable after publication. The writer holds
+  // the session lock before taking this lock, then a selected record's lock
+  // if it is adding a same-arity clause. Readers release before evaluating.
+  mutable std::recursive_mutex group_mutex;
   std::vector<std::shared_ptr<Closure>> overloads;
   std::optional<std::string> docstring;
   // Pattern-headed records and later records in this fixed-arity stratum.
@@ -124,10 +128,38 @@ struct Closure {
   std::vector<std::shared_ptr<Closure>> same_arity_clauses;
   int declaration_line = 0;
 
+  // Retain the published arm list after unlocking, including across extension.
+  std::shared_ptr<const std::vector<CaseClause>> case_arms() const {
+    auto lock = std::unique_lock(group_mutex);
+    return case_arms_;
+  }
+
+  // Publish a complete arm list. Allocation failure leaves the prior list intact.
+  void set_case_arms(std::vector<CaseClause> arms) {
+    auto snapshot = std::make_shared<const std::vector<CaseClause>>(std::move(arms));
+    auto lock = std::unique_lock(group_mutex);
+    case_arms_.swap(snapshot);
+  }
+
+  // Retain the additional arities for dispatch without holding the group lock.
+  std::vector<std::shared_ptr<Closure>> additional_arities() const {
+    auto lock = std::unique_lock(group_mutex);
+    return overloads;
+  }
+
+  // Retain the added records for this arity in declaration order.
+  std::vector<std::shared_ptr<Closure>> additional_clauses() const {
+    auto lock = std::unique_lock(group_mutex);
+    return same_arity_clauses;
+  }
+
   // Return this record's fixed arity without matching or running its body.
   size_t fixed_arity() const {
     return header_pattern ? header_pattern->items.size() : header_names.size();
   }
+
+ private:
+  std::shared_ptr<const std::vector<CaseClause>> case_arms_;
 };
 
 // A tagged runtime payload. The kind selects which fields callers may read.

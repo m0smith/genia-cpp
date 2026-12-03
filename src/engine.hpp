@@ -146,7 +146,7 @@ inline std::optional<RunResult> try_run(const std::string& source, bool enable_r
         const auto& group = *main->closure;
         bool has_one = group.fixed_arity() == 1;
         bool has_zero = group.fixed_arity() == 0;
-        for (const auto& overload : group.overloads) {
+        for (const auto& overload : group.additional_arities()) {
           has_one = has_one || overload->fixed_arity() == 1;
           has_zero = has_zero || overload->fixed_arity() == 0;
         }

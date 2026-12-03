@@ -29,8 +29,10 @@
 
 #include <algorithm>
 #include <memory>
+#include <mutex>
 #include <numbers>
 #include <optional>
+#include <span>
 #include <string>
 #include <unordered_set>
 #include <vector>
@@ -123,9 +125,11 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
                                                        const EnvPtr& env);
 
 template <typename Closure>
-// Resolve the fixed-arity ordinary record without running a clause.
+// Resolve the fixed-arity ordinary record without running a clause. An added
+// record is never removed, so the caller's group keeps the returned record alive.
 inline Closure* fixed_stratum(Closure& group, size_t arity) {
   if (group.fixed_arity() == arity) return &group;
+  std::lock_guard lock(group.group_mutex);
   for (const auto& overload : group.overloads) {
     if (overload->fixed_arity() == arity) return overload.get();
   }
@@ -354,7 +358,7 @@ inline bool closure_handles_with(const value::Closure& closure, size_t arity,
                                  HeaderPredicate header_handles, ParamPredicate param_handles,
                                  ArmPredicate arm_handles, bool lambda_consults_environment) {
   if (!closure.native_name.empty()) {
-    for (const auto& overload : closure.overloads) {
+    for (const auto& overload : closure.additional_arities()) {
       if (overload->fixed_arity() == arity)
         return closure_handles_with(*overload, arity, header_handles, param_handles, arm_handles,
                                     lambda_consults_environment);
@@ -370,12 +374,14 @@ inline bool closure_handles_with(const value::Closure& closure, size_t arity,
         if (param_handles(pat)) return true;
       }
     }
-    for (const auto& arm : record.case_clauses) {
-      if (record.is_open && arm.pattern.items.size() != arity) continue;
-      if (arm_handles(arm.pattern) ||
-          (record.is_open &&
-           delegates_to_none_aware(arm.result.get(), record.captured_env, consult_environment)))
-        return true;
+    if (const auto arms = record.case_arms()) {
+      for (const auto& arm : *arms) {
+        if (record.is_open && arm.pattern.items.size() != arity) continue;
+        if (arm_handles(arm.pattern) ||
+            (record.is_open &&
+             delegates_to_none_aware(arm.result.get(), record.captured_env, consult_environment)))
+          return true;
+      }
     }
     return delegates_to_none_aware(record.body.get(), record.captured_env, consult_environment);
   };
@@ -383,7 +389,7 @@ inline bool closure_handles_with(const value::Closure& closure, size_t arity,
       closure.is_named_definition && !closure.is_open ? fixed_stratum(closure, arity) : &closure;
   if (!selected) return false;
   if (record_handles(*selected)) return true;
-  for (const auto& record : selected->same_arity_clauses) {
+  for (const auto& record : selected->additional_clauses()) {
     if (record_handles(*record)) return true;
   }
   return false;
@@ -401,7 +407,7 @@ inline bool closure_handles_none(const value::Closure& closure, size_t arity) {
 // is classified from its body alone, so only the public Option-aware names count and
 // a registered native such as `display` does not make a lambda Some-aware.
 inline bool closure_handles_some(const value::Closure& closure, size_t arity) {
-  if (!closure.native_name.empty() && closure.overloads.empty())
+  if (!closure.native_name.empty() && closure.additional_arities().empty())
     return direct_native_handles_some(closure.native_name);
   return closure_handles_with(closure, arity, pattern_match::handles_some,
                               pattern_match::handles_some, pattern_match::handles_some, false);
@@ -549,14 +555,16 @@ inline std::optional<value::Value> invoke_sheet_callback(const value::Value& fn,
   if (closure.native_name.empty()) {
     if (closure.is_open) {
       std::vector<size_t> arities;
-      for (const auto& clause : closure.case_clauses)
-        arities.push_back(clause.pattern.items.size());
+      if (const auto arms = closure.case_arms()) {
+        for (const auto& clause : *arms) arities.push_back(clause.pattern.items.size());
+      }
       if (std::find(arities.begin(), arities.end(), args.size()) == arities.end())
         fixed_arity_error(closure.name, args.size(), std::move(arities));
     } else if (closure.is_named_definition) {
       if (!fixed_stratum(closure, args.size())) {
         std::vector<size_t> arities{closure.fixed_arity()};
-        for (const auto& overload : closure.overloads) arities.push_back(overload->fixed_arity());
+        for (const auto& overload : closure.additional_arities())
+          arities.push_back(overload->fixed_arity());
         fixed_arity_error(closure.name, args.size(), std::move(arities));
       }
     } else if (closure.params.size() != args.size()) {
@@ -579,7 +587,7 @@ inline std::optional<value::Value> invoke_sheet_group(const std::string& call_na
   if (args.size() == native_arity)
     return sheet::dispatch(group.native_name, call_name, args, invoke_sheet_callback);
   std::vector<size_t> arities{native_arity};
-  for (const auto& overload : group.overloads) {
+  for (const auto& overload : group.additional_arities()) {
     if (overload->fixed_arity() == args.size()) {
       auto result = invoke_closure(*overload, args);
       if (!result) throw value::UnsupportedError{};
@@ -801,6 +809,7 @@ inline bool guard_truthy(const value::Value& condition) {
 inline std::shared_ptr<const value::Closure> stratum_handle(
     const std::shared_ptr<value::Closure>& group, size_t arity) {
   if (group->fixed_arity() == arity) return group;
+  std::lock_guard lock(group->group_mutex);
   for (const auto& overload : group->overloads) {
     if (overload->fixed_arity() == arity) return overload;
   }
@@ -838,11 +847,14 @@ inline void declare_native(const cpp5_prelude::Declaration& declaration, const E
 // unit is marked loaded only at the end, so a failed load keeps the earlier
 // declarations and a later trigger reloads from the first one, as in the
 // reference. A name the unit already declared is bound in the reference, so
-// resolving it while unbound here does not load again.
+// resolving it while unbound here does not load again. The state lock covers
+// the whole attempt. Unit installation admits only declarations and bound
+// self-assignment, so loading cannot invoke user code or recursively autoload.
 inline void autoload_prelude(const std::string& name, const EnvPtr& env, bool unbound = false) {
   const auto* unit = global_env::autoload_unit(name);
   if (!unit) return;
   const auto root = env->root_scope();
+  auto state_lock = root->lock_state();
   if (root->prelude_loaded(unit->source)) return;
   if (unbound && root->unit_declared(name)) return;
   const auto program = parser::parse_program(unit->source);
@@ -854,18 +866,23 @@ inline void autoload_prelude(const std::string& name, const EnvPtr& env, bool un
   auto evaluate_through_declaration = [&]() -> const core_ir::Node* {
     for (; next != ir->end(); ++next) {
       const auto& stmt = *next;
-      if (stmt.kind == core_ir::Kind::FuncDef) {
-        const auto existing = root->lookup(stmt.name);
-        if (existing && existing->kind != value::Kind::Closure)
-          throw StatefulRuntimeError{"Cannot define function " + stmt.name + "/" +
-                                     std::to_string(stmt.header_param_names.size()) +
-                                     ": name already bound to non-function value"};
-        if (existing && !existing->closure->is_open &&
-            (!existing->closure->is_named_definition || existing->closure->name != stmt.name))
-          throw value::UnsupportedError{};
+      if (stmt.kind == core_ir::Kind::Assign && stmt.left &&
+          stmt.left->kind == core_ir::Kind::Var && stmt.name == stmt.left->name &&
+          root->lookup(stmt.name)) {
+        // Math's `pi = pi` retains the existing value, including an earlier assignment.
+        continue;
       }
+      if (stmt.kind != core_ir::Kind::FuncDef) throw value::UnsupportedError{};
+      const auto existing = root->lookup(stmt.name);
+      if (existing && existing->kind != value::Kind::Closure)
+        throw StatefulRuntimeError{"Cannot define function " + stmt.name + "/" +
+                                   std::to_string(stmt.header_param_names.size()) +
+                                   ": name already bound to non-function value"};
+      if (existing && !existing->closure->is_open &&
+          (!existing->closure->is_named_definition || existing->closure->name != stmt.name))
+        throw value::UnsupportedError{};
       if (!eval_node(stmt, root)) throw value::UnsupportedError{};
-      if (stmt.kind == core_ir::Kind::FuncDef) return &*next++;
+      return &*next++;
     }
     return nullptr;
   };
@@ -892,6 +909,9 @@ inline void autoload_prelude(const std::string& name, const EnvPtr& env, bool un
 inline std::optional<value::Value> resolve_prelude_name(const std::string& name,
                                                         const EnvPtr& env) {
   if (auto existing = env->lookup(name)) return existing;
+  if (!global_env::autoload_unit(name)) return std::nullopt;
+  auto state_lock = env->lock_state();
+  if (auto existing = env->lookup(name)) return existing;
   autoload_prelude(name, env, true);
   return env->lookup(name);
 }
@@ -905,16 +925,23 @@ inline void retry_prelude_arity(const std::string& name, const EnvPtr& env,
                                 const std::vector<value::Value>& args) {
   const auto arity = args.size();
   if (!callee || callee->kind != value::Kind::Closure || !callee->closure->is_named_definition ||
-      callee->closure->is_open || fixed_stratum(*callee->closure, arity))
+      callee->closure->is_open || !global_env::autoload_unit(name) ||
+      fixed_stratum(*callee->closure, arity))
     return;
   const auto& group = *callee->closure;
   const auto root = env->root_scope();
-  if (root->native_arity_omitted(name, arity, group)) {
+  std::optional<value::Value> current;
+  auto state_lock = root->lock_state();
+  current = env->lookup(name);
+  if (!current || current->kind != value::Kind::Closure || current->closure != callee->closure ||
+      fixed_stratum(group, arity))
+    return;
+  if (root->native_arity_omitted(name, arity, callee->closure)) {
     // list.genia defines range(stop) = range(0, stop - 1, 1). A present
     // range/3 stays outside the omitted body's execution boundary here.
     if (name != "range" || arity != 1 ||
         !(equality::is_exact_family_kind(args[0].kind) || args[0].kind == value::Kind::Boolean) ||
-        fixed_stratum(group, 3) || root->native_arity_omitted(name, 3, group))
+        fixed_stratum(group, 3) || root->native_arity_omitted(name, 3, callee->closure))
       throw value::UnsupportedError{};
   }
   autoload_prelude(name, env);
@@ -945,8 +972,8 @@ inline std::optional<value::Value> call_map_projection(const std::string& name,
   if (!callee || callee->kind != value::Kind::Closure || !callee->closure->native_name.empty())
     throw value::UnsupportedError{};
   const auto& group = *callee->closure;
-  const auto* stratum =
-      group.is_named_definition && !group.is_open ? fixed_stratum(group, 2) : nullptr;
+  const auto stratum =
+      group.is_named_definition && !group.is_open ? stratum_handle(callee->closure, 2) : nullptr;
   if (stratum && root->is_unit_stratum("map", 2, stratum))
     return native_functions::call(name, args);
   return invoke_closure(group, projection_args);
@@ -1279,21 +1306,28 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         closure->declaration_line = node.header.source_line;
       }
       if (node.is_case_body) {
-        closure->case_clauses.reserve(node.case_patterns.size());
+        std::vector<value::CaseClause> arms;
+        arms.reserve(node.case_patterns.size());
         for (size_t i = 0; i < node.case_patterns.size(); ++i) {
           value::CaseClause clause;
           clause.pattern = node.case_patterns[i];
           clause.guard = node.case_guards.empty() ? nullptr : node.case_guards[i];
           clause.result = std::make_shared<core_ir::Node>(node.case_results[i]);
-          closure->case_clauses.push_back(std::move(clause));
+          arms.push_back(std::move(clause));
         }
+        closure->set_case_arms(std::move(arms));
       } else {
         closure->params = node.params;
         closure->body = node.left;
       }
-      // Validate before installing or extending a callable. Ordinary function
-      // groups keep one shared identity so existing aliases observe new arities.
-      auto existing = env->lookup(node.name);
+      // Validate and publish together. Existing keeps a displaced runtime value
+      // alive until after both locks release. No clause runs in this section.
+      std::optional<value::Value> existing;
+      auto state_lock = env->lock_state();
+      existing = env->lookup(node.name);
+      std::unique_lock<std::recursive_mutex> group_lock;
+      if (existing && existing->kind == value::Kind::Closure)
+        group_lock = std::unique_lock(existing->closure->group_mutex);
       // A root declaration repeats one a unit made natively, as in the reference.
       if (env->is_entry_scope() && !closure->is_open &&
           (!existing ||
@@ -1332,11 +1366,16 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       }
       if (closure->is_open) {
         std::vector<value::CaseClause> candidates;
-        if (existing.has_value() && existing->kind == value::Kind::Closure &&
-            existing->closure->is_open && existing->closure->name == node.name) {
-          candidates = existing->closure->case_clauses;
+        const bool extends_open = existing && existing->kind == value::Kind::Closure &&
+                                  existing->closure->is_open &&
+                                  existing->closure->name == node.name;
+        if (extends_open) {
+          if (const auto prior = existing->closure->case_arms()) candidates = *prior;
         }
-        for (const auto& clause : closure->case_clauses) {
+        const auto supplied = closure->case_arms();
+        const auto arms = supplied ? std::span<const value::CaseClause>(*supplied)
+                                   : std::span<const value::CaseClause>{};
+        for (const auto& clause : arms) {
           const auto key = dispatch_key::clause_key(clause.pattern, clause.guard);
           for (const auto& previous : candidates) {
             if (dispatch_key::clause_key(previous.pattern, previous.guard) == key) {
@@ -1357,9 +1396,8 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
           }
           candidates.push_back(clause);
         }
-        if (existing.has_value() && existing->kind == value::Kind::Closure &&
-            existing->closure->is_open && existing->closure->name == node.name) {
-          existing->closure->case_clauses = std::move(candidates);
+        if (extends_open) {
+          existing->closure->set_case_arms(std::move(candidates));
           return existing;
         }
       } else if (existing.has_value() && existing->kind == value::Kind::Closure &&
@@ -1374,6 +1412,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         const size_t arity = closure->fixed_arity();
         auto* selected = fixed_stratum(group, arity);
         if (selected) {
+          std::lock_guard record_lock(selected->group_mutex);
           if ((pattern_header || selected->header_pattern ||
                !selected->same_arity_clauses.empty()) &&
               group.captured_env != env)
@@ -1642,7 +1681,7 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
     const auto* selected = fixed_stratum(closure, args.size());
     return selected ? invoke_closure(*selected, args, sheet_callback) : std::nullopt;
   }
-  if (closure.header_pattern || !closure.same_arity_clauses.empty()) {
+  if (closure.header_pattern) {
     // Select from the fixed stratum in declaration order. An ordinary
     // identifier header matches every argument list of the selected arity.
     auto invoke_record = [&](const value::Closure& record,
@@ -1651,23 +1690,20 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
       for (const auto& [name, bound] : bindings) child->define(name, bound);
       return eval_callable_body(*record.body, child);
     };
-    if (closure.header_pattern) {
-      auto bindings = pattern_match::match(*closure.header_pattern, args);
-      if (bindings) return invoke_record(closure, *bindings);
-      for (const auto& record : closure.same_arity_clauses) {
-        if (!record->header_pattern) return invoke_closure(*record, args, sheet_callback);
-        bindings = pattern_match::match(*record->header_pattern, args);
-        if (bindings) return invoke_record(*record, *bindings);
-      }
-      auto rendered = render::display(value::Value::make_list(args));
-      if (!rendered) return std::nullopt;
-      throw StatefulRuntimeError{"No matching case for function " + closure.name + "/" +
-                                 std::to_string(args.size()) + " with arguments " + *rendered};
+    auto bindings = pattern_match::match(*closure.header_pattern, args);
+    if (bindings) return invoke_record(closure, *bindings);
+    for (const auto& record : closure.additional_clauses()) {
+      if (!record->header_pattern) return invoke_closure(*record, args, sheet_callback);
+      bindings = pattern_match::match(*record->header_pattern, args);
+      if (bindings) return invoke_record(*record, *bindings);
     }
-    // An ordinary first record wins; evaluate its existing body below.
+    auto rendered = render::display(value::Value::make_list(args));
+    if (!rendered) return std::nullopt;
+    throw StatefulRuntimeError{"No matching case for function " + closure.name + "/" +
+                               std::to_string(args.size()) + " with arguments " + *rendered};
   }
-  if (!closure.case_clauses.empty()) {
-    for (const auto& clause : closure.case_clauses) {
+  if (const auto arms = closure.case_arms(); arms && !arms->empty()) {
+    for (const auto& clause : *arms) {
       auto bindings = pattern_match::match(clause.pattern, args);
       if (!bindings.has_value()) {
         continue;
