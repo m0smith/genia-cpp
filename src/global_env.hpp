@@ -41,8 +41,9 @@
 // justifying a new grammar feature to parse it.
 #pragma once
 
+#include <algorithm>
 #include <span>
-#include <string>
+#include <string_view>
 
 #include "cpp5_prelude.hpp"
 
@@ -55,15 +56,16 @@ struct Unit {
   std::span<const cpp5_prelude::Declaration> declarations;
 };
 
-// Find the unit registered for a trigger in one of the bounded shared source units.
-inline const Unit* autoload_unit(const std::string& name) {
-  static const Unit math{cpp5_prelude::math_source, cpp5_prelude::math_declarations};
-  static const Unit validation{cpp5_prelude::validation_source,
-                               cpp5_prelude::validation_declarations};
-  static const Unit list{cpp5_prelude::list_source, cpp5_prelude::list_declarations};
-  if (cpp5_prelude::math_triggers.contains(name)) return &math;
-  if (cpp5_prelude::validation_triggers.contains(name)) return &validation;
-  if (cpp5_prelude::list_triggers.contains(name)) return &list;
+// Find a unit by its sorted reference triggers. The tables contain only static
+// views so a callback can still use them during process teardown.
+inline const Unit* autoload_unit(std::string_view name) {
+  static constexpr Unit math{cpp5_prelude::math_source, cpp5_prelude::math_declarations};
+  static constexpr Unit validation{cpp5_prelude::validation_source,
+                                   cpp5_prelude::validation_declarations};
+  static constexpr Unit list{cpp5_prelude::list_source, cpp5_prelude::list_declarations};
+  if (std::ranges::binary_search(cpp5_prelude::math_triggers, name)) return &math;
+  if (std::ranges::binary_search(cpp5_prelude::validation_triggers, name)) return &validation;
+  if (std::ranges::binary_search(cpp5_prelude::list_triggers, name)) return &list;
   return nullptr;
 }
 

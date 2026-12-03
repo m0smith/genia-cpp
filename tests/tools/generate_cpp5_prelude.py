@@ -112,7 +112,6 @@ def main() -> None:
 #include <array>
 #include <cstddef>
 #include <string_view>
-#include <unordered_set>
 
 namespace genia::cpp5_prelude {
 
@@ -146,10 +145,10 @@ struct Declaration {
             print(f"    {{{json.dumps(name)}, {arity}, {str(variadic).lower()}, "
                   f"{str(sourced).lower()}}},")
         print("}};")
-        print(f'inline const std::unordered_set<std::string_view> {unit}_triggers = {{')
+        print(f'inline constexpr std::array<std::string_view, {len(names)}> {unit}_triggers = {{')
         print("    " + ", ".join(json.dumps(name) for name in names) + "};\n")
     print("// Runtime ownership under the C++ host's existing contract pin.")
-    print("inline const std::unordered_set<std::string_view> runtime_owned = {")
+    print(f"inline constexpr std::array<std::string_view, {len(pinned)}> runtime_owned = {{")
     for name in pinned:
         print("    " + json.dumps(name) + ",")
     print("};")

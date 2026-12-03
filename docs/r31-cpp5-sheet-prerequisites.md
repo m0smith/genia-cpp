@@ -79,8 +79,9 @@ promotion, provider synchronization and the corresponding parity evidence.
   load installs its declarations in order under the session lock, so another
   thread sees the completed load or the retained prefix after failure. Group
   readers retain dispatch records while calls run outside the lock. Replacing
-  a binding releases the displaced runtime value after unlocking. These are
-  host implementation rules. Cell callback scheduling remains host-defined.
+  a binding releases the displaced runtime value after unlocking. Generated
+  prelude names use constant storage so workers can read them during process
+  shutdown. Cell callback scheduling remains host-defined.
 - A Cell callback may hold the last reference to the environment that binds
   its cell. The worker releases retired work at one point, outside every lock.
   If that release destroys the cell, the destructor detaches the worker, which

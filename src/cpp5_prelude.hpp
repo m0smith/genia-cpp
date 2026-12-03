@@ -6,7 +6,6 @@
 #include <array>
 #include <cstddef>
 #include <string_view>
-#include <unordered_set>
 
 namespace genia::cpp5_prelude {
 
@@ -61,8 +60,8 @@ inline constexpr std::array<Declaration, 11> math_declarations{{
     {"sum_reduce", 3, false, true},
     {"sum", 1, false, true},
 }};
-inline const std::unordered_set<std::string_view> math_triggers = {"abs", "dec", "inc", "max",
-                                                                   "min", "mod", "sum"};
+inline constexpr std::array<std::string_view, 7> math_triggers = {"abs", "dec", "inc", "max",
+                                                                  "min", "mod", "sum"};
 
 inline constexpr char validation_source[] =
     R"GENIA(validate_required(field, record) = _validate_required(field, record)
@@ -102,7 +101,7 @@ inline constexpr std::array<Declaration, 11> validation_declarations{{
     {"diagnostic_field", 1, false, true},
     {"validate_field", 4, false, true},
 }};
-inline const std::unordered_set<std::string_view> validation_triggers = {
+inline constexpr std::array<std::string_view, 9> validation_triggers = {
     "diagnostic_error",   "diagnostic_field", "diagnostic_reason",
     "diagnostic_skipped", "validate_each",    "validate_field",
     "validate_optional",  "validate_record",  "validate_required"};
@@ -140,13 +139,13 @@ inline constexpr std::array<Declaration, 34> list_declarations{{
     {"range", 1, false, false},      {"range", 2, false, false},
     {"range", 3, false, false},      {"range_acc", 4, false, false},
 }};
-inline const std::unordered_set<std::string_view> list_triggers = {
+inline constexpr std::array<std::string_view, 22> list_triggers = {
     "any?",      "append", "count",  "drop",   "empty?",  "filter", "find_opt", "first",
     "first_opt", "head",   "last",   "length", "list",    "map",    "nil?",     "nth",
     "nth_opt",   "range",  "reduce", "rest",   "reverse", "take"};
 
 // Runtime ownership under the C++ host's existing contract pin.
-inline const std::unordered_set<std::string_view> runtime_owned = {
+inline constexpr std::array<std::string_view, 573> runtime_owned = {
     "Format",
     "__r18_conformance_test_only_nan",
     "_absence_context",

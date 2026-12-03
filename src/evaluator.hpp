@@ -34,6 +34,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <vector>
 
@@ -925,8 +926,8 @@ inline void retry_prelude_arity(const std::string& name, const EnvPtr& env,
                                 const std::vector<value::Value>& args) {
   const auto arity = args.size();
   if (!callee || callee->kind != value::Kind::Closure || !callee->closure->is_named_definition ||
-      callee->closure->is_open || !global_env::autoload_unit(name) ||
-      fixed_stratum(*callee->closure, arity))
+      callee->closure->is_open || fixed_stratum(*callee->closure, arity) ||
+      !global_env::autoload_unit(name))
     return;
   const auto& group = *callee->closure;
   const auto root = env->root_scope();
@@ -1269,7 +1270,8 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
     // Local explicit-open groups instead flatten arms and validate R20 keys.
     // Both retain captured environments; validation precedes group mutation.
     case core_ir::Kind::ClosedFuncDef:
-      if (env->is_entry_scope() && cpp5_prelude::runtime_owned.contains(node.name)) {
+      if (env->is_entry_scope() &&
+          std::ranges::binary_search(cpp5_prelude::runtime_owned, std::string_view(node.name))) {
         throw StatefulRuntimeError{"Cannot declare immutable binding " + node.name +
                                    ": name is reserved by the runtime"};
       }
