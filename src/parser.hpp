@@ -1507,88 +1507,52 @@ class Parser {
 
   // ---- Expressions -----------------------------------------------
 
-  std::optional<ast::Node> parse_pipeline_expr() {
-    auto left = parse_expr();
-    if (!left.has_value()) {
-      return std::nullopt;
+  // The supported subset uses the reference precedence table. A zero
+  // binding power ends the expression without consuming a delimiter.
+  static int infix_precedence(TokenKind kind) {
+    switch (kind) {
+      case TokenKind::PipeFwd:
+        return 5;
+      case TokenKind::And:
+        return 20;
+      case TokenKind::EqEq:
+      case TokenKind::NotEq:
+        return 30;
+      case TokenKind::Lt:
+      case TokenKind::Le:
+      case TokenKind::Gt:
+      case TokenKind::Ge:
+        return 40;
+      case TokenKind::Plus:
+      case TokenKind::Minus:
+        return 50;
+      case TokenKind::Star:
+      case TokenKind::Slash:
+      case TokenKind::Percent:
+        return 60;
+      default:
+        return 0;
     }
-    ast::Node result = std::move(*left);
-    while (peek().kind == TokenKind::PipeFwd) {
-      advance();
-      auto right = parse_expr();
-      if (!right.has_value()) {
-        return std::nullopt;
-      }
-      result = ast::Node::binary("|>", std::move(result), std::move(*right));
-    }
-    return result;
   }
 
-  // Conjunction binds more tightly than a pipeline and less tightly than
-  // equality. A chain associates left to right, like the reference parser.
-  std::optional<ast::Node> parse_expr() {
-    auto lhs = parse_equality();
+  // Parse the expression grammar that includes a low-precedence pipeline.
+  std::optional<ast::Node> parse_pipeline_expr() { return parse_expr(5); }
+
+  // Parse tighter right operands with one precedence routine, retaining the
+  // parser's factor depth budget without stacking a frame for each tier at
+  // every nesting level. Equal precedence associates left to right.
+  // The default boundary keeps pipelines out of the older restricted contexts.
+  std::optional<ast::Node> parse_expr(int minimum_precedence = 20) {
+    auto lhs = parse_factor_checked();
     if (!lhs) return std::nullopt;
-    ast::Node result = std::move(*lhs);
-    while (peek().kind == TokenKind::And) {
-      advance();
-      auto rhs = parse_equality();
+    while (true) {
+      const int precedence = infix_precedence(peek().kind);
+      if (precedence < minimum_precedence) return lhs;
+      const std::string op = advance().text;
+      auto rhs = parse_expr(precedence + 1);
       if (!rhs) return std::nullopt;
-      result = ast::Node::binary("&&", std::move(result), std::move(*rhs));
+      lhs = ast::Node::binary(op, std::move(*lhs), std::move(*rhs));
     }
-    return result;
-  }
-
-  std::optional<ast::Node> parse_equality() {
-    auto lhs = parse_comparison();
-    if (!lhs.has_value()) {
-      return std::nullopt;
-    }
-    ast::Node result = std::move(*lhs);
-    while (peek().kind == TokenKind::EqEq || peek().kind == TokenKind::NotEq) {
-      const std::string op = advance().text;
-      auto rhs = parse_comparison();
-      if (!rhs.has_value()) {
-        return std::nullopt;
-      }
-      result = ast::Node::binary(op, std::move(result), std::move(*rhs));
-    }
-    return result;
-  }
-
-  std::optional<ast::Node> parse_comparison() {
-    auto lhs = parse_additive();
-    if (!lhs.has_value()) {
-      return std::nullopt;
-    }
-    ast::Node result = std::move(*lhs);
-    while (peek().kind == TokenKind::Lt || peek().kind == TokenKind::Le ||
-           peek().kind == TokenKind::Gt || peek().kind == TokenKind::Ge) {
-      const std::string op = advance().text;
-      auto rhs = parse_additive();
-      if (!rhs.has_value()) {
-        return std::nullopt;
-      }
-      result = ast::Node::binary(op, std::move(result), std::move(*rhs));
-    }
-    return result;
-  }
-
-  std::optional<ast::Node> parse_additive() {
-    auto lhs = parse_term();
-    if (!lhs.has_value()) {
-      return std::nullopt;
-    }
-    ast::Node result = std::move(*lhs);
-    while (peek().kind == TokenKind::Plus || peek().kind == TokenKind::Minus) {
-      const std::string op = advance().text;
-      auto rhs = parse_term();
-      if (!rhs.has_value()) {
-        return std::nullopt;
-      }
-      result = ast::Node::binary(op, std::move(result), std::move(*rhs));
-    }
-    return result;
   }
 
   // Parse one postfix call on a parenthesized lambda. Refuse other
@@ -1608,24 +1572,6 @@ class Parser {
       return call;
     }
     return factor;
-  }
-
-  std::optional<ast::Node> parse_term() {
-    auto lhs = parse_factor_checked();
-    if (!lhs.has_value()) {
-      return std::nullopt;
-    }
-    ast::Node result = std::move(*lhs);
-    while (peek().kind == TokenKind::Star || peek().kind == TokenKind::Slash ||
-           peek().kind == TokenKind::Percent) {
-      const std::string op = advance().text;
-      auto rhs = parse_factor_checked();
-      if (!rhs.has_value()) {
-        return std::nullopt;
-      }
-      result = ast::Node::binary(op, std::move(result), std::move(*rhs));
-    }
-    return result;
   }
 
   // Parses a comma-separated sequence of call-argument expressions
