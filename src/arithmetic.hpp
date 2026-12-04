@@ -199,7 +199,7 @@ struct DivisionByZeroError {
 
 // Apply R22 section 7 to two exact-family operands. Throw DivisionByZeroError
 // for a zero divisor without entering any quotient construction.
-inline value::Value exact_divide(const value::Value& a, const value::Value& b) {
+inline std::optional<value::Value> exact_divide(const value::Value& a, const value::Value& b) {
   const auto [n1, d1] = equality::exact_family_numerator_denominator(a);
   const auto [n2, d2] = equality::exact_family_numerator_denominator(b);
   if (n2.is_zero()) throw DivisionByZeroError{};

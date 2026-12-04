@@ -107,6 +107,7 @@ enum class Op : std::uint8_t {
   And
 };
 
+// Return the portable token spelling for a supported operator without allocation.
 inline const char* op_token_name(Op op) {
   switch (op) {
     case Op::Plus:
