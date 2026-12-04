@@ -31,9 +31,9 @@ the bare-`stdin` hint), `keep_some expected a flow`, `_seq_type_error`, string
 
 ## Not claimed / still unsupported
 
-- **Parser gap:** a pipeline inside call arguments (`print(x |> f)`) is not parsed by
-  the C++ host and is reported `unsupported`. It is a grammar gap, not a Flow gap;
-  the affected shared case is written with assignments instead.
+- A pipeline inside a call argument (`print(x |> f)`) was unsupported at
+  E27-5. R31 CPP-7 resolved this parser gap.
+  [CPP-7 evidence](r31-cpp7-relational-sheets.md)
 - `tee`/`merge`/`zip`, `rules`/`refine`/`step_*`, `rand_flow`, list-form `scan`,
   `reduce` with an Option accumulator (needs the `none` literal), and Flow display.
 - Python-host-heavy cross-release cases stay unsupported: `r10/r11/r13/r15-cross-

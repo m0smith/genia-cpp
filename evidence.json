@@ -1,5 +1,5 @@
 {
-  "applicable_cases": 1197,
+  "applicable_cases": 1237,
   "capabilities": {
     "allowlisted_host_interop": "unsupported",
     "ast_lowering": "supported",
@@ -37,6 +37,7 @@
     "resource_io": "unsupported",
     "retrieval_deterministic_fixture": "unsupported",
     "shared_spec_runner": "partial",
+    "sheet_relational": "supported",
     "sheet_values": "supported",
     "shell_stage": "unsupported"
   },
@@ -47,19 +48,19 @@
     "cli"
   ],
   "contract_revision": {
-    "checkout": "8ad371551b0de2ada39bf39266066e918b966200",
+    "checkout": "974e2dc6f6e03654b7fb31be96182fc2cad528c7",
     "classification": "current",
-    "declared": "8ad371551b0de2ada39bf39266066e918b966200"
+    "declared": "974e2dc6f6e03654b7fb31be96182fc2cad528c7"
   },
   "counts": {
     "crash": 0,
     "fail": 0,
     "invalid": 0,
-    "pass": 450,
+    "pass": 493,
     "protocol_error": 0,
     "timeout": 0,
-    "unsupported": 747
+    "unsupported": 744
   },
   "protocol_version": "1",
-  "total_cases": 1197
+  "total_cases": 1237
 }

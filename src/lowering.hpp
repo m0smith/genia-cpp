@@ -14,6 +14,8 @@
 
 namespace genia::lowering {
 
+// Map a recognized AST operator spelling to its portable IR token. Unknown
+// spellings remain unsupported and return nullopt.
 inline std::optional<core_ir::Op> lower_op(const std::string& symbol) {
   if (symbol == "+") return core_ir::Op::Plus;
   if (symbol == "-") return core_ir::Op::Minus;
@@ -26,6 +28,7 @@ inline std::optional<core_ir::Op> lower_op(const std::string& symbol) {
   if (symbol == "<=") return core_ir::Op::Le;
   if (symbol == ">") return core_ir::Op::Gt;
   if (symbol == ">=") return core_ir::Op::Ge;
+  if (symbol == "&&") return core_ir::Op::And;
   return std::nullopt;
 }
 

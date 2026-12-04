@@ -1,0 +1,211 @@
+{
+  "pipeline_argument": {
+    "source": "f(x) = x\ng(x) = x + 1\nf(1 |> g)",
+    "cpp_baseline": {
+      "parse": {
+        "status": "unsupported"
+      },
+      "lower": {
+        "status": "unsupported"
+      },
+      "eval": {
+        "status": "unsupported",
+        "result": null
+      }
+    },
+    "cpp_attempt": {
+      "parse": {
+        "status": "unsupported"
+      },
+      "lower": {
+        "status": "unsupported"
+      },
+      "eval": {
+        "status": "unsupported",
+        "result": null
+      }
+    }
+  },
+  "pipeline_argument_control": {
+    "source": "f(x) = x\ng(x) = x + 1\ny = 1 |> g\nf(y)",
+    "cpp_baseline": {
+      "parse": {
+        "status": "ok"
+      },
+      "lower": {
+        "status": "ok"
+      },
+      "eval": {
+        "status": "ok",
+        "result": {
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "2\n"
+        }
+      }
+    },
+    "cpp_attempt": {
+      "parse": {
+        "status": "ok"
+      },
+      "lower": {
+        "status": "ok"
+      },
+      "eval": {
+        "status": "ok",
+        "result": {
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "2\n"
+        }
+      }
+    }
+  },
+  "boolean_conjunction": {
+    "source": "true && false",
+    "cpp_baseline": {
+      "parse": {
+        "status": "unsupported"
+      },
+      "lower": {
+        "status": "unsupported"
+      },
+      "eval": {
+        "status": "unsupported",
+        "result": null
+      }
+    },
+    "cpp_attempt": {
+      "parse": {
+        "status": "unsupported"
+      },
+      "lower": {
+        "status": "unsupported"
+      },
+      "eval": {
+        "status": "unsupported",
+        "result": null
+      }
+    }
+  },
+  "exact_division_by_zero": {
+    "source": "1 / 0",
+    "cpp_baseline": {
+      "parse": {
+        "status": "ok"
+      },
+      "lower": {
+        "status": "ok"
+      },
+      "eval": {
+        "status": "unsupported",
+        "result": null
+      }
+    },
+    "cpp_attempt": {
+      "parse": {
+        "status": "ok"
+      },
+      "lower": {
+        "status": "ok"
+      },
+      "eval": {
+        "status": "unsupported",
+        "result": null
+      }
+    }
+  },
+  "raw_callback_undefined_name_control": {
+    "source": "sort_rows((a, b) -> missing_name, sheet([[\"x\", [1, 2]]]))",
+    "cpp_baseline": {
+      "parse": {
+        "status": "ok"
+      },
+      "lower": {
+        "status": "ok"
+      },
+      "eval": {
+        "status": "unsupported",
+        "result": null
+      }
+    },
+    "cpp_attempt": {
+      "parse": {
+        "status": "ok"
+      },
+      "lower": {
+        "status": "ok"
+      },
+      "eval": {
+        "status": "ok",
+        "result": {
+          "exit_code": 1,
+          "stderr": "Error: Undefined name: missing_name\n",
+          "stdout": ""
+        }
+      }
+    }
+  },
+  "stable_ties_without_nested_pipeline_control": {
+    "source": "s = sheet([[\"id\", [2, 1, 3, 2, 1, 3]], [\"label\", [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"]]])\nbefore = (a, b) -> row_get(a, \"id\") < row_get(b, \"id\")\nt = s |> sort_rows(before)\n[column(\"label\", t), column(\"label\", s)]",
+    "cpp_baseline": {
+      "parse": {
+        "status": "ok"
+      },
+      "lower": {
+        "status": "ok"
+      },
+      "eval": {
+        "status": "unsupported",
+        "result": null
+      }
+    },
+    "cpp_attempt": {
+      "parse": {
+        "status": "ok"
+      },
+      "lower": {
+        "status": "ok"
+      },
+      "eval": {
+        "status": "ok",
+        "result": {
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "[[\"b\", \"e\", \"a\", \"d\", \"c\", \"f\"], [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"]]\n"
+        }
+      }
+    }
+  },
+  "raw_outcomes_without_conjunction_control": {
+    "source": "s = sheet([[\"v\", [some(8), none(\"missing\"), err(\"bad\")]]])\nbefore = (a, b) -> none?(row_get(a, \"v\"))\n[column(\"v\", sort_rows(before, s)), column(\"v\", s)]",
+    "cpp_baseline": {
+      "parse": {
+        "status": "ok"
+      },
+      "lower": {
+        "status": "unsupported"
+      },
+      "eval": {
+        "status": "unsupported",
+        "result": null
+      }
+    },
+    "cpp_attempt": {
+      "parse": {
+        "status": "ok"
+      },
+      "lower": {
+        "status": "unsupported"
+      },
+      "eval": {
+        "status": "ok",
+        "result": {
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "[[none(\"missing\"), some(8), err(\"bad\")], [some(8), none(\"missing\"), err(\"bad\")]]\n"
+        }
+      }
+    }
+  }
+}
