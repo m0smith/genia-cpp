@@ -1,5 +1,6 @@
 // Exercise the R31 relational Sheet boundary through native callbacks and the adapter.
 #include <algorithm>
+#include <functional>
 #include <iostream>
 #include <limits>
 #include <set>
@@ -35,13 +36,12 @@ Value one_column(std::string name, std::vector<Value> cells) {
 }
 
 // Exercise the selected fixed-arity Sheet native with an injectable raw invoker.
-Value call(std::string_view name, const std::vector<Value>& args, const Invoke& invoke = {}) {
+Value call(std::string_view name, const std::vector<Value>& args, const Invoke& invoke = Invoke{}) {
   return genia::sheet::dispatch(name, name, args, invoke);
 }
 
 // Run a check without letting one native failure skip subsequent observations.
-template <typename Test>
-bool native_check(std::string_view description, Test&& test) {
+bool native_check(std::string_view description, const std::function<bool()>& test) {
   try {
     return check(test(), description);
   } catch (const FlowError& error) {
@@ -54,7 +54,7 @@ bool native_check(std::string_view description, Test&& test) {
 
 // Verify exact diagnostics and the mark that survives an enclosing pipeline.
 bool marked_error(std::string_view name, const std::vector<Value>& args, std::string_view message,
-                  const Invoke& invoke = {}) {
+                  const Invoke& invoke = Invoke{}) {
   try {
     (void)call(name, args, invoke);
   } catch (const FlowError& error) {
