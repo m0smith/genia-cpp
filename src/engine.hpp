@@ -182,6 +182,8 @@ inline std::optional<RunResult> try_run(const std::string& source, bool enable_r
     return std::nullopt;
   } catch (const float64::MagnitudeOverflowError&) {
     return error_result("float64: exact magnitude exceeds the largest finite binary64 value");
+  } catch (const arithmetic::DivisionByZeroError&) {
+    return error_result(arithmetic::DivisionByZeroError::message);
   } catch (const float64::DivisionByZeroError&) {
     return error_result("float64 division by zero");
   } catch (const float64::RemainderByZeroError&) {
@@ -243,6 +245,9 @@ inline std::optional<RunResult> try_repl(const std::string& input) {
     } catch (const float64::MagnitudeOverflowError&) {
       output.stderr_text +=
           "Error: float64: exact magnitude exceeds the largest finite binary64 value\n";
+    } catch (const arithmetic::DivisionByZeroError&) {
+      output.stderr_text +=
+          std::string("Error: ") + arithmetic::DivisionByZeroError::message + "\n";
     } catch (const float64::DivisionByZeroError&) {
       output.stderr_text += "Error: float64 division by zero\n";
     } catch (const float64::RemainderByZeroError&) {

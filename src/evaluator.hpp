@@ -1479,6 +1479,10 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
               value::FlowError{
                   "float64: exact magnitude exceeds the largest finite binary64 value"},
               stage_index, stage, *stage_value);
+        } catch (const arithmetic::DivisionByZeroError&) {
+          throw wrap_pipeline_stage_error(
+              value::FlowError{arithmetic::DivisionByZeroError::message}, stage_index, stage,
+              *stage_value);
         } catch (const float64::DivisionByZeroError&) {
           throw wrap_pipeline_stage_error(value::FlowError{"float64 division by zero"}, stage_index,
                                           stage, *stage_value);
@@ -1639,7 +1643,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
           // arithmetic::exact_divide implements R22 section 7's full
           // table (Integer-or-Rational for Integer/Integer, Decimal
           // when the quotient terminates in base 10, Rational
-          // otherwise); std::nullopt only for division by exact zero.
+          // otherwise). Exact zero raises a normalized numeric diagnostic.
           return arithmetic::exact_divide(*lhs, *rhs);
         case core_ir::Op::Percent:
           return arithmetic::exact_floor_remainder(*lhs, *rhs);

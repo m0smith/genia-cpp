@@ -66,7 +66,9 @@ target_include_directories(genia-adapter-tests PRIVATE
 add_test(NAME genia-adapter-tests
          COMMAND genia-adapter-tests
                  "~run: map_get on a legal key with no matching entry is unsupported*"
-                 "~run: a lambda called with the wrong arity is unsupported*")
+                 "~run: a lambda called with the wrong arity is unsupported*"
+                 "~run: division by zero is unsupported*"
+                 "~run: exact division/remainder by zero is unsupported*")
 # The excluded case must keep failing: it stays visible and proves F-2 changed that behavior.
 add_test(NAME genia-cpp3-superseded-map-get-miss
          COMMAND genia-adapter-tests
@@ -79,6 +81,14 @@ add_test(NAME genia-cpp5-superseded-lambda-arity
          COMMAND genia-adapter-tests
                  "run: a lambda called with the wrong arity is unsupported*")
 set_tests_properties(genia-cpp5-superseded-lambda-arity PROPERTIES WILL_FAIL TRUE)
+
+# Keep the superseded exact-division assertions visible without modifying
+# the documented Catch2 baseline. The CPP-7 suite checks the new diagnostic.
+add_test(NAME genia-cpp7-superseded-zero-division
+         COMMAND genia-adapter-tests
+                 "run: division by zero is unsupported*"
+                 "run: exact division/remainder by zero is unsupported*")
+set_tests_properties(genia-cpp7-superseded-zero-division PROPERTIES WILL_FAIL TRUE)
 
 # --- Plain header-name-capture checks (R20 contract section 3.3). Not Catch2:
 # the pinned documentation checker cannot parse TEST_CASE macros. ---
