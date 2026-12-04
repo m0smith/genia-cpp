@@ -84,11 +84,12 @@ set_tests_properties(genia-cpp5-superseded-lambda-arity PROPERTIES WILL_FAIL TRU
 
 # Keep the superseded exact-division assertions visible without modifying
 # the documented Catch2 baseline. The CPP-7 suite checks the new diagnostic.
-add_test(NAME genia-cpp7-superseded-zero-division
-         COMMAND genia-adapter-tests
-                 "run: division by zero is unsupported*"
-                 "run: exact division/remainder by zero is unsupported*")
-set_tests_properties(genia-cpp7-superseded-zero-division PROPERTIES WILL_FAIL TRUE)
+add_test(NAME genia-cpp7-superseded-integer-zero-division
+         COMMAND genia-adapter-tests "run: division by zero is unsupported*")
+add_test(NAME genia-cpp7-superseded-exact-zero-division
+         COMMAND genia-adapter-tests "run: exact division/remainder by zero is unsupported*")
+set_tests_properties(genia-cpp7-superseded-integer-zero-division
+                     genia-cpp7-superseded-exact-zero-division PROPERTIES WILL_FAIL TRUE)
 
 # --- Plain header-name-capture checks (R20 contract section 3.3). Not Catch2:
 # the pinned documentation checker cannot parse TEST_CASE macros. ---
