@@ -162,3 +162,8 @@ add_executable(genia-relational-sheet-check tests/check_relational_sheet.cpp)
 target_include_directories(genia-relational-sheet-check PRIVATE third_party/nlohmann_json)
 add_test(NAME genia-relational-sheet-check COMMAND genia-relational-sheet-check)
 set_tests_properties(genia-relational-sheet-check PROPERTIES TIMEOUT 30)
+
+# CPP-7 prerequisite regressions exercise real source and the diagnostic boundary.
+add_executable(genia-cpp7-prerequisite-check tests/check_cpp7_prerequisites.cpp)
+target_include_directories(genia-cpp7-prerequisite-check PRIVATE third_party/nlohmann_json)
+add_test(NAME genia-cpp7-pipeline-argument COMMAND genia-cpp7-prerequisite-check pipeline)
