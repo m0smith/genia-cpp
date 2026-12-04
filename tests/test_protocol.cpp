@@ -41,14 +41,14 @@ static const auto capabilities_response = [] {
   CHECK(result["protocol_version"] == "1");
   CHECK(result["contract_revision"].get<std::string>().size() > 0);
 
-  // R31 CPP-6 (genia-2026 #1330): the 46 original Sheet cases pass through
-  // normal capability selection, so sheet_values is declared supported. The
-  // pinned manifest does not define sheet_relational, so it is never named
-  // here before its own re-pin and implementation (CPP-7).
+  // CPP-7 promotes the relational capability alongside its Sheet-values
+  // prerequisite. The shared runner still checks every tagged case.
   const json& capabilities = result["capabilities"];
-  REQUIRE(capabilities.contains("sheet_values"));
-  CHECK(capabilities["sheet_values"] == "supported");
-  CHECK_FALSE(capabilities.contains("sheet_relational"));
+  CHECK(capabilities.value("sheet_values", "") == "supported");
+  REQUIRE(capabilities.contains("sheet_relational"));
+  CHECK(capabilities["sheet_relational"] == "supported");
+  CHECK((capabilities["sheet_relational"] != "supported" ||
+         capabilities.value("sheet_values", "") == "supported"));
   CHECK(capabilities.size() == genia::protocol::known_capabilities().size());
 
   // As of E24-2, exactly the overridden capabilities are

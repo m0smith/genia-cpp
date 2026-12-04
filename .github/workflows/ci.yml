@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: m0smith/genia-2026
-          ref: 8ad371551b0de2ada39bf39266066e918b966200
+          ref: 974e2dc6f6e03654b7fb31be96182fc2cad528c7
           path: genia-2026
 
       - name: Set up Python 3.14

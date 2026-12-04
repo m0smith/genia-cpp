@@ -164,18 +164,26 @@ tracked separately. See [CPP-5 scope and evidence](docs/r31-cpp5-sheet-prerequis
 `sheet_values` is declared `supported`. At the pinned revision, all 46
 shared cases that require it (44 `[sheet_values]` and 2
 `[flow_phase_1, sheet_values]`) pass through normal capability selection.
-CPP-6 changed no evaluator, prelude or native behavior. `sheet_relational`
-is not in the pinned manifest and is not declared, so `sort_rows` and
-`inner_join` stay outside this host until CPP-7. See
-[CPP-6 scope and evidence](docs/r31-cpp6-sheet-capability.md).
+CPP-6 was a capability-only change.
+[CPP-6 scope and evidence](docs/r31-cpp6-sheet-capability.md)
+
+## R31 CPP-7 relational Sheets
+
+`sort_rows/2` stably orders rows through raw Boolean comparisons.
+`inner_join/4` uses the existing exact Map-key relation and retains every
+match in left-then-right order. Both return immutable Sheets with the
+original cell values. The adapter declares both Sheet capabilities
+supported for the 46 original and 40 relational shared cases. The
+protected-key evidence remains on the Python host under F6.
+[CPP-7 scope and evidence](docs/r31-cpp7-relational-sheets.md)
 
 ## Pinned contract
 
 | | |
 |---|---|
-| `genia-2026` contract revision | [`8ad371551b0de2ada39bf39266066e918b966200`](https://github.com/m0smith/genia-2026/commit/8ad371551b0de2ada39bf39266066e918b966200) |
+| `genia-2026` contract revision | [`974e2dc6f6e03654b7fb31be96182fc2cad528c7`](https://github.com/m0smith/genia-2026/commit/974e2dc6f6e03654b7fb31be96182fc2cad528c7) |
 | E16-1 adapter-protocol version | `1` |
-| Represents | R31 X Part B ordinary-call none propagation (genia-2026 #1347), CPP-2 Symbol support, CPP-3 runtime prerequisites, CPP-4 Sheet core, CPP-5 Sheet prerequisites and the CPP-6 `sheet_values` declaration (genia-2026 #1330). Of 1,197 shared cases, 450 pass and 747 are unsupported, with zero failures. See [X Part B scope and evidence](docs/r31-xb-none-propagation.md), [CPP-3](docs/r31-cpp3-primitives.md) and [CPP-6](docs/r31-cpp6-sheet-capability.md). The earlier [CPP-1 re-pin](docs/r31-cpp1-repin.md) established explicit `sheet_values` non-support. |
+| Represents | R31 X Part B ordinary-call none propagation (genia-2026 #1347), CPP-2 Symbol support, CPP-3 runtime prerequisites, CPP-4 Sheet core, CPP-5 Sheet prerequisites the CPP-6 `sheet_values` declaration (#1330) and CPP-7 `sheet_relational` (#1346). Of 1,237 shared cases, 493 pass and 744 are unsupported, with zero failures. See [X Part B scope and evidence](docs/r31-xb-none-propagation.md), [CPP-3](docs/r31-cpp3-primitives.md) and [CPP-6](docs/r31-cpp6-sheet-capability.md). The earlier [CPP-1 re-pin](docs/r31-cpp1-repin.md) established explicit `sheet_values` non-support. |
 
 This is a **pinned-conformance declaration** in the sense E16-4 defines it
 (`genia-2026`'s `tools/spec_runner/revision.py`): this repository's
@@ -252,10 +260,9 @@ terminates in base 10, Rational otherwise -- `1.0 / 2 == 0.5` but
 `1.0 / 3 == rational(1, 3)`); `%` follows the same section-6 promotion
 rule as `+`/`-`/`*` (before Rational denominator-one collapse), per
 section 8's `q = floor(left / right); left % right = left - q * right`.
-Division/remainder by exact zero remains honestly `unsupported`
-(deterministic numeric misuse this slice has no diagnostic-worthy error
-path for yet), matching every other zero-divisor convention already
-established. **Increment 4** adds R22 section 10.1's ordered comparison
+CPP-7 reports exact division by zero as a numeric runtime error. Exact
+remainder by zero and a zero denominator passed to `rational/2` remain
+outside the supported diagnostic boundary. **Increment 4** adds R22 section 10.1's ordered comparison
 operators (`<`, `<=`, `>`, `>=`) for the exact family, reusing
 `exact_family_equal`'s numerator/denominator cross-multiplication
 technique for ordering (`equality.hpp`'s new `exact_family_compare`) --
@@ -593,9 +600,9 @@ git clone https://github.com/m0smith/genia-cpp
 cmake -S genia-cpp -B genia-cpp-build -DCMAKE_BUILD_TYPE=Release
 cmake --build genia-cpp-build --target genia-adapter
 cd genia-2026
-git checkout --detach 8ad371551b0de2ada39bf39266066e918b966200
+git checkout --detach 974e2dc6f6e03654b7fb31be96182fc2cad528c7
 uv run python -m tools.spec_runner --host ../genia-cpp-build/genia-adapter --evidence evidence.json
-# total=1197 passed=450 failed=0 unsupported=747 protocol_error=0 crash=0 timeout=0 invalid=0
+# total=1237 passed=493 failed=0 unsupported=744 protocol_error=0 crash=0 timeout=0 invalid=0
 ```
 
 Formatting/lint (matching the R24 dependency/toolchain policy):
