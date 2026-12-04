@@ -183,7 +183,7 @@ protected-key evidence remains on the Python host under F6.
 |---|---|
 | `genia-2026` contract revision | [`974e2dc6f6e03654b7fb31be96182fc2cad528c7`](https://github.com/m0smith/genia-2026/commit/974e2dc6f6e03654b7fb31be96182fc2cad528c7) |
 | E16-1 adapter-protocol version | `1` |
-| Represents | R31 X Part B ordinary-call none propagation (genia-2026 #1347), CPP-2 Symbol support, CPP-3 runtime prerequisites, CPP-4 Sheet core, CPP-5 Sheet prerequisites the CPP-6 `sheet_values` declaration (#1330) and CPP-7 `sheet_relational` (#1346). Of 1,237 shared cases, 493 pass and 744 are unsupported, with zero failures. See [X Part B scope and evidence](docs/r31-xb-none-propagation.md), [CPP-3](docs/r31-cpp3-primitives.md) and [CPP-6](docs/r31-cpp6-sheet-capability.md). The earlier [CPP-1 re-pin](docs/r31-cpp1-repin.md) established explicit `sheet_values` non-support. |
+| Represents | R31 X Part B ordinary-call none propagation (genia-2026 #1347), CPP-2 Symbol support, CPP-3 runtime prerequisites, CPP-4 Sheet core, CPP-5 Sheet prerequisites, the CPP-6 `sheet_values` declaration (#1330) and CPP-7 `sheet_relational` (#1346). Of 1,237 shared cases, 493 pass and 744 are unsupported, with zero failures. See [X Part B scope and evidence](docs/r31-xb-none-propagation.md), [CPP-3](docs/r31-cpp3-primitives.md) and [CPP-6](docs/r31-cpp6-sheet-capability.md). The earlier [CPP-1 re-pin](docs/r31-cpp1-repin.md) established explicit `sheet_values` non-support. |
 
 This is a **pinned-conformance declaration** in the sense E16-4 defines it
 (`genia-2026`'s `tools/spec_runner/revision.py`): this repository's
