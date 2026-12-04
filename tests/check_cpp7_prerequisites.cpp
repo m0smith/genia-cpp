@@ -70,6 +70,11 @@ bool exact_zero() {
                "Error: float64 division by zero\n");
   ok &= expect("mixed Exact and Float64 stays a type error Outcome", "1 / float64(0.0)",
                "none(\"type-error\", {source: \"/\", left: \"int\", right: \"float\"})\n");
+  // Retain the zero-remainder assertion from the superseded Catch2 group.
+  // CPP-7 changes only the exact division diagnostic.
+  const bool remainder_stays_unsupported = !genia::engine::try_run("1 % 0").has_value();
+  if (!remainder_stays_unsupported) std::cerr << "FAIL exact remainder boundary changed\n";
+  ok &= remainder_stays_unsupported;
   return ok;
 }
 }  // namespace
