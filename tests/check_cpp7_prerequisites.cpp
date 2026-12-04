@@ -54,6 +54,24 @@ bool conjunction() {
                "check(x) = [x]\nfalse && true |> check", "[false]\n");
   return ok;
 }
+// Pin the exact division misuse boundary near positive exact, closed Float64
+// and mixed-domain controls. A named pipeline stage retains its error context.
+bool exact_zero() {
+  constexpr std::string_view zero_error = "Error: exact division by zero\n";
+  bool ok = expect("Integer divisor zero", "1 / 0", "", zero_error);
+  ok &= expect("Decimal divisor zero", "1 / -0.0", "", zero_error);
+  ok &= expect("Rational numerator with zero divisor", "rational(1, 2) / 0", "", zero_error);
+  ok &= expect("exact zero error in a named pipeline stage", "f(x) = x / 0\n1 |> f", "",
+               "Error: pipeline stage 1 failed in Value mode at f [<command>:2]: "
+               "stage received int; exact division by zero\n");
+  ok &= expect("nonzero Exact division still yields exact values", "[1 / 2, 1.0 / 2]",
+               "[1/2, 0.5]\n");
+  ok &= expect("Float64 zero keeps its own diagnostic", "float64(1.0) / float64(0.0)", "",
+               "Error: float64 division by zero\n");
+  ok &= expect("mixed Exact and Float64 stays a type error Outcome", "1 / float64(0.0)",
+               "none(\"type-error\", {source: \"/\", left: \"int\", right: \"float\"})\n");
+  return ok;
+}
 }  // namespace
 
 // Run one prerequisite group so each RED has a separate CTest observation.
@@ -62,5 +80,6 @@ int main(int argc, char** argv) {
   const std::string_view group = argv[1];
   if (group == "pipeline") return pipeline_argument() ? 0 : 1;
   if (group == "and") return conjunction() ? 0 : 1;
+  if (group == "zero") return exact_zero() ? 0 : 1;
   return 2;
 }
