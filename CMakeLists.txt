@@ -156,3 +156,9 @@ add_executable(genia-cpp5-concurrency-check tests/check_cpp5_concurrency.cpp)
 target_include_directories(genia-cpp5-concurrency-check PRIVATE third_party/nlohmann_json)
 add_test(NAME genia-cpp5-concurrency-check COMMAND genia-cpp5-concurrency-check)
 set_tests_properties(genia-cpp5-concurrency-check PROPERTIES TIMEOUT 30)
+
+# CPP-7 relational Sheet checks exercise raw callbacks and ordinary wire dispatch.
+add_executable(genia-relational-sheet-check tests/check_relational_sheet.cpp)
+target_include_directories(genia-relational-sheet-check PRIVATE third_party/nlohmann_json)
+add_test(NAME genia-relational-sheet-check COMMAND genia-relational-sheet-check)
+set_tests_properties(genia-relational-sheet-check PROPERTIES TIMEOUT 30)
