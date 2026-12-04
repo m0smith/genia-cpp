@@ -26,6 +26,7 @@ inline std::optional<core_ir::Op> lower_op(const std::string& symbol) {
   if (symbol == "<=") return core_ir::Op::Le;
   if (symbol == ">") return core_ir::Op::Gt;
   if (symbol == ">=") return core_ir::Op::Ge;
+  if (symbol == "&&") return core_ir::Op::And;
   return std::nullopt;
 }
 

@@ -65,6 +65,7 @@ enum class TokenKind : std::uint8_t {
   Percent,
   EqEq,
   NotEq,
+  And,
   Lt,
   Le,
   Gt,
@@ -340,6 +341,11 @@ inline std::optional<std::vector<Token>> tokenize(const std::string& source) {
     }
     if (c == '-' && i + 1 < n && source[i + 1] == '>') {
       tokens.push_back({TokenKind::Arrow, "->"});
+      i += 2;
+      continue;
+    }
+    if (c == '&' && i + 1 < n && source[i + 1] == '&') {
+      tokens.push_back({TokenKind::And, "&&"});
       i += 2;
       continue;
     }
@@ -1518,20 +1524,20 @@ class Parser {
     return result;
   }
 
-  // Precedence-climbing chain matching genia-2026's real
-  // src/genia/parser.py PRECEDENCE table exactly: EQEQ/NE=30 <
-  // LT/LE/GT/GE=40 < PLUS/MINUS=50 < STAR/SLASH/PERCENT=60 (higher binds
-  // tighter). Prior to this slice, `parse_expr` flattened PLUS/MINUS and
-  // EQEQ/NOTEQ into one level -- a latent conformance bug relative to
-  // that table (e.g. `1 == 2 + 3` must group as `1 == (2 + 3)`, not
-  // `(1 == 2) + 3`) that happened to never surface as a silently wrong
-  // *value* (a Boolean/Integer arithmetic mix like `(1 == 2) + 3` is
-  // itself unsupported by this slice's exact-family-only arithmetic, so
-  // the bug only ever manifested as an honest `unsupported`, never a
-  // wrong `ok` result) -- fixed here while adding the new comparison
-  // tier, verified directly against `src/genia/parser.py`'s own table,
-  // not guessed at.
-  std::optional<ast::Node> parse_expr() { return parse_equality(); }
+  // Conjunction binds more tightly than a pipeline and less tightly than
+  // equality. A chain associates left to right, like the reference parser.
+  std::optional<ast::Node> parse_expr() {
+    auto lhs = parse_equality();
+    if (!lhs) return std::nullopt;
+    ast::Node result = std::move(*lhs);
+    while (peek().kind == TokenKind::And) {
+      advance();
+      auto rhs = parse_equality();
+      if (!rhs) return std::nullopt;
+      result = ast::Node::binary("&&", std::move(result), std::move(*rhs));
+    }
+    return result;
+  }
 
   std::optional<ast::Node> parse_equality() {
     auto lhs = parse_comparison();

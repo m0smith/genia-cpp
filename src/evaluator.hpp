@@ -785,7 +785,7 @@ inline const char* arithmetic_symbol(core_ir::Op op) {
 // zero Decimal, empty map and empty Bytes are true; Integer/Float64/list/string
 // use value truth.
 // This never renders, unwraps or evaluates a value and performs no IO.
-inline bool guard_truthy(const value::Value& condition) {
+inline bool reference_truthy(const value::Value& condition) {
   switch (condition.kind) {
     case value::Kind::Integer:
       return !condition.integer.is_zero();
@@ -1520,9 +1520,17 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         if (found == nullptr) return std::nullopt;
         return *found;
       }
+      const bool conjunction = node.op == core_ir::Op::And;
+      if (conjunction && lhs->kind == value::Kind::Outcome && lhs->outcome_is_none) return lhs;
       auto rhs = eval_node(*node.right, env);
       if (!rhs.has_value()) {
         return std::nullopt;
+      }
+      if (conjunction) {
+        // The reference evaluates both operands unless the left is absent.
+        // Right absence propagates even with a false left operand.
+        if (rhs->kind == value::Kind::Outcome && rhs->outcome_is_none) return rhs;
+        return reference_truthy(*lhs) ? rhs : lhs;
       }
       if (node.op == core_ir::Op::EqEq) {
         return value::Value::make_boolean(equality::structural_equal(*lhs, *rhs));
@@ -1650,6 +1658,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
           return value::Value::make_boolean(equality::exact_family_compare(*lhs, *rhs) >= 0);
         case core_ir::Op::EqEq:
         case core_ir::Op::NotEq:
+        case core_ir::Op::And:
           break;  // handled above
       }
       return std::nullopt;
@@ -1724,7 +1733,7 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
       if (clause.guard) {
         auto condition = eval_node(*clause.guard, child);
         if (!condition) return std::nullopt;
-        if (!guard_truthy(*condition)) continue;
+        if (!reference_truthy(*condition)) continue;
       }
       return eval_callable_body(*clause.result, child);
     }
