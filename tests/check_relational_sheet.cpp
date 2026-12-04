@@ -67,7 +67,8 @@ bool marked_error(std::string_view name, const std::vector<Value>& args, std::st
   return false;
 }
 
-// Replay source through ordinary protocol admission and capture exact language output.
+// Replay source through ordinary protocol admission. Successful fixtures display
+// one value and the adapter terminates its output with a newline.
 bool eval(std::string_view description, std::string_view source, std::string_view output,
           std::string_view error = "") {
   const json request = {{"protocol_version", "1"},
@@ -75,8 +76,9 @@ bool eval(std::string_view description, std::string_view source, std::string_vie
                         {"operation", "eval"},
                         {"input", {{"source", source}, {"stdin", nullptr}, {"argv", nullptr}}}};
   const auto response = genia::adapter::handle_request(request.dump());
+  const std::string stdout_text = output.empty() ? "" : std::string(output) + "\n";
   const json expected = {
-      {"stdout", output}, {"stderr", error}, {"exit_code", error.empty() ? 0 : 1}};
+      {"stdout", stdout_text}, {"stderr", error}, {"exit_code", error.empty() ? 0 : 1}};
   const bool matches =
       response && (*response)["status"] == "ok" && (*response)["result"] == expected;
   if (!matches) std::cout << "  Observed response: " << response.value_or(nullptr) << '\n';
