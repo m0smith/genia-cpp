@@ -1,0 +1,8 @@
+
+94% tests passed, 1 tests failed out of 16
+
+Total Test time (real) =   1.12 sec
+
+The following tests FAILED:
+	  2 - genia-adapter-tests (Failed)
+Errors while running CTest

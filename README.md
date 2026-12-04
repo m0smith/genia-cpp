@@ -147,7 +147,7 @@ gap changed. See the [implementation and conformance boundary](docs/r31-cpp3-pri
 The bounded evaluator executes thirteen Sheet core bindings, including raw
 row callbacks, explicit record conversion, and scalar CSV rendering. Sheets
 preserve exact cells and ordered columns, including empty shapes. The shared
-`sheet_values` declaration remains unsupported. See
+`sheet_values` declaration remained unsupported at CPP-4. See
 [CPP-4 scope and evidence](docs/r31-cpp4-sheet-core.md).
 
 
@@ -159,13 +159,23 @@ recursive List keys, bounded math, validation and List prelude loading at the
 reference autoload time, and nearest mutable-frame assignment. Capability-gated status is
 tracked separately. See [CPP-5 scope and evidence](docs/r31-cpp5-sheet-prerequisites.md).
 
+## R31 CPP-6 Sheet capability
+
+`sheet_values` is declared `supported`. At the pinned revision, all 46
+shared cases that require it (44 `[sheet_values]` and 2
+`[flow_phase_1, sheet_values]`) pass through normal capability selection.
+CPP-6 changed no evaluator, prelude or native behavior. `sheet_relational`
+is not in the pinned manifest and is not declared, so `sort_rows` and
+`inner_join` stay outside this host until CPP-7. See
+[CPP-6 scope and evidence](docs/r31-cpp6-sheet-capability.md).
+
 ## Pinned contract
 
 | | |
 |---|---|
 | `genia-2026` contract revision | [`8ad371551b0de2ada39bf39266066e918b966200`](https://github.com/m0smith/genia-2026/commit/8ad371551b0de2ada39bf39266066e918b966200) |
 | E16-1 adapter-protocol version | `1` |
-| Represents | R31 X Part B ordinary-call none propagation (genia-2026 #1347), CPP-2 Symbol support and CPP-3 runtime prerequisites (genia-2026 #1330). Of 1,197 shared cases, 375 pass and 822 are unsupported, with zero failures. See [X Part B scope and evidence](docs/r31-xb-none-propagation.md) and [CPP-3](docs/r31-cpp3-primitives.md). The earlier [CPP-1 re-pin](docs/r31-cpp1-repin.md) established explicit `sheet_values` non-support. |
+| Represents | R31 X Part B ordinary-call none propagation (genia-2026 #1347), CPP-2 Symbol support, CPP-3 runtime prerequisites, CPP-4 Sheet core, CPP-5 Sheet prerequisites and the CPP-6 `sheet_values` declaration (genia-2026 #1330). Of 1,197 shared cases, 450 pass and 747 are unsupported, with zero failures. See [X Part B scope and evidence](docs/r31-xb-none-propagation.md), [CPP-3](docs/r31-cpp3-primitives.md) and [CPP-6](docs/r31-cpp6-sheet-capability.md). The earlier [CPP-1 re-pin](docs/r31-cpp1-repin.md) established explicit `sheet_values` non-support. |
 
 This is a **pinned-conformance declaration** in the sense E16-4 defines it
 (`genia-2026`'s `tools/spec_runner/revision.py`): this repository's
@@ -585,7 +595,7 @@ cmake --build genia-cpp-build --target genia-adapter
 cd genia-2026
 git checkout --detach 8ad371551b0de2ada39bf39266066e918b966200
 uv run python -m tools.spec_runner --host ../genia-cpp-build/genia-adapter --evidence evidence.json
-# total=1197 passed=352 failed=0 unsupported=845 protocol_error=0 crash=0 timeout=0 invalid=0
+# total=1197 passed=450 failed=0 unsupported=747 protocol_error=0 crash=0 timeout=0 invalid=0
 ```
 
 Formatting/lint (matching the R24 dependency/toolchain policy):

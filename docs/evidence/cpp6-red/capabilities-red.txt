@@ -1,0 +1,21 @@
+Filters: capabilities response*
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+genia-adapter-tests is a Catch v2.13.10 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+capabilities response matches this build's actual, evidence-backed support
+-------------------------------------------------------------------------------
+tests/test_protocol.cpp:77
+...............................................................................
+
+tests/test_protocol.cpp:50: FAILED:
+  CHECK( capabilities["sheet_values"] == "supported" )
+with expansion:
+  "unsupported" == "supported"
+
+===============================================================================
+test cases:  1 |  0 passed | 1 failed
+assertions: 93 | 92 passed | 1 failed
+
