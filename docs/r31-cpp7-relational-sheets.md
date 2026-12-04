@@ -41,7 +41,10 @@ and original RED `0215ba28980a055177150989d8838fb639dc835a` remain in history.
 
 An ordinary argument uses the existing pipeline expression grammar, with
 equality and arithmetic at their established precedence and commas ending
-arguments. `&&` uses the existing binary wire shape. It evaluates the right
+arguments. The precedence routine retains the existing nesting limit.
+The legacy deeply grouped expression returns unsupported and ordinary
+near-limit grouping still parses and evaluates. `&&` uses the existing
+binary wire shape. It evaluates the right
 operand even when the left operand is false, skips the right operand on
 left absence, and propagates right absence when evaluated. Otherwise it
 returns the selected original operand using the guard truth relation.
