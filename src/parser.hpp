@@ -1623,7 +1623,8 @@ class Parser {
   }
 
   // Parses a comma-separated sequence of call-argument expressions
-  // until `closing` is reached (consuming `closing`). Never accepts a
+  // until `closing` is reached (consuming `closing`). Each argument may
+  // itself contain a pipeline. Never accepts a
   // spread item -- spread is only meaningful inside a list literal (see
   // `parse_list_items`); accepting it here would let a spread argument
   // silently pass the whole spread list as one ordinary argument value
@@ -1636,7 +1637,7 @@ class Parser {
       return items;
     }
     while (true) {
-      auto item = parse_expr();
+      auto item = parse_pipeline_expr();
       if (!item.has_value()) {
         return std::nullopt;
       }
