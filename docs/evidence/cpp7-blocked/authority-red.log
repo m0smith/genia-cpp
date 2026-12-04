@@ -1,0 +1,16 @@
+.F...........................................                            [100%]
+=================================== FAILURES ===================================
+________________ test_cpp_pin_supports_both_sheet_capabilities _________________
+
+    def test_cpp_pin_supports_both_sheet_capabilities():
+        """Keep both Sheet gaps removed and the pinned host status visible in the matrix."""
+>       assert {"sheet_values", "sheet_relational"}.isdisjoint(_gaps())
+E       AssertionError: assert False
+E        +  where False = <built-in method isdisjoint of set object at 0x7f2e71280120>({'http_server': {'capability': 'http_server', 'reason': 'Deferred out of R27 by E27-3 (docs/analysis/r27-http-server-d...ly makes compatibility JSON portable.', 'tracking_issue': 'm0smith/genia-2026#1024', 'affected_host': 'cpp', ...}, ...})
+E        +    where <built-in method isdisjoint of set object at 0x7f2e71280120> = {'sheet_relational', 'sheet_values'}.isdisjoint
+E        +    and   {'http_server': {'capability': 'http_server', 'reason': 'Deferred out of R27 by E27-3 (docs/analysis/r27-http-server-d...ly makes compatibility JSON portable.', 'tracking_issue': 'm0smith/genia-2026#1024', 'affected_host': 'cpp', ...}, ...} = _gaps()
+
+tests/doc/test_cpp_sheet_integration_sync.py:57: AssertionError
+=========================== short test summary info ============================
+FAILED tests/doc/test_cpp_sheet_integration_sync.py::test_cpp_pin_supports_both_sheet_capabilities
+1 failed, 44 passed in 25.53s
