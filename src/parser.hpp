@@ -65,6 +65,7 @@ enum class TokenKind : std::uint8_t {
   Percent,
   EqEq,
   NotEq,
+  And,
   Lt,
   Le,
   Gt,
@@ -340,6 +341,11 @@ inline std::optional<std::vector<Token>> tokenize(const std::string& source) {
     }
     if (c == '-' && i + 1 < n && source[i + 1] == '>') {
       tokens.push_back({TokenKind::Arrow, "->"});
+      i += 2;
+      continue;
+    }
+    if (c == '&' && i + 1 < n && source[i + 1] == '&') {
+      tokens.push_back({TokenKind::And, "&&"});
       i += 2;
       continue;
     }
@@ -1501,88 +1507,52 @@ class Parser {
 
   // ---- Expressions -----------------------------------------------
 
-  std::optional<ast::Node> parse_pipeline_expr() {
-    auto left = parse_expr();
-    if (!left.has_value()) {
-      return std::nullopt;
+  // The supported subset uses the reference precedence table. A zero
+  // binding power ends the expression without consuming a delimiter.
+  static int infix_precedence(TokenKind kind) {
+    switch (kind) {
+      case TokenKind::PipeFwd:
+        return 5;
+      case TokenKind::And:
+        return 20;
+      case TokenKind::EqEq:
+      case TokenKind::NotEq:
+        return 30;
+      case TokenKind::Lt:
+      case TokenKind::Le:
+      case TokenKind::Gt:
+      case TokenKind::Ge:
+        return 40;
+      case TokenKind::Plus:
+      case TokenKind::Minus:
+        return 50;
+      case TokenKind::Star:
+      case TokenKind::Slash:
+      case TokenKind::Percent:
+        return 60;
+      default:
+        return 0;
     }
-    ast::Node result = std::move(*left);
-    while (peek().kind == TokenKind::PipeFwd) {
-      advance();
-      auto right = parse_expr();
-      if (!right.has_value()) {
-        return std::nullopt;
-      }
-      result = ast::Node::binary("|>", std::move(result), std::move(*right));
-    }
-    return result;
   }
 
-  // Precedence-climbing chain matching genia-2026's real
-  // src/genia/parser.py PRECEDENCE table exactly: EQEQ/NE=30 <
-  // LT/LE/GT/GE=40 < PLUS/MINUS=50 < STAR/SLASH/PERCENT=60 (higher binds
-  // tighter). Prior to this slice, `parse_expr` flattened PLUS/MINUS and
-  // EQEQ/NOTEQ into one level -- a latent conformance bug relative to
-  // that table (e.g. `1 == 2 + 3` must group as `1 == (2 + 3)`, not
-  // `(1 == 2) + 3`) that happened to never surface as a silently wrong
-  // *value* (a Boolean/Integer arithmetic mix like `(1 == 2) + 3` is
-  // itself unsupported by this slice's exact-family-only arithmetic, so
-  // the bug only ever manifested as an honest `unsupported`, never a
-  // wrong `ok` result) -- fixed here while adding the new comparison
-  // tier, verified directly against `src/genia/parser.py`'s own table,
-  // not guessed at.
-  std::optional<ast::Node> parse_expr() { return parse_equality(); }
+  // Parse the expression grammar that includes a low-precedence pipeline.
+  std::optional<ast::Node> parse_pipeline_expr() { return parse_expr(5); }
 
-  std::optional<ast::Node> parse_equality() {
-    auto lhs = parse_comparison();
-    if (!lhs.has_value()) {
-      return std::nullopt;
-    }
-    ast::Node result = std::move(*lhs);
-    while (peek().kind == TokenKind::EqEq || peek().kind == TokenKind::NotEq) {
+  // Parse tighter right operands with one precedence routine, retaining the
+  // parser's factor depth budget without stacking a frame for each tier at
+  // every nesting level. Equal precedence associates left to right.
+  // The default boundary keeps pipelines out of the older restricted contexts.
+  std::optional<ast::Node> parse_expr(int minimum_precedence = 20) {
+    auto lhs = parse_factor_checked();
+    if (!lhs) return std::nullopt;
+    while (true) {
+      const int precedence = infix_precedence(peek().kind);
+      if (precedence < minimum_precedence) return lhs;
       const std::string op = advance().text;
-      auto rhs = parse_comparison();
-      if (!rhs.has_value()) {
-        return std::nullopt;
-      }
-      result = ast::Node::binary(op, std::move(result), std::move(*rhs));
+      auto rhs = parse_expr(precedence + 1);
+      if (!rhs) return std::nullopt;
+      lhs = ast::Node::binary(op, std::move(*lhs), std::move(*rhs));
     }
-    return result;
-  }
-
-  std::optional<ast::Node> parse_comparison() {
-    auto lhs = parse_additive();
-    if (!lhs.has_value()) {
-      return std::nullopt;
-    }
-    ast::Node result = std::move(*lhs);
-    while (peek().kind == TokenKind::Lt || peek().kind == TokenKind::Le ||
-           peek().kind == TokenKind::Gt || peek().kind == TokenKind::Ge) {
-      const std::string op = advance().text;
-      auto rhs = parse_additive();
-      if (!rhs.has_value()) {
-        return std::nullopt;
-      }
-      result = ast::Node::binary(op, std::move(result), std::move(*rhs));
-    }
-    return result;
-  }
-
-  std::optional<ast::Node> parse_additive() {
-    auto lhs = parse_term();
-    if (!lhs.has_value()) {
-      return std::nullopt;
-    }
-    ast::Node result = std::move(*lhs);
-    while (peek().kind == TokenKind::Plus || peek().kind == TokenKind::Minus) {
-      const std::string op = advance().text;
-      auto rhs = parse_term();
-      if (!rhs.has_value()) {
-        return std::nullopt;
-      }
-      result = ast::Node::binary(op, std::move(result), std::move(*rhs));
-    }
-    return result;
   }
 
   // Parse one postfix call on a parenthesized lambda. Refuse other
@@ -1604,26 +1574,9 @@ class Parser {
     return factor;
   }
 
-  std::optional<ast::Node> parse_term() {
-    auto lhs = parse_factor_checked();
-    if (!lhs.has_value()) {
-      return std::nullopt;
-    }
-    ast::Node result = std::move(*lhs);
-    while (peek().kind == TokenKind::Star || peek().kind == TokenKind::Slash ||
-           peek().kind == TokenKind::Percent) {
-      const std::string op = advance().text;
-      auto rhs = parse_factor_checked();
-      if (!rhs.has_value()) {
-        return std::nullopt;
-      }
-      result = ast::Node::binary(op, std::move(result), std::move(*rhs));
-    }
-    return result;
-  }
-
   // Parses a comma-separated sequence of call-argument expressions
-  // until `closing` is reached (consuming `closing`). Never accepts a
+  // until `closing` is reached (consuming `closing`). Each argument may
+  // itself contain a pipeline. Never accepts a
   // spread item -- spread is only meaningful inside a list literal (see
   // `parse_list_items`); accepting it here would let a spread argument
   // silently pass the whole spread list as one ordinary argument value
@@ -1636,7 +1589,7 @@ class Parser {
       return items;
     }
     while (true) {
-      auto item = parse_expr();
+      auto item = parse_pipeline_expr();
       if (!item.has_value()) {
         return std::nullopt;
       }

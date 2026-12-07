@@ -67,8 +67,9 @@ adding a capability: 21 new Python-generated shared cases plus 8 newly gated
 existing cases, so `flow_phase_1` now has 37 gated cases and `cli_pipe_mode` 16,
 all passing. Small enabling changes: Seq-compatible diagnostics for the Flow
 terminals, `_seq_type_error`, `concat`, prelude `count`. Still `unsupported`:
-tee/merge/zip, rules/refine, cross-release pipe cases, and a pipeline inside call
-arguments (`f(a |> b)`, a parser gap). Boundary: `docs/r27-e27-5-hardening.md`.**
+tee/merge/zip, rules/refine and unrelated cross-release pipe cases. CPP-7
+later added pipelines inside ordinary call arguments. Boundary:
+`docs/r27-e27-5-hardening.md`.**
 
 **R27 E27-2 (`m0smith/genia-2026#1038`) adds `-p` pipe mode
 (`src/pipe_mode.hpp`): the stage expression is validated and run as
@@ -235,12 +236,9 @@ than 2 and 5 (`denominator_terminates_in_base10`), Rational otherwise
 `bignum::Integer::floor_remainder` for the floor quotient and exact
 fraction subtraction for the result — Decimal-only `%` never needs a
 termination check because its denominator is always a divisor of a
-power of 10 by construction. Division/remainder by exact zero stays
-honestly `unsupported` (deterministic numeric misuse this slice still
-has no diagnostic-worthy error path for), matching every other
-zero-divisor convention already established (`1 / 0`,
-`rational(1, 0)`). No capability declaration changed (`core_ir_eval`
-stays `partial`).
+power of 10 by construction. CPP-7 normalizes exact division by zero.
+Exact remainder by zero and `rational(1, 0)` remain `unsupported`.
+`core_ir_eval` stays `partial`.
 
 **Increment 4** adds R22 section 10.1's ordered comparison operators
 (`<`, `<=`, `>`, `>=`) for the exact family (Integer/Decimal/Rational),
@@ -335,9 +333,10 @@ fabricated; see `#973`/`#974` for why `supported` rather than `partial`
 is the honest declaration here), plus R25 E25-1 `refs` and E25-2
 `cell_primitives` and E25-3 `process_primitives`, R26-1 `repl` (scripted
 sessions), R26-2 `bytes_utf8` and `json_strict`, R27 `flow_phase_1` and
-`cli_pipe_mode`, and R31 CPP-6 `sheet_values` (all 46 cases that require it
-pass at the pin; `sheet_relational` is not declared, see
-`docs/r31-cpp6-sheet-capability.md`).
+`cli_pipe_mode`, and R31 `sheet_values` and `sheet_relational` (46 original
+Sheet cases and 40 cases requiring both at the CPP-7 pin). See
+`docs/r31-cpp7-relational-sheets.md` for the bounded relational support and
+the three prerequisites.
 Declared `partial`: `core_ir_eval`,
 `prelude_autoload` (only the bounded source-level prelude required by the floor),
 and `shared_spec_runner` (matching the Python adapter's partial precedent).

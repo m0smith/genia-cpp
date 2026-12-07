@@ -55,7 +55,9 @@ inline constexpr const char* kProtocolVersion = "1";
 // genia-2026 `main` (PR #1027) -- the prior pin above was this PR's
 // still-open branch head. R31 X Part B (genia-2026 #1347) pins the
 // frozen shared Option propagation evidence on top of R30 closeout.
-inline constexpr const char* kContractRevision = "8ad371551b0de2ada39bf39266066e918b966200";
+// CPP-7 pins the CPP-6 consumer merge, whose manifest includes the 40
+// existing relational Sheet cases and their optional capability.
+inline constexpr const char* kContractRevision = "974e2dc6f6e03654b7fb31be96182fc2cad528c7";
 
 // Every capability name genia-2026's spec/manifest.json currently defines
 // (required_capabilities + optional_capabilities), pinned at the contract
@@ -108,6 +110,7 @@ inline const std::vector<std::string>& known_capabilities() {
       "default_open_functions",
       "closed_functions",
       "sheet_values",
+      "sheet_relational",
   };
   return kNames;
 }
@@ -178,10 +181,9 @@ inline constexpr const char* kUnsupportedReason =
 // single source of truth for both the `capabilities` response and this project's own honesty: a
 // name absent here defaults to `unsupported`.
 // R31 CPP-6 (genia-2026 issue #1330) declares `sheet_values` `supported`: all 46
-// `requires` cases naming it at the pinned revision (44 `[sheet_values]`, 2
-// `[flow_phase_1, sheet_values]`) pass through normal selection; see
-// docs/r31-cpp6-sheet-capability.md. `sheet_relational` is not in the pinned
-// manifest and is not declared; relational operations belong to CPP-7.
+// original cases pass through normal selection. R31 CPP-7 (genia-2026 #1346)
+// also declares `sheet_relational` `supported` for 40 cases requiring both
+// capabilities. See docs/r31-cpp7-relational-sheets.md.
 inline const std::vector<std::pair<std::string, std::string>>& capability_overrides() {
   static const std::vector<std::pair<std::string, std::string>> kOverrides = {
       {"parser", "supported"},
@@ -201,6 +203,7 @@ inline const std::vector<std::pair<std::string, std::string>>& capability_overri
       {"flow_phase_1", "supported"},
       {"cli_pipe_mode", "supported"},
       {"sheet_values", "supported"},
+      {"sheet_relational", "supported"},
   };
   return kOverrides;
 }

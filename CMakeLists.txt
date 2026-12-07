@@ -66,7 +66,9 @@ target_include_directories(genia-adapter-tests PRIVATE
 add_test(NAME genia-adapter-tests
          COMMAND genia-adapter-tests
                  "~run: map_get on a legal key with no matching entry is unsupported*"
-                 "~run: a lambda called with the wrong arity is unsupported*")
+                 "~run: a lambda called with the wrong arity is unsupported*"
+                 "~run: division by zero is unsupported*"
+                 "~run: exact division/remainder by zero is unsupported*")
 # The excluded case must keep failing: it stays visible and proves F-2 changed that behavior.
 add_test(NAME genia-cpp3-superseded-map-get-miss
          COMMAND genia-adapter-tests
@@ -79,6 +81,15 @@ add_test(NAME genia-cpp5-superseded-lambda-arity
          COMMAND genia-adapter-tests
                  "run: a lambda called with the wrong arity is unsupported*")
 set_tests_properties(genia-cpp5-superseded-lambda-arity PROPERTIES WILL_FAIL TRUE)
+
+# Keep the superseded exact-division assertions visible without modifying
+# the documented Catch2 baseline. The CPP-7 suite checks the new diagnostic.
+add_test(NAME genia-cpp7-superseded-integer-zero-division
+         COMMAND genia-adapter-tests "run: division by zero is unsupported*")
+add_test(NAME genia-cpp7-superseded-exact-zero-division
+         COMMAND genia-adapter-tests "run: exact division/remainder by zero is unsupported*")
+set_tests_properties(genia-cpp7-superseded-integer-zero-division
+                     genia-cpp7-superseded-exact-zero-division PROPERTIES WILL_FAIL TRUE)
 
 # --- Plain header-name-capture checks (R20 contract section 3.3). Not Catch2:
 # the pinned documentation checker cannot parse TEST_CASE macros. ---
@@ -156,3 +167,16 @@ add_executable(genia-cpp5-concurrency-check tests/check_cpp5_concurrency.cpp)
 target_include_directories(genia-cpp5-concurrency-check PRIVATE third_party/nlohmann_json)
 add_test(NAME genia-cpp5-concurrency-check COMMAND genia-cpp5-concurrency-check)
 set_tests_properties(genia-cpp5-concurrency-check PROPERTIES TIMEOUT 30)
+
+# CPP-7 relational Sheet checks exercise raw callbacks and ordinary wire dispatch.
+add_executable(genia-relational-sheet-check tests/check_relational_sheet.cpp)
+target_include_directories(genia-relational-sheet-check PRIVATE third_party/nlohmann_json)
+add_test(NAME genia-relational-sheet-check COMMAND genia-relational-sheet-check)
+set_tests_properties(genia-relational-sheet-check PROPERTIES TIMEOUT 30)
+
+# CPP-7 prerequisite regressions exercise real source and the diagnostic boundary.
+add_executable(genia-cpp7-prerequisite-check tests/check_cpp7_prerequisites.cpp)
+target_include_directories(genia-cpp7-prerequisite-check PRIVATE third_party/nlohmann_json)
+add_test(NAME genia-cpp7-pipeline-argument COMMAND genia-cpp7-prerequisite-check pipeline)
+add_test(NAME genia-cpp7-conjunction COMMAND genia-cpp7-prerequisite-check and)
+add_test(NAME genia-cpp7-exact-zero COMMAND genia-cpp7-prerequisite-check zero)

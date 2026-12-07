@@ -1,0 +1,38 @@
+Test project /workspace/work/cpp7/green-build
+    Start 17: genia-relational-sheet-check
+1/1 Test #17: genia-relational-sheet-check .....***Failed    0.01 sec
+PASS fresh comparator rows, pairs, and exact cells
+PASS bounded inconsistent comparator permutation
+PASS signed infinities, recursive exact keys, Boolean distinction, exact left cells
+PASS sort checks Sheet before callable
+PASS sort rejects a non-callable on an empty Sheet
+PASS raw Outcome return is a marked comparator error
+PASS join checks both Sheets before names
+PASS left lookup precedes right name validation
+PASS right lookup precedes cell validation
+PASS recursive illegal left key precedes right cells
+PASS right keys validate even when the left is empty
+  Observed response: {"case_id":"stable ties and alias in a pipeline","operation":"eval","protocol_version":"1","result":null,"status":"unsupported","unsupported_reason":"genia-cpp implements only the E24-2..E24-7 vertical slice (integer/Decimal literals, unary minus, string/boolean/list/map literals, bare-name references, assignment, `+ - * / == != % < <= > >=` binary expressions -- including the full R22 exact-family (Integer/Decimal/Rational) arithmetic/division/floor-remainder/ordering promotion rules, not just Integer -- lambdas, named-function definitions (ordinary and local case/pattern-dispatch bodies), local R20 open functions (single module only), pipelines, `err(...)` Outcomes, `rational(...)` construction, closed-domain Float64 arithmetic, the R22 exact-family/Float64 equality and ordering bridge, cross-kind numeric map-key identity, R23 numeric field-format specs and strict numeric JSON shared cases, the one deterministic undefined-name runtime error, the R27 first-wave Flow kernel (stdin/list `lines`, `evolve`, `map`/`filter`/`take`/`drop`/`scan`/`keep_some`/`each`/`collect`/`run`/`reduce`), `-p` pipe mode over piped stdin, calls to this slice's native map_*/utf8_encode/utf8_decode/err/sum/print/upper/trim/contains/parse_int functions, and `-c`/file-mode CLI); this request is outside that scope -- see https://github.com/m0smith/genia-cpp AGENTS.md"}
+FAIL stable ties and alias in a pipeline
+PASS zero-column rows and no comparator arity check below two rows
+PASS raw comparator argument arity
+  Observed response: {"case_id":"raw comparator failure","operation":"eval","protocol_version":"1","result":null,"status":"unsupported","unsupported_reason":"genia-cpp implements only the E24-2..E24-7 vertical slice (integer/Decimal literals, unary minus, string/boolean/list/map literals, bare-name references, assignment, `+ - * / == != % < <= > >=` binary expressions -- including the full R22 exact-family (Integer/Decimal/Rational) arithmetic/division/floor-remainder/ordering promotion rules, not just Integer -- lambdas, named-function definitions (ordinary and local case/pattern-dispatch bodies), local R20 open functions (single module only), pipelines, `err(...)` Outcomes, `rational(...)` construction, closed-domain Float64 arithmetic, the R22 exact-family/Float64 equality and ordering bridge, cross-kind numeric map-key identity, R23 numeric field-format specs and strict numeric JSON shared cases, the one deterministic undefined-name runtime error, the R27 first-wave Flow kernel (stdin/list `lines`, `evolve`, `map`/`filter`/`take`/`drop`/`scan`/`keep_some`/`each`/`collect`/`run`/`reduce`), `-p` pipe mode over piped stdin, calls to this slice's native map_*/utf8_encode/utf8_decode/err/sum/print/upper/trim/contains/parse_int functions, and `-c`/file-mode CLI); this request is outside that scope -- see https://github.com/m0smith/genia-cpp AGENTS.md"}
+FAIL raw comparator failure
+PASS join duplicate multiplicity, order and alias
+  Observed response: {"case_id":"join empty schema","operation":"eval","protocol_version":"1","result":null,"status":"unsupported","unsupported_reason":"genia-cpp implements only the E24-2..E24-7 vertical slice (integer/Decimal literals, unary minus, string/boolean/list/map literals, bare-name references, assignment, `+ - * / == != % < <= > >=` binary expressions -- including the full R22 exact-family (Integer/Decimal/Rational) arithmetic/division/floor-remainder/ordering promotion rules, not just Integer -- lambdas, named-function definitions (ordinary and local case/pattern-dispatch bodies), local R20 open functions (single module only), pipelines, `err(...)` Outcomes, `rational(...)` construction, closed-domain Float64 arithmetic, the R22 exact-family/Float64 equality and ordering bridge, cross-kind numeric map-key identity, R23 numeric field-format specs and strict numeric JSON shared cases, the one deterministic undefined-name runtime error, the R27 first-wave Flow kernel (stdin/list `lines`, `evolve`, `map`/`filter`/`take`/`drop`/`scan`/`keep_some`/`each`/`collect`/`run`/`reduce`), `-p` pipe mode over piped stdin, calls to this slice's native map_*/utf8_encode/utf8_decode/err/sum/print/upper/trim/contains/parse_int functions, and `-c`/file-mode CLI); this request is outside that scope -- see https://github.com/m0smith/genia-cpp AGENTS.md"}
+FAIL join empty schema
+PASS join collision precedes illegal cells
+PASS ordinary outer none finds the first argument
+PASS reserved sort name before annotation effects
+PASS reserved join name
+PASS relational support implies Sheet values support
+FAIL protocol advertises the verified relational capability
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+
+The following tests FAILED:
+	 17 - genia-relational-sheet-check (Failed)
+Errors while running CTest

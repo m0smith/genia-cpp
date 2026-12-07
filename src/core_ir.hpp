@@ -92,8 +92,22 @@ struct Annotation;
 // Binary operator token names, matching genia-2026's parser token names
 // (see src/genia/lowering.py: `IrBinary(lower(left), node.op, lower(right))`
 // where `node.op` is the raw lexer token name, not the symbol).
-enum class Op : std::uint8_t { Plus, Minus, Star, Slash, Percent, EqEq, NotEq, Lt, Le, Gt, Ge };
+enum class Op : std::uint8_t {
+  Plus,
+  Minus,
+  Star,
+  Slash,
+  Percent,
+  EqEq,
+  NotEq,
+  Lt,
+  Le,
+  Gt,
+  Ge,
+  And
+};
 
+// Return the portable token spelling for a supported operator without allocation.
 inline const char* op_token_name(Op op) {
   switch (op) {
     case Op::Plus:
@@ -118,6 +132,8 @@ inline const char* op_token_name(Op op) {
       return "GT";
     case Op::Ge:
       return "GE";
+    case Op::And:
+      return "AND";
   }
   return "";
 }

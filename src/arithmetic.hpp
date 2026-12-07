@@ -192,17 +192,17 @@ inline std::optional<value::Value> rational_mul(const value::Value& a, const val
   return rational::construct_rational(n1.mul(n2), d1.mul(d2));
 }
 
-// R22 section 7: exact division. `a` and `b` must both be exact-family
-// (Integer/Decimal/Rational). Returns std::nullopt for division by exact
-// zero (deterministic numeric misuse -- this slice has no diagnostic-
-// worthy error path yet, so it is honestly unsupported, matching every
-// other zero-divisor convention already established).
+// Exact division by zero is numeric misuse at the host diagnostic boundary.
+struct DivisionByZeroError {
+  static constexpr const char* message = "exact division by zero";
+};
+
+// Apply R22 section 7 to two exact-family operands. Throw DivisionByZeroError
+// for a zero divisor without entering any quotient construction.
 inline std::optional<value::Value> exact_divide(const value::Value& a, const value::Value& b) {
   const auto [n1, d1] = equality::exact_family_numerator_denominator(a);
   const auto [n2, d2] = equality::exact_family_numerator_denominator(b);
-  if (n2.is_zero()) {
-    return std::nullopt;
-  }
+  if (n2.is_zero()) throw DivisionByZeroError{};
   const auto [numerator, denominator] = reduce_fraction(n1.mul(d2), n2.mul(d1));
   const bool any_rational = a.kind == value::Kind::Rational || b.kind == value::Kind::Rational;
   if (any_rational) {

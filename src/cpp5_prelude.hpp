@@ -145,7 +145,7 @@ inline constexpr std::array<std::string_view, 22> list_triggers = {
     "nth_opt",   "range",  "reduce", "rest",   "reverse", "take"};
 
 // Runtime ownership under the C++ host's existing contract pin.
-inline constexpr std::array<std::string_view, 573> runtime_owned = {
+inline constexpr std::array<std::string_view, 575> runtime_owned = {
     "Format",
     "__r18_conformance_test_only_nan",
     "_absence_context",
@@ -481,6 +481,7 @@ inline constexpr std::array<std::string_view, 573> runtime_owned = {
     "http_operation",
     "inc",
     "index",
+    "inner_join",
     "input",
     "inspect",
     "is_empty",
@@ -645,6 +646,7 @@ inline constexpr std::array<std::string_view, 573> runtime_owned = {
     "sleep",
     "some",
     "some?",
+    "sort_rows",
     "spawn",
     "split",
     "split_whitespace",
@@ -720,6 +722,5 @@ inline constexpr std::array<std::string_view, 573> runtime_owned = {
     "zip_read",
     "zip_write",
 };
-// Provider-only runtime names at the comparison revision: inner_join, sort_rows.
 
 }  // namespace genia::cpp5_prelude

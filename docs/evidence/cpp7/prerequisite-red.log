@@ -1,0 +1,45 @@
+Test project /workspace/work/cpp7/prereq-red-build
+    Start 18: genia-cpp7-pipeline-argument
+1/3 Test #18: genia-cpp7-pipeline-argument .....***Failed    0.00 sec
+FAIL binary precedence, left-associative pipeline, and the second argument
+unsupported
+FAIL postfix lambda call with a nested pipeline
+unsupported
+
+    Start 19: genia-cpp7-conjunction
+2/3 Test #19: genia-cpp7-conjunction ...........***Failed    0.00 sec
+FAIL falsy left still runs the right effect and retains the left value
+unsupported
+FAIL absence of either operand and equality above conjunction
+unsupported
+FAIL reference-container and numeric truth values
+unsupported
+FAIL right error even with false on the left
+unsupported
+FAIL conjunction binds more tightly than a pipeline
+unsupported
+
+    Start 20: genia-cpp7-exact-zero
+3/3 Test #20: genia-cpp7-exact-zero ............***Failed    0.00 sec
+FAIL Integer divisor zero
+unsupported
+FAIL Decimal divisor zero
+unsupported
+FAIL Rational numerator with zero divisor
+unsupported
+FAIL exact zero error in a named pipeline stage
+unsupported
+PASS nonzero Exact division still yields exact values
+PASS Float64 zero keeps its own diagnostic
+PASS mixed Exact and Float64 stays a type error Outcome
+
+
+0% tests passed, 3 tests failed out of 3
+
+Total Test time (real) =   0.01 sec
+
+The following tests FAILED:
+	 18 - genia-cpp7-pipeline-argument (Failed)
+	 19 - genia-cpp7-conjunction (Failed)
+	 20 - genia-cpp7-exact-zero (Failed)
+Errors while running CTest
