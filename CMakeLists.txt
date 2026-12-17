@@ -180,3 +180,6 @@ target_include_directories(genia-cpp7-prerequisite-check PRIVATE third_party/nlo
 add_test(NAME genia-cpp7-pipeline-argument COMMAND genia-cpp7-prerequisite-check pipeline)
 add_test(NAME genia-cpp7-conjunction COMMAND genia-cpp7-prerequisite-check and)
 add_test(NAME genia-cpp7-exact-zero COMMAND genia-cpp7-prerequisite-check zero)
+
+add_executable(e32cp-snapshot tests/e32cp_snapshot.cpp)
+add_test(NAME e32cp-snapshot COMMAND e32cp-snapshot)
