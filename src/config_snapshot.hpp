@@ -13,13 +13,23 @@
 namespace genia::config {
 using Source = std::map<std::string, std::string>;
 
+/// Separate identity token. An audit record never retains the snapshot contents.
+struct ProviderToken {};
+/// The authority provider, attempted purpose and result are the only recorded fields.
+struct AuditEvent {
+  std::shared_ptr<const ProviderToken> provider;
+  std::string purpose;
+  bool success;
+};
+
 /// Host-owned literal configuration. Copies share identity and immutable contents.
 class Snapshot {
-  using Identity = std::shared_ptr<const Source>;
-  Identity data_;
+  using Identity = std::shared_ptr<const ProviderToken>;
+  Identity identity_ = std::make_shared<const ProviderToken>();
+  std::shared_ptr<const Source> data_;
 
   /// Capture validated literal sources in precedence order without consulting the host.
-  static Identity capture(const std::vector<Source>& sources) {
+  static std::shared_ptr<const Source> capture(const std::vector<Source>& sources) {
     Source values;
     for (const auto& source : sources) {
       for (const auto& entry : source) {
@@ -64,23 +74,27 @@ class Snapshot {
     friend class Snapshot;
     Identity provider_;
     std::set<std::string> purposes_;
-    std::function<void(bool)> audit_;
+    std::function<void(const AuditEvent&)> audit_;
 
     /// Capture a validated recorder without invoking it.
-    Authority(Identity provider, std::set<std::string> purposes, std::function<void(bool)> audit)
+    Authority(Identity provider, std::set<std::string> purposes,
+              std::function<void(const AuditEvent&)> audit)
         : provider_(std::move(provider)),
           purposes_(std::move(purposes)),
           audit_(std::move(audit)) {}
 
    public:
+    /// Transfer ownership into immutable evaluator storage without duplicating authority.
+    Authority(Authority&&) noexcept = default;
     Authority(const Authority&) = delete;
     Authority& operator=(const Authority&) = delete;
 
     /// Deny mismatched carriers and fail closed when recording throws.
     std::optional<std::string> reveal(const Secret& secret) const {
+      if (!provider_ || !secret.payload_) return std::nullopt;
       const bool allowed = secret.provider_ == provider_ && purposes_.count(secret.purpose_);
       try {
-        audit_(allowed);
+        audit_(AuditEvent{provider_, secret.purpose_, allowed});
       } catch (...) {
         return std::nullopt;
       }
@@ -105,14 +119,15 @@ class Snapshot {
     if (purpose.empty()) throw std::invalid_argument("invalid purpose");
     auto value = get(key);
     if (!value) return std::nullopt;
-    return Secret(data_, purpose, *value);
+    return Secret(identity_, purpose, *value);
   }
 
   /// Issue a noncopyable host authority bound to this exact snapshot.
-  Authority authority(std::set<std::string> purposes, std::function<void(bool)> audit) const {
+  Authority authority(std::set<std::string> purposes,
+                      std::function<void(const AuditEvent&)> audit) const {
     if (!audit || purposes.empty() || purposes.count(""))
       throw std::invalid_argument("invalid authority");
-    return Authority(data_, std::move(purposes), std::move(audit));
+    return Authority(identity_, std::move(purposes), std::move(audit));
   }
 };
 }  // namespace genia::config
