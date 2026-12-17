@@ -1297,3 +1297,10 @@ TEST_CASE("unit: R26-2 json_strict encode escapes control characters but not '/'
   REQUIRE(encoded.value.has_value());
   CHECK(encoded.value->text == "\"a\\tb\\nc\\u0001d/e\"");
 }
+
+TEST_CASE("R10 literal snapshots preserve identity, precedence, empty and missing") {
+  auto result = try_run(R"genia(p = config_provider([{kind: quote(values), values: {K: "", X: "x"}}, {kind: quote(values), values: {K: "shadow"}}]) |> unwrap_or(none)
+[display(p), debug_repr(p), p == p, config_get(p, "K"), config_get(p, "X"), config_get(p, "Y")])genia");
+  REQUIRE(result.has_value());
+  CHECK(result->stdout_text == "[\"<config-provider>\", \"<config-provider>\", true, some(\"\"), some(\"x\"), none(\"config-missing\")]\n");
+}
