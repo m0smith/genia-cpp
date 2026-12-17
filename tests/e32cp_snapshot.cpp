@@ -21,7 +21,11 @@ int main() {
   assert(!(provider.secret("key", "connect").value() == secret));
   assert(secret.display() == "<protected>");
   std::vector<bool> events;
-  auto record = [&](bool success) { events.push_back(success); };
+  std::vector<AuditEvent> audit;
+  auto record = [&](const AuditEvent& event) {
+    events.push_back(event.success);
+    audit.push_back(event);
+  };
   auto own = provider.authority({"connect"}, record);
   auto wrong = Snapshot({original}).authority({"connect"}, record);
   auto denied = provider.authority({"other"}, record);
@@ -29,6 +33,27 @@ int main() {
   assert(!denied.reveal(secret));
   assert(own.reveal(secret) == "fixture");
   assert((events == std::vector<bool>{false, false, true}));
-  auto broken = provider.authority({"connect"}, [](bool) { throw 1; });
+  auto broken = provider.authority({"connect"}, [](const AuditEvent&) { throw 1; });
   assert(!broken.reveal(secret));
+  assert(audit[0].provider != audit[1].provider);
+  assert(audit[1].provider == audit[2].provider);
+  assert(audit[1].purpose == "connect");
+  auto holder = std::make_shared<const Snapshot::Authority>(std::move(own));
+  const Snapshot copy = provider;
+  assert(holder->reveal(copy.secret("empty", "connect").value()) == "");
+  assert(!broken.reveal(copy.secret("key", "other").value()));
+  auto invalid = [](auto f) {
+    try {
+      f();
+    } catch (const std::invalid_argument&) {
+      return true;
+    }
+    return false;
+  };
+  assert(invalid([&] { provider.get(""); }));
+  assert(invalid([&] { provider.get(std::string("a\0b", 3)); }));
+  assert(invalid([&] { provider.secret("key", ""); }));
+  assert(invalid([&] { provider.authority({}, record); }));
+  assert(invalid([&] { provider.authority({""}, record); }));
+  assert(invalid([&] { provider.authority({"connect"}, {}); }));
 }
