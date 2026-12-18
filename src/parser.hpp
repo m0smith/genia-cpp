@@ -227,15 +227,16 @@ inline std::optional<std::vector<Token>> tokenize(const std::string& source) {
       // decode/code-point iteration" primitive; that becomes necessary
       // once a string-indexing/length function is in scope, which no
       // pinned evidence requires yet.
-      size_t start = i;
-      ++i;
+      const bool triple = source.compare(i, 3, R"(""")") == 0;
+      const size_t delimiter = triple ? 3 : 1;
+      i += delimiter;
       std::string decoded;
       bool closed = false;
       while (i < n) {
         const unsigned char sc = static_cast<unsigned char>(source[i]);
-        if (sc == '"') {
+        if (sc == '"' && (!triple || source.compare(i, 3, R"(""")") == 0)) {
           closed = true;
-          ++i;
+          i += delimiter;
           break;
         }
         if (sc == '\\') {
@@ -335,7 +336,6 @@ inline std::optional<std::vector<Token>> tokenize(const std::string& source) {
       if (!closed) {
         return std::nullopt;
       }
-      (void)start;
       tokens.push_back({TokenKind::String, decoded});
       continue;
     }
@@ -1333,7 +1333,7 @@ class Parser {
         if (!first.has_value()) return std::nullopt;
         if (peek().kind == TokenKind::RParen) {
           // One-argument spelling: the context is absent (portable IR carries
-          // `context: null` for err; matching it is not implemented here).
+          // `context: null` for err; ordinary case arms ignore context).
           advance();
           return text == "err" ? pattern::Pattern::err_without_context(std::move(*first))
                                : pattern::Pattern::some_without_context(std::move(*first));
@@ -1676,7 +1676,7 @@ class Parser {
           return std::nullopt;
         }
         advance();
-        auto value = parse_expr();
+        auto value = parse_pipeline_expr();
         if (!value.has_value()) {
           return std::nullopt;
         }

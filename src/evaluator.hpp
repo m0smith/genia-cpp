@@ -772,6 +772,10 @@ inline std::optional<value::Value> call_native(const std::string& name,
 inline std::optional<value::Value> call_native_reference(const std::string& name,
                                                          const std::vector<value::Value>& args) {
   if (name == "map2" && args.size() == 3) return map2(args);
+  if (name == "_validate_required" && args.size() == 2)
+    return validation::required(args[0], args[1]);
+  if (name == "_validate_record" && args.size() == 2)
+    return validation::record(args[0], args[1], invoke_prerequisite_callback);
   if (name == "_validate_field" && args.size() == 4)
     return validation::field(args, invoke_prerequisite_callback);
   if (name == "_validate_each" && args.size() == 2)
@@ -1263,6 +1267,9 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       if (auto absence = propagated_none(args, callee ? &*callee : nullptr, node.name))
         return absence;
       retry_prelude_arity(node.name, env, callee, args);
+      if (callee && callee->kind == value::Kind::Map && args.size() == 1 &&
+          args[0].kind == value::Kind::String)
+        return invoke_prerequisite_callback(*callee, args);
       if (node.name == "apply_raw" && args.size() == 2) {
         // `apply_raw(proc, args)` invokes `proc` with `args` directly
         // (genia-2026's src/genia/builtins.py `apply_raw_fn`); it is
@@ -1424,7 +1431,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       if (node.rest_param.has_value() || !node.annotations.empty()) return std::nullopt;
       if (!pattern_match::all_executable(node.params)) return std::nullopt;
       for (const auto& arm : node.case_patterns) {
-        if (pattern_match::is_executable(arm)) continue;
+        if (pattern_match::is_executable(arm, node.kind == core_ir::Kind::FuncDef)) continue;
         if (node.kind != core_ir::Kind::FuncDef || arm.kind != pattern::Kind::Named ||
             arm.items.size() != 1 || !pattern_match::is_executable(arm.items.front()))
           return std::nullopt;
@@ -2034,7 +2041,8 @@ inline EnvPtr new_session_environment() {
     const std::string name(binding.first);
     env->define(name, value::Value::make_native_ref(name));
   }
-  for (const std::string name : {"map2", "_validate_field", "_validate_each", "collect_validated"})
+  for (const std::string name : {"map2", "_validate_required", "_validate_record",
+                                 "_validate_field", "_validate_each", "collect_validated"})
     env->define(name, value::Value::make_native_ref(name));
   env->define("stdin", value::Value::make_stdin_source());
   // The reference binds host `pi` before any prelude unit loads. Prelude

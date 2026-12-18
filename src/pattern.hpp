@@ -201,7 +201,7 @@ struct Pattern {
     return p;
   }
 
-  // One-argument `some(x)`: context absent (never matched by this host).
+  // One-argument `some(x)`: ordinary case arms ignore the context.
   static Pattern some_without_context(Pattern value) {
     Pattern p = some(std::move(value), wildcard());
     p.has_context = false;
