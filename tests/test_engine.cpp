@@ -1543,7 +1543,8 @@ TEST_CASE_METHOD(ConfigFixture, "R13 pipe constructs a local provider in the map
   auto result = genia::pipe_mode::try_run_pipe(R"(map((line) -> {
     provider = config_standard({SERVER_PORT: "configured"}, []) |> unwrap_or(none)
     config_view(provider, "SERVER_")("PORT")
-  }) |> each(print))", "row\n");
+  }) |> each(print))",
+                                               "row\n");
   REQUIRE(result);
   CHECK(result->stdout_text == "some(configured)\n");
   CHECK(result->stderr_text.empty());

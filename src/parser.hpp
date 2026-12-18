@@ -1714,20 +1714,12 @@ class Parser {
       if (peek().kind == TokenKind::Arrow) {
         advance();
         if (peek().kind == TokenKind::LBrace) {
-          advance();
-          std::vector<ast::Node> expressions;
-          while (peek().kind != TokenKind::RBrace) {
-            auto expression = parse_expr();
-            if (!expression.has_value()) {
-              pos_ = save;
-              return std::nullopt;
-            }
-            expressions.push_back(std::move(*expression));
-          }
-          advance();
-          if (!expressions.empty()) {
-            return ast::Node::lambda(std::move(params), ast::Node::block(std::move(expressions)));
-          }
+          // Lambda blocks share named bodies' local assignments and restrictions
+          // on nested declarations. Restore the cursor on speculative failure.
+          auto block = parse_function_block();
+          if (block) return ast::Node::lambda(std::move(params), std::move(*block));
+          pos_ = save;
+          return std::nullopt;
         }
         auto body = parse_expr();
         if (body.has_value()) {

@@ -396,6 +396,10 @@ inline std::optional<Value> call_flow_support(const std::string& name,
     std::optional<std::string> rendered;
     if (args[0].kind == value::Kind::String) {
       rendered = args[0].text;
+    } else if (args[0].kind == value::Kind::Outcome && args[0].outcome_value &&
+               args[0].outcome_value->kind == value::Kind::String && !args[0].outcome_context) {
+      // Qualified lookups print their successful string payload in display mode.
+      rendered = render::display(args[0], true);
     } else if (equality::is_numeric_kind(args[0].kind) || args[0].kind == value::Kind::Boolean ||
                args[0].kind == value::Kind::Symbol) {
       rendered = render::display(args[0]);
