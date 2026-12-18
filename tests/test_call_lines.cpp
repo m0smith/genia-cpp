@@ -164,4 +164,54 @@ void check_operator_controls() {
   check_line_result("1 + -1", "0");
 }
 REGISTER_TEST_CASE(check_operator_controls, "Operator lines preserve valid continuations");
+
+// Leading infix operators cannot consume the preceding statement's result.
+void check_leading_operators() {
+  for (const char* source : {"6\n+ 2",
+                             "6\n* 2",
+                             "6\n/ 2",
+                             "6\n% 2",
+                             "6\n== 2",
+                             "6\n!= 2",
+                             "6\n< 2",
+                             "6\n<= 2",
+                             "6\n> 2",
+                             "6\n>= 2",
+                             "true\n&& false",
+                             "6\n& 2",
+                             "6\n.. 2",
+                             "false\n|| true",
+                             "[1]\n++ [2]",
+                             "x = 6\n+ 2\nx",
+                             "h() = {\n6\n+ 2\n}\nh()",
+                             "(6\n+ 2)",
+                             "[6\n+ 2]",
+                             "{a: 6\n+ 2}",
+                             "f(x) = x\nf(6\n+ 2)",
+                             "((x) -> x\n+ 2)(6)",
+                             "g(x) = 1 -> 6\n+ 2 | _ -> 0\ng(1)",
+                             "6 # comment\n+ 2",
+                             "1 + 6\n* 2",
+                             "6\r\n+ 2"}) {
+    CAPTURE(source);
+    CHECK_FALSE(genia::engine::try_run(source));
+  }
+}
+REGISTER_TEST_CASE(check_leading_operators,
+                   "Leading operators refuse cross-line infix expressions");
+
+// Preserve unary statements, pipeline continuation and the physical closing line.
+void check_leading_boundaries() {
+  check_line_result("6\n- 2", "-2");
+  check_line_result("1 + 6\n- 2", "-2");
+  check_line_result("6 # comment\n- 2", "-2");
+  check_line_result("6\n|> ((x) -> x)", "6");
+  check_line_result("6 # comment\n|> ((x) -> x)", "6");
+  for (std::string literal : {"\"a\nb\"", "\"\"\"a\nb\"\"\""}) {
+    CAPTURE(literal);
+    check_line_result(literal + " == \"x\"", "false");
+    CHECK_FALSE(genia::engine::try_run(literal + "\n== \"x\""));
+  }
+}
+REGISTER_TEST_CASE(check_leading_boundaries, "Leading operators respect operand end lines");
 }  // namespace
