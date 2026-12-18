@@ -1414,3 +1414,127 @@ TEST_CASE("R13 config_standard rejects malformed arguments before acquisition") 
   CHECK(invalid->stderr_text ==
         "Error: config_standard expected a non-empty dotenv path string without NUL\n");
 }
+
+#include <unistd.h>
+
+#include <fstream>
+
+#include "../src/config_host.hpp"
+
+namespace {
+/// Isolate configuration from process state and restore callbacks on assertion failure.
+struct ConfigFixture {
+  genia::config::Host saved = genia::config::host;
+  int environments = 0, reads = 0;
+  std::string bytes, path;
+  ConfigFixture() {
+    genia::config::host = {[&] {
+                             ++environments;
+                             return genia::config::Source{{"A", "env"}, {"B", "env"}, {"C", "env"}};
+                           },
+                           [&](const std::string& name) {
+                             ++reads;
+                             path = name;
+                             return std::optional(bytes);
+                           }};
+  }
+  ~ConfigFixture() { genia::config::host = saved; }
+
+  /// Assert exact observable output including absence of diagnostics.
+  void output(const std::string& source, const std::string& expected) {
+    auto result = try_run(source);
+    REQUIRE(result);
+    CHECK(result->stderr_text.empty());
+    CHECK(result->exit_code == 0);
+    CHECK(result->stdout_text == expected + "\n");
+  }
+  const std::string standard = R"(config_standard({}, []))";
+};
+}  // namespace
+
+TEST_CASE_METHOD(ConfigFixture, "R13 snapshots precedence and exact path") {
+  bytes = "C=file\nD=file";
+  output(R"(p=config_standard({A:""}, ["--a","arg","--b","arg"], "explicit.env") |> unwrap_or(none)
+[config_get(p,"A"),config_get(p,"B"),config_get(p,"C"),config_get(p,"D"),config_get(p,"D")])",
+         R"([some(""), some("arg"), some("env"), some("file"), some("file")])");
+  CHECK(path == "explicit.env");
+  CHECK(environments == 1);
+  CHECK(reads == 1);
+  output(standard, "some(<config-provider>)");
+  CHECK(path == ".env");
+  CHECK(reads == 2);
+}
+
+TEST_CASE_METHOD(ConfigFixture, "R13 snapshots temporary dotenv grammar") {
+  char file[] = "/tmp/genia-env-XXXXXX";
+  int fd = mkstemp(file);
+  REQUIRE(fd >= 0);
+  close(fd);
+  struct Cleanup {
+    const char* file;
+    ~Cleanup() { unlink(file); }
+  } cleanup{file};
+  std::ofstream(file, std::ios::binary)
+      << "\xEF\xBB\xBF \t# ignored\r\n\t\r\n _1 \t= plain text \t# ignored\r\n"
+         "A=' \\n# ' #tail\na=\"\\\\\\\"\\n\\r\\t\"#tail\nB=#comment\nC=\nD=${A}";
+  genia::config::host.dotenv = [&](const std::string& name) {
+    if (name != ".env") throw std::runtime_error("unexpected");
+    std::ifstream in(file, std::ios::binary);
+    return std::optional(std::string(std::istreambuf_iterator<char>(in), {}));
+  };
+  output(
+      R"(p=config_provider([{kind:quote(dotenv),path:".env",required:true}]) |> unwrap_or(none)
+[config_get(p,"_1"),config_get(p,"A"),config_get(p,"a"),config_get(p,"B"),config_get(p,"C"),config_get(p,"D")])",
+      R"([some("plain text"), some(" \\n# "), some("\\\"\n\r\t"), some(""), some(""), some("${A}")])");
+}
+
+TEST_CASE_METHOD(ConfigFixture, "R13 snapshots reject invalid grammar without disclosure") {
+  for (auto invalid :
+       {"1A=x",  "é=x",    "A-B=x",     "export A=x", "A",        "A=x\nA=y",        "#\r",
+        "A=a#b", "A=a'b",  "A=a\"b",    "A=a\\b",     "A=\uFEFF", "\uFEFF\uFEFFX=x", "A='x",
+        "A=\"x", "A='x'y", "A=\"x\" y", "A=\"\\q\"",  "A=\"x\\",  "A='x\ny'",        "A=\"x\ny\"",
+        "A=\v\r"}) {
+    bytes = invalid;
+    output(standard,
+           R"(err("config-source-invalid", {source_index: 3, source_kind: dotenv, stage: parse}))");
+  }
+  bytes = "\xff";
+  output(standard,
+         R"(err("config-source-invalid", {source_index: 3, source_kind: dotenv, stage: decode}))");
+}
+
+TEST_CASE_METHOD(ConfigFixture, "R13 snapshots validate before acquiring") {
+  for (auto fields : {"", ",path:\"x\"", ",path:\"\",required:true", ",path:1,required:true",
+                      ",path:\"x\",required:1", ",path:\"x\",required:true,extra:true",
+                      ",path:\"x\\u0000\",required:true"}) {
+    auto result =
+        try_run(std::string("config_provider([{kind:quote(environment)},{kind:quote(dotenv)") +
+                fields + "}])");
+    REQUIRE(result);
+    CHECK(result->stderr_text ==
+          "Error: config_provider expected a valid dotenv descriptor at source index 1\n");
+  }
+  CHECK(environments == 0);
+  CHECK(reads == 0);
+}
+
+TEST_CASE_METHOD(ConfigFixture, "R13 snapshots normalize missing and failed sources") {
+  auto& host = genia::config::host;
+  host.dotenv = [](auto&) { return std::nullopt; };
+  output(standard, "some(<config-provider>)");
+  const auto failure =
+      R"(err("config-provider-failure", {source_index: 3, source_kind: dotenv, stage: acquire}))";
+  output(R"(config_standard({}, [], "explicit.env"))", failure);
+  host.dotenv = [](auto&) -> std::optional<std::string> { throw std::runtime_error("raw"); };
+  output(standard, failure);
+  host.dotenv = {};
+  output(
+      standard,
+      R"(err("config-source-unavailable", {source_index: 3, source_kind: dotenv, stage: acquire}))");
+  host.environment = [] { return genia::config::Source{{"", "bad"}}; };
+  output(standard, R"(err("config-provider-failure", {source_index: 2}))");
+  host.environment = []() -> genia::config::Source { throw std::runtime_error("raw"); };
+  output(standard, R"(err("config-provider-failure", {source_index: 2}))");
+  host.environment = {};
+  output(standard, R"(err("config-source-unavailable", {source_index: 2}))");
+}
