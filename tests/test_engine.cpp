@@ -1621,3 +1621,53 @@ dup(x,y) = (q,q) -> true | (q,r) -> false
 [transported==t,display(transported)])",
       R"([true, "<protected>"])");
 }
+
+TEST_CASE("R10 protected defaults are lazy and preserve Outcomes") {
+  check_protected(
+      R"([secret_get_or(p,"TOKEN",quote(use),1),secret_get_or(p,"MISSING",quote(use),()->"SAME")])",
+      "[some(<protected>), some(<protected>)]");
+  check_protected(R"(secret_get_or(p,"MISSING",quote(use),()->some("SAME",{k:1})))",
+                  "some(<protected>, {k: 1})");
+  check_protected(R"(secret_get_or(p,"MISSING",quote(use),()->some([t])))",
+                  "secret_get_or default success cannot contain a protected value", true);
+  check_protected(
+      R"([secret_get_or(p,"MISSING",quote(use),()->none("config-missing")),secret_get_or(p,"MISSING",quote(use),()->err("e",t))])",
+      R"gen([none("config-missing"), err("e", <protected>)])gen");
+  check_protected(R"(calls=ref(0)
+fallback() = {
+  ref_update(calls,(n)->n+1)
+  "SAME"
+}
+[secret_get_or(p,"EMPTY",quote(use),fallback),secret_get_or(p,"MISSING",quote(use),fallback),ref_get(calls)])",
+                  "[some(<protected>), some(<protected>), 1]");
+}
+
+TEST_CASE("R10 protected rejection precedence and diagnostics") {
+  check_protected(
+      R"(json_encode(represent("other",t)))",
+      R"gen(err(unsupported_json_value, {kind: json, operation: encode, status: error, reason: unsupported_json_value, value_type: "represented"}))gen");
+  check_protected(R"(json_encode(represent("json",t)))",
+                  R"(err("protected-value", {operation: "json-encode"}))");
+  check_protected(R"(format("{x:5}",{x:t}))", "protected-value: format", true);
+  check_protected(R"(format("{x}",{x:t}))", "protected-value: format", true);
+  check_protected("inspect([a])", "protected-value: log", true);
+  check_protected(R"(trace("TOKEN",t))", "protected-value: log", true);
+  check_protected(R"(assert_eq(a,secret_get(p,"TOKEN",quote(outbound))))", "assert_eq failed",
+                  true);
+  check_protected(R"(protected_match("json",t))",
+                  R"(protected_match expected reserved protected facet "secret")", true);
+  check_protected("map_put({},[t],1)", "protected values cannot be map keys", true);
+  check_protected(
+      "[t+1,t<t,-t]",
+      R"([none("type-error", {source: "+", left: "protected", right: "int"}), none("type-error", {source: "<", left: "protected", right: "protected"}), none("type-error", {source: "unary-minus", received: "protected"})])");
+}
+
+TEST_CASE("R10 protected Sheet key precedence and CSV") {
+  check_protected(R"(render_csv(sheet([["k",[t]]])))",
+                  "protected-value: render-csv cell at row 0, column 0", true);
+  check_protected("sheet([[t,[1]]])", "protected values cannot be Sheet column names", true);
+  check_protected(R"(inner_join("k","k",sheet([["k",[]]]),sheet([["k",[[a]]]])))",
+                  "protected-value: inner-join key at left row 0", true);
+  check_protected(R"(inner_join("k","k",sheet([["k",[t]]]),sheet([["k",[nil]]])))",
+                  "inner_join expected a legal key at left row 0", true);
+}
