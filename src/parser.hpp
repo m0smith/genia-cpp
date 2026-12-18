@@ -770,6 +770,13 @@ class Parser {
   }
   Token advance() { return tokens_[pos_++]; }
 
+  // Check adjacency without consuming tokens. Comments can separate a name
+  // from a later statement even when no newline token survives lexing.
+  bool starts_named_call() const {
+    return peek().kind == TokenKind::Ident && peek_at(1).kind == TokenKind::LParen &&
+           peek().line == peek_at(1).line;
+  }
+
   // ---- Statements --------------------------------------------------
 
   // Parses one statement, backtracking only before a declaration header is
@@ -867,7 +874,7 @@ class Parser {
   // that is not this exact shape, so an ordinary call statement falls
   // through to `parse_pipeline_expr` unaffected.
   std::optional<ast::Node> try_parse_func_def() {
-    if (!(peek().kind == TokenKind::Ident && peek_at(1).kind == TokenKind::LParen)) {
+    if (!starts_named_call()) {
       return std::nullopt;
     }
     const size_t save = pos_;
@@ -1126,14 +1133,13 @@ class Parser {
     if (peek().kind == TokenKind::Ident && peek().text == "open") {
       const size_t save = pos_;
       advance();  // 'open'
-      if (!(peek().kind == TokenKind::Ident && peek_at(1).kind == TokenKind::LParen)) {
+      if (!starts_named_call()) {
         pos_ = save;
         return std::nullopt;
       }
       return parse_open_pattern_clause(/*is_open_decl=*/true);
     }
-    if (peek().kind == TokenKind::Ident && peek_at(1).kind == TokenKind::LParen &&
-        is_open_name(peek().text)) {
+    if (starts_named_call() && is_open_name(peek().text)) {
       if (!header_looks_like_open_clause()) {
         return std::nullopt;
       }
@@ -1298,6 +1304,7 @@ class Parser {
                                                canonical->exponent);
     }
     if (peek().kind == TokenKind::Ident) {
+      if (peek_at(1).kind == TokenKind::LParen && !starts_named_call()) return std::nullopt;
       const std::string text = peek().text;
       advance();
       if (text == "_") {
@@ -1572,13 +1579,11 @@ class Parser {
     if (!factor.has_value()) {
       return std::nullopt;
     }
-    if (peek().kind == TokenKind::LParen && factor->kind != ast::Kind::Lambda &&
-        factor->kind != ast::Kind::Call)
-      return std::nullopt;
+
     // The reference never continues a call across a newline: a `(` that starts
     // a later line begins a new statement (or is a parse error inside brackets).
-    while (peek().kind == TokenKind::LParen && pos_ > 0 &&
-           peek().line == tokens_[pos_ - 1].line) {
+    while (peek().kind == TokenKind::LParen && pos_ > 0 && peek().line == tokens_[pos_ - 1].line) {
+      if (factor->kind != ast::Kind::Lambda && factor->kind != ast::Kind::Call) return std::nullopt;
       advance();
       auto args = parse_call_args(TokenKind::RParen);
       if (!args) return std::nullopt;
@@ -1814,7 +1819,7 @@ class Parser {
         advance();
         return ast::Node::bool_literal(false);
       }
-      if ((name == "quote" || name == "quasiquote") && peek_at(1).kind == TokenKind::LParen) {
+      if ((name == "quote" || name == "quasiquote") && starts_named_call()) {
         advance();
         advance();
         // Bare special-form names are identifiers in quoted data. The
@@ -1842,15 +1847,15 @@ class Parser {
       // R31 CPP-3: `some(...)` is an ordinary call (the reference prelude's
       // `some(..args) = _some(..args)`) and bare `nil` or `none` is the absence
       // literal. Every other reserved word, and `nil(...)`, stays unsupported.
-      if ((name == "nil" || name == "none") && peek_at(1).kind != TokenKind::LParen) {
+      if ((name == "nil" || name == "none") && !starts_named_call()) {
         advance();
         return ast::Node::nil();
       }
       if (is_reserved_keyword(name) &&
-          !((name == "none" || name == "some") && peek_at(1).kind == TokenKind::LParen)) {
+          !((name == "none" || name == "some") && starts_named_call())) {
         return std::nullopt;
       }
-      if (peek_at(1).kind == TokenKind::LParen) {
+      if (starts_named_call()) {
         const int name_line = advance().line;  // name
         advance();                             // '('
         auto args = parse_call_args(TokenKind::RParen);
