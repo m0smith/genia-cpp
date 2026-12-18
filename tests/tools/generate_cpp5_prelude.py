@@ -41,7 +41,7 @@ def declarations(source: str) -> str:
 
 # The list unit is loaded as a bounded declaration subset. Its triggers remain
 # the full reference registration so loading happens at the reference time.
-SUBSETS = {"list": ("reduce", "map", "map_acc", "count")}
+SUBSETS = {"list": ("first", "reduce", "map", "map_acc", "count")}
 DECLARATION = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*[?!]?)\(")
 
 

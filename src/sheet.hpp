@@ -441,6 +441,7 @@ inline Value collect_records(const Value& input) {
 // and position. No text leaves the function until the full CSV is valid.
 inline std::string csv_field(const Value& cell, const std::string& location) {
   std::string text;
+  if (value::contains_protected(cell)) misuse("protected-value: render-csv " + location);
   if (cell.kind == Kind::String || cell.kind == Kind::Symbol) {
     text = cell.text;
   } else if (cell.kind == Kind::Float64) {

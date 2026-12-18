@@ -17,8 +17,6 @@
 // is deliberately not a general Genia value representation yet.
 #pragma once
 
-#include "config_snapshot.hpp"
-
 #include <cstdint>
 #include <memory>
 #include <mutex>
@@ -29,6 +27,7 @@
 #include <vector>
 
 #include "bignum.hpp"
+#include "config_snapshot.hpp"
 #include "pattern.hpp"
 
 namespace genia::core_ir {
@@ -70,6 +69,7 @@ enum class Kind : std::uint8_t {
   // display).
   Nil,
   ConfigProvider,
+  Protected,
   Opaque
 };
 
@@ -168,8 +168,9 @@ struct Closure {
 // A tagged runtime payload. The kind selects which fields callers may read.
 struct Value {
   Kind kind = Kind::Opaque;
+  std::shared_ptr<const config::Snapshot::Secret> secret;   // Opaque carrier shared by aliases.
   std::shared_ptr<const config::Snapshot> config_provider;  // Identity survives value copies.
-  bignum::Integer integer;  // valid when kind == Integer
+  bignum::Integer integer;                                  // valid when kind == Integer
   // valid when kind == Decimal (R22 section 2): value is
   // decimal_coefficient * 10^decimal_exponent, canonicalized (zero is
   // exactly coefficient 0/exponent 0; a nonzero coefficient's magnitude
@@ -473,5 +474,47 @@ class OrderedMap {
   std::vector<std::pair<Value, Value>> entries_;
   std::unordered_map<std::string, size_t> index_;
 };
+
+/// Inspect only transport containers, never closures, references or lazy sources.
+/// Borrow nodes for the duration of the scan and visit shared subtrees once.
+inline bool contains_protected(const Value& root) {
+  std::vector<const Value*> pending{&root};
+  std::set<const Value*> seen;
+  while (!pending.empty()) {
+    auto node = pending.back();
+    pending.pop_back();
+    if (!node || !seen.insert(node).second) continue;
+    switch (node->kind) {
+      case Kind::Protected:
+        return true;
+      case Kind::Outcome:
+        pending.push_back(node->outcome_value.get());
+        pending.push_back(node->outcome_reason.get());
+        pending.push_back(node->outcome_context.get());
+        break;
+      case Kind::Represented:
+        pending.push_back(node->represented_value.get());
+        break;
+      case Kind::List:
+        for (const auto& item : *node->list_items) pending.push_back(&item);
+        break;
+      case Kind::Map:
+        for (const auto& [key, item] : node->map->items()) {
+          pending.push_back(&key);
+          pending.push_back(&item);
+        }
+        break;
+      case Kind::Sheet:
+        for (const auto& column : node->sheet->columns) {
+          pending.push_back(&column.name);
+          for (const auto& item : *column.cells) pending.push_back(&item);
+        }
+        break;
+      default:
+        break;
+    }
+  }
+  return false;
+}
 
 }  // namespace genia::value

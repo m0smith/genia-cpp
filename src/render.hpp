@@ -295,6 +295,8 @@ inline std::optional<std::string> display(const value::Value& value, bool human)
       return "<bytes " + std::to_string(value.text.size()) + ">";
     case value::Kind::Nil:
       return std::string("none(\"nil\")");
+    case value::Kind::Protected:
+      return value.secret->display();
     case value::Kind::ConfigProvider:
       return std::string("<config-provider>");
     case value::Kind::Closure:

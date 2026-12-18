@@ -20,7 +20,7 @@
 //   - math.genia, whole (including `pi = pi`, which rebinds the session's
 //     initial host `pi` to itself and so keeps any earlier assignment);
 //   - validation.genia, whole;
-//   - list.genia, only the `reduce`, `map`, `map_acc` and `count`
+//   - list.genia, only the `first`, `reduce`, `map`, `map_acc` and `count`
 //     declarations, triggered by every name the reference registers for
 //     the list unit. The remaining list declarations stay with the
 //     existing native functions or remain unsupported, but the loader still

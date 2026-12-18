@@ -251,9 +251,17 @@ inline std::optional<Value> config_arguments(const std::vector<Value>& args, boo
   return config_provider(Value::make_list({overrides, descriptor, environment, dotenv}));
 }
 
+/// Validate purposes before secret_get lookup and after secret_view prefix checks.
+/// The symbol text stays host-side and is never included in diagnostics.
+inline void check_purpose(const Value& purpose, const std::string& operation) {
+  if (purpose.kind != value::Kind::Symbol || purpose.text.empty())
+    throw value::FlowError{operation + " expected a non-empty purpose symbol"};
+}
+
 /// Look up one key with the reference `_get_configuration` validation order:
 /// provider, then key. Misuse names `operation` and never includes key text.
-inline Value config_lookup(const Value& provider, const Value& key, const std::string& operation) {
+inline Value config_lookup(const Value& provider, const Value& key, const std::string& operation,
+                           const Value* purpose = nullptr) {
   if (provider.kind != value::Kind::ConfigProvider)
     throw value::FlowError{operation + " expected a configuration provider, received " +
                            flow::runtime_type_name(provider)};
@@ -261,6 +269,14 @@ inline Value config_lookup(const Value& provider, const Value& key, const std::s
     throw value::FlowError{operation +
                            " expected a non-empty configuration key string without NUL, received " +
                            flow::runtime_type_name(key)};
+  if (purpose) {
+    auto secret = provider.config_provider->secret(key.text, purpose->text);
+    if (!secret) return Value::make_outcome_none(Value::make_string("config-missing"));
+    Value result;
+    result.kind = value::Kind::Protected;
+    result.secret = std::make_shared<const config::Snapshot::Secret>(std::move(*secret));
+    return Value::make_outcome_some(std::move(result));
+  }
   auto found = provider.config_provider->get(key.text);
   if (found) return Value::make_outcome_some(Value::make_string(*found));
   return Value::make_outcome_none(Value::make_string("config-missing"));
@@ -271,7 +287,8 @@ inline Value config_lookup(const Value& provider, const Value& key, const std::s
 inline bool is_first_class(const std::string& name) {
   return name == "lines" || name == "collect" || name == "run" || name == "keep_some" ||
          name == "_pipe_run" || name == "upper" || name == "trim" || name == "parse_int" ||
-         name == "print" || name == "length" || name == "map_keys" || name == "map_values";
+         name == "some?" || name == "print" || name == "length" || name == "map_keys" ||
+         name == "map_values";
 }
 
 inline bool is_ascii(const std::string& text) {
@@ -454,6 +471,52 @@ inline std::vector<Value> map_entry_pairs(const Value& candidate) {
 // Callers must treat std::nullopt as "this case is unsupported", never
 // attempt a fallback value.
 inline std::optional<Value> call(const std::string& name, const std::vector<Value>& args) {
+  using value::Kind;
+  if (name == "secret_get" && args.size() == 3) {
+    check_purpose(args[2], name);
+    return config_lookup(args[0], args[1], name, &args[2]);
+  }
+  if (name == "protected_match" && args.size() == 2) {
+    if (args[0].kind != Kind::String)
+      throw value::FlowError{"protected_match expected a non-empty facet string, received " +
+                             flow::runtime_type_name(args[0])};
+    if (args[0].text.empty())
+      throw value::FlowError{"protected_match expected a non-empty facet string"};
+    if (args[0].text != "secret")
+      throw value::FlowError{"protected_match expected reserved protected facet \"secret\""};
+    if (args[1].kind == Kind::Protected) return Value::make_outcome_some(args[1]);
+    return Value::make_outcome_none(Value::make_string("representation-mismatch"));
+  }
+  if ((name == "strip_representation" || name == "represent" || name == "representation_match") &&
+      args.size() == 2 && args[0].kind == Kind::String && args[0].text == "secret")
+    throw value::FlowError{name + " cannot use reserved protected facet \"secret\""};
+  if (name == "print" || name == "log")
+    for (const auto& arg : args)
+      if (value::contains_protected(arg)) throw value::FlowError{"protected-value: " + name};
+  if (name == "json_encode" && args.size() == 1 && value::contains_protected(args[0])) {
+    auto context = Value::make_map(std::make_shared<value::OrderedMap>());
+    config_field(context, "operation", Value::make_string("json-encode"));
+    return Value::make_outcome_err(Value::make_string("protected-value"), context);
+  }
+  if (name == "debug_repr" && args.size() == 1 && value::contains_protected(args[0])) {
+    auto text = render::display(args[0]);
+    if (!text) return std::nullopt;
+    return Value::make_string(*text);
+  }
+  if (name == "assert_eq" && args.size() == 2 && value::contains_protected(args[0]) &&
+      equality::structural_equal(args[0], args[1]))
+    return Value::make_outcome_none(Value::make_string("nil"));
+  if ((name == "upper" || name == "trim" || name == "parse_int" || name == "utf8_encode") &&
+      args.size() == 1 && args[0].kind == Kind::Protected)
+    throw value::FlowError{name + " expected a string, received protected"};
+  if ((name == "concat" || name == "contains") && args.size() == 2 &&
+      (args[0].kind == Kind::Protected ||
+       (args[0].kind == Kind::String && args[1].kind == Kind::Protected)))
+    throw value::FlowError{name + " expected a string, received protected"};
+  if ((name == "map_put" || name == "map_get" || name == "map_has?" || name == "map_remove") &&
+      args.size() == (name == "map_put" ? 3u : 2u) && args[0].kind == Kind::Map &&
+      args[1].kind == Kind::Protected)
+    throw value::FlowError{"protected values cannot be map keys"};
   if (name == "config_args" && args.size() == 1) return config_arguments(args, false);
   if (name == "config_standard" && (args.size() == 2 || args.size() == 3))
     return config_arguments(args, true);

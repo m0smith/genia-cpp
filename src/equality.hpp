@@ -389,6 +389,8 @@ inline bool structural_equal_unbounded(const value::Value& a, const value::Value
       return a.flow == b.flow;
     case value::Kind::Nil:
       return true;  // Two internal nulls compare equal, distinct from Outcome none.
+    case value::Kind::Protected:
+      return *a.secret == *b.secret;
     case value::Kind::ConfigProvider:
       return a.config_provider == b.config_provider;
     case value::Kind::StdinSource:

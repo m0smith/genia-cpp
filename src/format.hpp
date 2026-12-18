@@ -197,6 +197,7 @@ inline std::optional<std::string> render_template(const std::string& input,
     saw_field_spec = true;
     const value::Value* resolved = lookup_field(fields, name);
     if (resolved == nullptr) return std::nullopt;
+    if (value::contains_protected(*resolved)) throw FormatError{"protected-value: format"};
     output += apply_spec(*resolved, field.substr(colon + 1));
     i = close + 1;
   }

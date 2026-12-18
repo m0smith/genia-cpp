@@ -689,16 +689,21 @@ inline std::optional<value::Value> config_get_or(const std::vector<value::Value>
 // R10 `config_view(provider, prefix)`: validate both, then return an inert
 // one-argument callable that captures them. No lookup happens at construction.
 inline value::Value config_view(const std::vector<value::Value>& args) {
+  const std::string operation = args.size() == 3 ? "secret_view" : "config_view";
   using value::Kind;
   if (args[0].kind != Kind::ConfigProvider)
-    throw value::FlowError{"config_view expected a configuration provider, received " +
+    throw value::FlowError{operation + " expected a configuration provider, received " +
                            flow::runtime_type_name(args[0])};
   if (args[1].kind != Kind::String || args[1].text.find('\0') != std::string::npos)
-    throw value::FlowError{"config_view expected a prefix string without NUL, received " +
+    throw value::FlowError{operation + " expected a prefix string without NUL, received " +
                            flow::runtime_type_name(args[1])};
   auto captured = std::make_shared<Environment>();
   captured->define("provider", args[0]);
   captured->define("prefix", args[1]);
+  if (args.size() == 3) {
+    native_functions::check_purpose(args[2], operation);
+    captured->define("purpose", args[2]);
+  }
   auto closure = std::make_shared<value::Closure>();
   closure->native_name = "_config_view";
   closure->captured_env = std::move(captured);
@@ -709,16 +714,19 @@ inline value::Value config_view(const std::vector<value::Value>& args) {
 inline value::Value invoke_config_view(const value::Closure& view,
                                        const std::vector<value::Value>& args) {
   if (args.size() != 1) throw value::UnsupportedError{};
+  auto purpose = view.captured_env->lookup("purpose");
+  const std::string operation = purpose ? "secret_view" : "config_view";
   const auto& name = args[0];
   if (!native_functions::valid_config_key(name))
-    throw value::FlowError{
-        "config_view expected a non-empty logical name string without NUL, received " +
-        flow::runtime_type_name(name)};
+    throw value::FlowError{operation +
+                           " expected a non-empty logical name string without NUL, received " +
+                           flow::runtime_type_name(name)};
   auto provider = view.captured_env->lookup("provider");
   auto prefix = view.captured_env->lookup("prefix");
   if (!provider || !prefix) throw value::UnsupportedError{};
-  return native_functions::config_lookup(*provider, value::Value::make_string(prefix->text + name.text),
-                                         "config_get");
+  return native_functions::config_lookup(
+      *provider, value::Value::make_string(prefix->text + name.text),
+      purpose ? "secret_get" : "config_get", purpose ? &*purpose : nullptr);
 }
 
 // Natives that need evaluator machinery (callbacks or capturing callables),
@@ -726,7 +734,8 @@ inline value::Value invoke_config_view(const value::Closure& view,
 inline std::optional<value::Value> call_native(const std::string& name,
                                                const std::vector<value::Value>& args) {
   if (name == "config_get_or" && args.size() == 3) return config_get_or(args);
-  if (name == "config_view" && args.size() == 2) return config_view(args);
+  if ((name == "secret_view" && args.size() == 3) || (name == "config_view" && args.size() == 2))
+    return config_view(args);
   return native_functions::call(name, args);
 }
 
@@ -1875,6 +1884,13 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
       return absence;
     const bool bound_closure = callee.has_value() && callee->kind == value::Kind::Closure &&
                                callee->closure->native_name.empty();
+    // The matcher receives the success leaf and returns an Outcome itself.
+    // Leave contextual successes and user overrides to general pipeline lifting.
+    if (!callee && stage.name == "protected_match" && args.size() == 2 &&
+        is_some_outcome(stage_value) && stage_value.outcome_value && !stage_value.outcome_context) {
+      args.back() = *stage_value.outcome_value;
+      return call_native(stage.name, args);
+    }
     require_some_aware_stage(stage_value, bound_closure ? callee->closure.get() : nullptr,
                              (callee.has_value() && callee->kind == value::Kind::Closure)
                                  ? callee->closure->native_name

@@ -158,6 +158,8 @@ inline std::string runtime_type_name(const Value& v) {
     case value::Kind::Cell:
       // The reference host reports an unclassified Cell by its host class name.
       return "GeniaCell";
+    case value::Kind::Protected:
+      return "protected";
     case value::Kind::ConfigProvider:
       return "GeniaConfigProvider";
     case value::Kind::Opaque:
