@@ -1747,3 +1747,21 @@ a = config_view(p, "A_")
   REQUIRE(result.has_value());
   CHECK(result->stdout_text == "[true, false, false, false, true]\n");
 }
+
+TEST_CASE_METHOD(ConfigFixture, "Environment snapshots with malformed UTF-8 answer unsupported") {
+  // The reference decodes such entries with surrogate escapes, and later
+  // behaviour is host-specific (replacement output, internal length errors),
+  // so this host refuses the snapshot rather than approximate it.
+  for (auto entry : {genia::config::Source{{"A", "ok"}, {"B", "a\xff" "b"}},
+                     genia::config::Source{{"A", "ok"}, {"B\xfe", "v"}},
+                     genia::config::Source{{"A", "ok"}, {"B", "\xed\xa0\x80"}}}) {
+    genia::config::host.environment = [entry] { return entry; };
+    CHECK_FALSE(try_run(R"(p = config_provider([{kind: quote(environment)}]) |> unwrap_or(none)
+config_get(p, "A"))").has_value());
+    CHECK_FALSE(try_run(R"(config_standard({}, []) |> unwrap_or(none) |> ((p) -> config_get(p, "A")))")
+                    .has_value());
+  }
+  genia::config::host.environment = [] { return genia::config::Source{{"A", "ok"}}; };
+  output(R"(p = config_provider([{kind: quote(environment)}]) |> unwrap_or(none)
+config_get(p, "A"))", R"(some("ok"))");
+}
