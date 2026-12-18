@@ -1552,3 +1552,72 @@ TEST_CASE_METHOD(ConfigFixture, "R13 pipe constructs a local provider in the map
   CHECK(environments == 1);
   CHECK(reads == 1);
 }
+
+namespace {
+/// Check both streams for every protected fixture before comparing exact results.
+void check_protected(const std::string& expression, const std::string& expected,
+                     bool error = false) {
+  auto result = try_run(
+      R"(p=config_provider([{kind:quote(values),values:{TOKEN:"PAYLOAD_SENTINEL_591",EMPTY:"",A:"SAME",B:"SAME",C:"OTHER"}}]) |> unwrap_or(none)
+a=secret_get(p,"TOKEN",quote(outbound))
+t=a |> unwrap_or(none)
+)" + expression);
+  REQUIRE(result);
+  for (auto payload : {"PAYLOAD_SENTINEL_591", "SAME", "OTHER"}) {
+    REQUIRE(result->stdout_text.find(payload) == std::string::npos);
+    REQUIRE(result->stderr_text.find(payload) == std::string::npos);
+  }
+  CHECK(result->exit_code == (error ? 1 : 0));
+  CHECK(result->stdout_text == (error ? "" : expected + "\n"));
+  CHECK(result->stderr_text == (error ? "Error: " + expected + "\n" : ""));
+}
+}  // namespace
+
+TEST_CASE("R10 protected rendering and rejection") {
+  check_protected(
+      R"([display(t),debug_repr(t),debug_repr([a]),t,err("e",t)])",
+      R"(["<protected>", "<protected>", "[some(<protected>)]", <protected>, err("e", <protected>)])");
+  check_protected("print(t)", "protected-value: print", true);
+  check_protected(R"(print(err("e",{k:[a]})))", "protected-value: print", true);
+  check_protected("log([a])", "protected-value: log", true);
+  for (std::string name : {"upper", "trim", "parse_int", "utf8_encode", "concat", "contains"})
+    check_protected(name + ((name == "concat" || name == "contains") ? "(t,t)" : "(t)"),
+                    name + " expected a string, received protected", true);
+  check_protected("json_encode([t])", R"(err("protected-value", {operation: "json-encode"}))");
+  check_protected("map_put({}, t, 1)", "protected values cannot be map keys", true);
+  check_protected(R"(strip_representation("secret", "PAYLOAD_SENTINEL_591"))",
+                  R"(strip_representation cannot use reserved protected facet "secret")", true);
+}
+
+TEST_CASE("R10 protected purpose and view validation") {
+  check_protected("secret_get(1,1,1)", "secret_get expected a non-empty purpose symbol", true);
+  check_protected("secret_get(1,1,quote(use))",
+                  "secret_get expected a configuration provider, received int", true);
+  check_protected(
+      R"(secret_get(p,"",quote(use)))",
+      "secret_get expected a non-empty configuration key string without NUL, received string",
+      true);
+  check_protected("secret_view(1,1,1)",
+                  "secret_view expected a configuration provider, received int", true);
+  check_protected(
+      R"(secret_view(p,"",quote(use))(""))",
+      "secret_view expected a non-empty logical name string without NUL, received string", true);
+  check_protected(R"(v=secret_view(p,"",quote(use))
+[v("TOKEN") |> protected_match("secret") |> some?, v("EMPTY") |> protected_match("secret") |> some?, v("MISSING")])",
+                  R"gen([true, true, none("config-missing")])gen");
+}
+
+TEST_CASE("R10 protected identity matching and transport") {
+  check_protected(R"(x=secret_get(p,"A",quote(use))
+y=secret_get(p,"B",quote(use))
+z=secret_get(p,"C",quote(use))
+dup(x,y) = (q,q) -> true | (q,r) -> false
+[x==x,x==y,x==z,[{k:x}]==[{k:y}],{k:x}=={k:x},dup(x,x),dup(x,y),dup(x,z),none?(assert_eq(x,x)),t=="PAYLOAD_SENTINEL_591",a==secret_get(p,"TOKEN",quote(outbound))])",
+                  "[true, false, false, false, true, true, false, false, true, false, false]");
+  check_protected(R"([protected_match("secret",t),protected_match("secret",a)])",
+                  R"gen([some(<protected>), none("representation-mismatch")])gen");
+  check_protected(
+      R"(transported=[t] |> each((value) -> value) |> collect |> first |> unwrap_or(none)
+[transported==t,display(transported)])",
+      R"([true, "<protected>"])");
+}
