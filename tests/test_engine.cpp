@@ -1720,3 +1720,30 @@ TEST_CASE("E32 Templates dispatch context-free Outcome patterns inside list arms
 f([some(1,{k:2}),err("e",{k:1})]))",
                   R"([1, "e"])");
 }
+
+TEST_CASE("A call never continues across a newline, matching the reference") {
+  // Reference: a `(` that starts a line begins a new statement; inside brackets
+  // it is a parse error (answered unsupported here). A `(` on the same line
+  // continues the call even when its arguments span lines.
+  auto top = try_run("f = (a) -> (b) -> a + b\nf(1)\n(2)");
+  REQUIRE(top.has_value());
+  CHECK(top->stdout_text == "2\n");
+  auto block = try_run("h() = {\n  ((a) -> (b) -> 99)(1)\n  (2)\n}\nh()");
+  REQUIRE(block.has_value());
+  CHECK(block->stdout_text == "2\n");
+  auto lambda = try_run("((a) -> 1)\n(5)");
+  REQUIRE(lambda.has_value());
+  CHECK(lambda->stdout_text == "5\n");
+  auto same_line = try_run("f = (a) -> (b) -> a + b\nf(1)(\n2)");
+  REQUIRE(same_line.has_value());
+  CHECK(same_line->stdout_text == "3\n");
+  CHECK_FALSE(try_run("f = (a) -> (b) -> a + b\n[f(1)\n(2)]").has_value());
+}
+
+TEST_CASE("Configuration views are distinct identity-bearing callables") {
+  auto result = try_run(R"genia(p = config_provider([{kind: quote(values), values: {A_X: "1", B_X: "2"}}]) |> unwrap_or(none)
+a = config_view(p, "A_")
+[a == a, a == config_view(p, "A_"), a == config_view(p, "B_"), a == secret_view(p, "A_", quote(use)), print == print])genia");
+  REQUIRE(result.has_value());
+  CHECK(result->stdout_text == "[true, false, false, false, true]\n");
+}
