@@ -33,6 +33,7 @@
 #include <vector>
 
 #include "cell.hpp"
+#include "config_host.hpp"
 #include "equality.hpp"
 #include "float64.hpp"
 #include "flow.hpp"
@@ -78,9 +79,117 @@ inline Value config_args_error() {
   return Value::make_outcome_err(Value::make_string("config-source-invalid"), context);
 }
 
+/// Construct a public failure without carrying host data or exceptions.
+inline Value source_error(size_t index, const std::string& reason, const std::string& stage = {}) {
+  auto context = Value::make_map(std::make_shared<value::OrderedMap>());
+  config_field(context, "source_index", Value::make_integer(bignum::Integer::from_u64(index)));
+  if (!stage.empty()) {
+    config_field(context, "source_kind", Value::make_symbol("dotenv"));
+    config_field(context, "stage", Value::make_symbol(stage));
+  }
+  return Value::make_outcome_err(Value::make_string(reason), context);
+}
+
+/// Borrow validated descriptors until construction returns. Only external
+/// sources need callbacks. Each callback runs once, in descriptor order.
+/// Stop at the first failure and discard every partially populated source.
+inline Value acquire_sources(const Value& descriptors, std::vector<config::Source>& sources) {
+  const auto& host = config::host;
+  for (size_t i = 0; i < sources.size(); ++i) {
+    const auto& descriptor = (*descriptors.list_items)[i];
+    const auto& kind = descriptor_field(descriptor, "kind")->text;
+    if (kind == "values") continue;
+    if (kind == "environment") {
+      if (!host.environment) return source_error(i, "config-source-unavailable");
+      try {
+        sources[i] = host.environment();
+      } catch (...) {
+        return source_error(i, "config-provider-failure");
+      }
+      for (const auto& [key, item] : sources[i])
+        if (key.empty() || key.find('\0') != key.npos)
+          return source_error(i, "config-provider-failure");
+      continue;
+    }
+    if (!host.dotenv) return source_error(i, "config-source-unavailable", "acquire");
+    std::optional<std::string> bytes;
+    try {
+      bytes = host.dotenv(descriptor_field(descriptor, "path")->text);
+    } catch (...) {
+      return source_error(i, "config-provider-failure", "acquire");
+    }
+    if (!bytes) {
+      if (!descriptor_field(descriptor, "required")->boolean) continue;
+      return source_error(i, "config-provider-failure", "acquire");
+    }
+    if (!utf8::is_well_formed(*bytes)) return source_error(i, "config-source-invalid", "decode");
+    auto parsed = config::parse_dotenv(*bytes);
+    if (!parsed) return source_error(i, "config-source-invalid", "parse");
+    sources[i] = std::move(*parsed);
+  }
+  Value result;
+  result.kind = value::Kind::ConfigProvider;
+  result.config_provider = std::make_shared<const config::Snapshot>(sources);
+  return Value::make_outcome_some(result);
+}
+
+/// Validate every descriptor before host access. Misuse throws FlowError
+/// in descriptor order. Successful construction owns all snapshot data.
+inline Value config_provider(const Value& descriptors) {
+  using value::Kind;
+  if (descriptors.kind != Kind::List)
+    throw value::FlowError{"config_provider expected a list of source descriptors, received " +
+                           flow::runtime_type_name(descriptors)};
+  std::vector<config::Source> sources;
+
+  for (const auto& descriptor : *descriptors.list_items) {
+    const auto at = std::to_string(sources.size());
+    if (descriptor.kind != Kind::Map)
+      throw value::FlowError{"config_provider expected a source descriptor map at index " + at +
+                             ", received " + flow::runtime_type_name(descriptor)};
+    const Value* kind = descriptor_field(descriptor, "kind");
+    if (!kind)
+      throw value::FlowError{"config_provider expected a source kind symbol at index " + at +
+                             ", received none"};
+    if (kind->kind != Kind::Symbol)
+      throw value::FlowError{"config_provider expected a source kind symbol at index " + at +
+                             ", received " + flow::runtime_type_name(*kind)};
+    auto& source = sources.emplace_back();
+    if (kind->text == "environment") continue;
+    if (kind->text == "dotenv") {
+      const auto* path = descriptor_field(descriptor, "path");
+      const auto* required = descriptor_field(descriptor, "required");
+      size_t fields = 0;
+      for (const auto& [key, item] : descriptor.map->items())
+        if (key.kind == Kind::String) ++fields;
+      if (fields != 3 || !path || !valid_config_key(*path) || !required ||
+          required->kind != Kind::Boolean)
+        throw value::FlowError{
+            "config_provider expected a valid dotenv descriptor at source index " + at};
+      continue;
+    }
+    if (kind->text != "values")
+      throw value::FlowError{"config_provider received unsupported source kind at index " + at};
+    const Value* entries = descriptor_field(descriptor, "values");
+    if (!entries)
+      throw value::FlowError{"config_provider expected a values map at index " + at +
+                             ", received none"};
+    if (entries->kind != Kind::Map)
+      throw value::FlowError{"config_provider expected a values map at index " + at +
+                             ", received " + flow::runtime_type_name(*entries)};
+
+    for (const auto& [key, item] : entries->map->items()) {
+      if (!valid_config_key(key) || item.kind != Kind::String)
+        throw value::FlowError{
+            "config_provider expected valid string keys and string values at source index " + at};
+      source.emplace(key.text, item.text);
+    }
+  }
+  return acquire_sources(descriptors, sources);
+}
+
 /// Validate borrowed inputs before parsing. Misuse raises FlowError, syntax errors
-/// return an atomic Outcome. Standard acquisition remains unsupported after a
-/// successful parse because this host cannot snapshot environment and dotenv.
+/// return an atomic Outcome. Only valid standard calls acquire external sources.
 inline std::optional<Value> config_arguments(const std::vector<Value>& args, bool standard) {
   using value::Kind;
   if (standard) {
@@ -126,58 +235,20 @@ inline std::optional<Value> config_arguments(const std::vector<Value>& args, boo
       return config_args_error();
     config_field(values, key, tokens[i + 1]);
   }
-  if (standard) return std::nullopt;
   auto descriptor = Value::make_map(std::make_shared<value::OrderedMap>());
   config_field(descriptor, "kind", Value::make_symbol("values"));
   config_field(descriptor, "values", values);
-  return Value::make_outcome_some(descriptor);
-}
-
-/// Construct an immutable snapshot from explicit literal descriptors, validating
-/// in index order with the reference's messages. Environment and dotenv sources
-/// are not implemented, so a descriptor naming one leaves the call unsupported.
-inline std::optional<Value> literal_provider(const Value& descriptors) {
-  using value::Kind;
-  if (descriptors.kind != Kind::List)
-    throw value::FlowError{"config_provider expected a list of source descriptors, received " +
-                           flow::runtime_type_name(descriptors)};
-  std::vector<config::Source> sources;
-  size_t index = 0;
-  for (const auto& descriptor : *descriptors.list_items) {
-    const auto at = std::to_string(index);
-    if (descriptor.kind != Kind::Map)
-      throw value::FlowError{"config_provider expected a source descriptor map at index " + at +
-                             ", received " + flow::runtime_type_name(descriptor)};
-    const Value* kind = descriptor_field(descriptor, "kind");
-    if (!kind)
-      throw value::FlowError{"config_provider expected a source kind symbol at index " + at +
-                             ", received none"};
-    if (kind->kind != Kind::Symbol)
-      throw value::FlowError{"config_provider expected a source kind symbol at index " + at +
-                             ", received " + flow::runtime_type_name(*kind)};
-    if (kind->text == "environment" || kind->text == "dotenv") return std::nullopt;
-    if (kind->text != "values")
-      throw value::FlowError{"config_provider received unsupported source kind at index " + at};
-    const Value* entries = descriptor_field(descriptor, "values");
-    if (!entries)
-      throw value::FlowError{"config_provider expected a values map at index " + at +
-                             ", received none"};
-    if (entries->kind != Kind::Map)
-      throw value::FlowError{"config_provider expected a values map at index " + at +
-                             ", received " + flow::runtime_type_name(*entries)};
-    auto& source = sources.emplace_back();
-    for (const auto& [key, item] : entries->map->items()) {
-      if (!valid_config_key(key) || item.kind != Kind::String)
-        throw value::FlowError{
-            "config_provider expected valid string keys and string values at source index " + at};
-      source.emplace(key.text, item.text);
-    }
-    ++index;
-  }
-  Value result;
-  result.kind = Kind::ConfigProvider;
-  result.config_provider = std::make_shared<const config::Snapshot>(sources);
-  return Value::make_outcome_some(result);
+  if (!standard) return Value::make_outcome_some(descriptor);
+  auto overrides = Value::make_map(std::make_shared<value::OrderedMap>());
+  config_field(overrides, "kind", Value::make_symbol("values"));
+  config_field(overrides, "values", args[0]);
+  auto environment = Value::make_map(std::make_shared<value::OrderedMap>());
+  config_field(environment, "kind", Value::make_symbol("environment"));
+  auto dotenv = Value::make_map(std::make_shared<value::OrderedMap>());
+  config_field(dotenv, "kind", Value::make_symbol("dotenv"));
+  config_field(dotenv, "path", args.size() == 3 ? args[2] : Value::make_string(".env"));
+  config_field(dotenv, "required", Value::make_boolean(args.size() == 3));
+  return config_provider(Value::make_list({overrides, descriptor, environment, dotenv}));
 }
 
 /// Look up one key with the reference `_get_configuration` validation order:
@@ -382,7 +453,7 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
   if (name == "config_args" && args.size() == 1) return config_arguments(args, false);
   if (name == "config_standard" && (args.size() == 2 || args.size() == 3))
     return config_arguments(args, true);
-  if (name == "config_provider" && args.size() == 1) return literal_provider(args[0]);
+  if (name == "config_provider" && args.size() == 1) return config_provider(args[0]);
   if (name == "debug_repr" && args.size() == 1 && args[0].kind == value::Kind::ConfigProvider)
     return Value::make_string("<config-provider>");
   if (name == "config_get" && args.size() == 2)
