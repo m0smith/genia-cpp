@@ -106,9 +106,14 @@ inline Value acquire_sources(const Value& descriptors, std::vector<config::Sourc
       } catch (...) {
         return source_error(i, "config-provider-failure");
       }
-      for (const auto& [key, item] : sources[i])
+      for (const auto& [key, item] : sources[i]) {
         if (key.empty() || key.find('\0') != key.npos)
           return source_error(i, "config-provider-failure");
+        // The reference decodes malformed entries with surrogate escapes and
+        // then behaves host-specifically, so refuse rather than approximate.
+        if (!utf8::is_well_formed(key) || !utf8::is_well_formed(item))
+          throw value::UnsupportedError{};
+      }
       continue;
     }
     if (!host.dotenv) return source_error(i, "config-source-unavailable", "acquire");
