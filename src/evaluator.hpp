@@ -668,6 +668,68 @@ inline value::Value map2(const std::vector<value::Value>& args) {
   return value::Value::make_list(std::move(results));
 }
 
+// R10 `config_get_or(provider, key, default)`: one validated lookup; only a missing
+// key invokes `default` with no arguments, and a non-Outcome result is wrapped in
+// some(...). A non-callable default raises the reference's raw-invoke error.
+inline std::optional<value::Value> config_get_or(const std::vector<value::Value>& args) {
+  using value::Kind;
+  auto found = native_functions::config_lookup(args[0], args[1], "config_get");
+  if (!found.outcome_is_none) return found;
+  const auto& fallback = args[2];
+  if (fallback.kind == Kind::Map || fallback.kind == Kind::String) throw value::UnsupportedError{};
+  if (fallback.kind != Kind::Closure)
+    throw value::FlowError{"pipeline stage expected a callable value, received " +
+                           flow::runtime_type_name(fallback)};
+  auto result = invoke_closure(*fallback.closure, {});
+  if (!result) return std::nullopt;
+  if (result->kind == Kind::Outcome) return result;
+  return value::Value::make_outcome_some(std::move(*result));
+}
+
+// R10 `config_view(provider, prefix)`: validate both, then return an inert
+// one-argument callable that captures them. No lookup happens at construction.
+inline value::Value config_view(const std::vector<value::Value>& args) {
+  using value::Kind;
+  if (args[0].kind != Kind::ConfigProvider)
+    throw value::FlowError{"config_view expected a configuration provider, received " +
+                           flow::runtime_type_name(args[0])};
+  if (args[1].kind != Kind::String || args[1].text.find('\0') != std::string::npos)
+    throw value::FlowError{"config_view expected a prefix string without NUL, received " +
+                           flow::runtime_type_name(args[1])};
+  auto captured = std::make_shared<Environment>();
+  captured->define("provider", args[0]);
+  captured->define("prefix", args[1]);
+  auto closure = std::make_shared<value::Closure>();
+  closure->native_name = "_config_view";
+  closure->captured_env = std::move(captured);
+  return value::Value::make_closure(std::move(closure));
+}
+
+// Invoke a view: validate the logical name, then look up prefix + name once.
+inline value::Value invoke_config_view(const value::Closure& view,
+                                       const std::vector<value::Value>& args) {
+  if (args.size() != 1) throw value::UnsupportedError{};
+  const auto& name = args[0];
+  if (!native_functions::valid_config_key(name))
+    throw value::FlowError{
+        "config_view expected a non-empty logical name string without NUL, received " +
+        flow::runtime_type_name(name)};
+  auto provider = view.captured_env->lookup("provider");
+  auto prefix = view.captured_env->lookup("prefix");
+  if (!provider || !prefix) throw value::UnsupportedError{};
+  return native_functions::config_lookup(*provider, value::Value::make_string(prefix->text + name.text),
+                                         "config_get");
+}
+
+// Natives that need evaluator machinery (callbacks or capturing callables),
+// tried before the value-level natives.
+inline std::optional<value::Value> call_native(const std::string& name,
+                                               const std::vector<value::Value>& args) {
+  if (name == "config_get_or" && args.size() == 3) return config_get_or(args);
+  if (name == "config_view" && args.size() == 2) return config_view(args);
+  return native_functions::call(name, args);
+}
+
 // Calls a first-class native reference (for example `upper` passed to
 // `map`) by name.
 inline std::optional<value::Value> call_native_reference(const std::string& name,
@@ -680,7 +742,7 @@ inline std::optional<value::Value> call_native_reference(const std::string& name
   if (name == "collect_validated" && args.size() == 1) return validation::collect(args[0]);
   value::Value flow_result;
   if (dispatch_flow(name, args, flow_result)) return flow_result;
-  return native_functions::call(name, args);
+  return call_native(name, args);
 }
 
 // A Genia closure bound to `name` wins over the Flow kernel's own names,
@@ -1256,7 +1318,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       }
       if (!callee && is_map_projection(node.name, args.size()))
         return call_map_projection(node.name, args, env->root_scope());
-      return native_functions::call(node.name, args);
+      return call_native(node.name, args);
     }
     case core_ir::Kind::Lambda: {
       if (!pattern_match::all_executable(node.params)) return std::nullopt;
@@ -1683,6 +1745,7 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
     return std::nullopt;
   }
   if (!closure.native_name.empty()) {
+    if (closure.native_name == "_config_view") return invoke_config_view(closure, args);
     if (sheet::arity(closure.native_name) != 0)
       return invoke_sheet_group(closure.native_name, closure, args);
     if (is_map_projection(closure.native_name, args.size())) {
@@ -1829,7 +1892,7 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
     }
     if (!callee && is_map_projection(stage.name, args.size()))
       return call_map_projection(stage.name, args, env->root_scope());
-    return native_functions::call(stage.name, args);
+    return call_native(stage.name, args);
   }
   auto callee = eval_node(stage, env);
   if (!callee.has_value() || callee->kind != value::Kind::Closure) {

@@ -50,36 +50,80 @@ namespace genia::native_functions {
 
 using value::Value;
 
-/// Construct an immutable snapshot from explicit literal descriptors only.
-/// Leave other sources and invalid shapes unsupported without acquiring anything.
+/// Return a descriptor field by its string key, or nullptr when absent.
+inline const Value* descriptor_field(const Value& descriptor, const std::string& name) {
+  for (const auto& [field, item] : descriptor.map->items()) {
+    if (field.kind == value::Kind::String && field.text == name) return &item;
+  }
+  return nullptr;
+}
+
+/// A configuration key is a non-empty string without NUL (reference `_valid_key`).
+inline bool valid_config_key(const Value& key) {
+  return key.kind == value::Kind::String && !key.text.empty() &&
+         key.text.find('\0') == std::string::npos;
+}
+
+/// Construct an immutable snapshot from explicit literal descriptors, validating
+/// in index order with the reference's messages. Environment and dotenv sources
+/// are not implemented, so a descriptor naming one leaves the call unsupported.
 inline std::optional<Value> literal_provider(const Value& descriptors) {
   using value::Kind;
-  if (descriptors.kind != Kind::List) return std::nullopt;
+  if (descriptors.kind != Kind::List)
+    throw value::FlowError{"config_provider expected a list of source descriptors, received " +
+                           flow::runtime_type_name(descriptors)};
   std::vector<config::Source> sources;
+  size_t index = 0;
   for (const auto& descriptor : *descriptors.list_items) {
-    if (descriptor.kind != Kind::Map || descriptor.map->items().size() != 2) return std::nullopt;
-    const Value* entries = nullptr;
-    for (const auto& [field, item] : descriptor.map->items()) {
-      if (field.kind != Kind::String) return std::nullopt;
-      if (field.text == "values" && item.kind == Kind::Map) {
-        entries = &item;
-      } else if (field.text != "kind" || item.kind != Kind::Symbol || item.text != "values") {
-        return std::nullopt;
-      }
-    }
-    if (!entries) return std::nullopt;
+    const auto at = std::to_string(index);
+    if (descriptor.kind != Kind::Map)
+      throw value::FlowError{"config_provider expected a source descriptor map at index " + at +
+                             ", received " + flow::runtime_type_name(descriptor)};
+    const Value* kind = descriptor_field(descriptor, "kind");
+    if (!kind)
+      throw value::FlowError{"config_provider expected a source kind symbol at index " + at +
+                             ", received none"};
+    if (kind->kind != Kind::Symbol)
+      throw value::FlowError{"config_provider expected a source kind symbol at index " + at +
+                             ", received " + flow::runtime_type_name(*kind)};
+    if (kind->text == "environment" || kind->text == "dotenv") return std::nullopt;
+    if (kind->text != "values")
+      throw value::FlowError{"config_provider received unsupported source kind at index " + at};
+    const Value* entries = descriptor_field(descriptor, "values");
+    if (!entries)
+      throw value::FlowError{"config_provider expected a values map at index " + at +
+                             ", received none"};
+    if (entries->kind != Kind::Map)
+      throw value::FlowError{"config_provider expected a values map at index " + at +
+                             ", received " + flow::runtime_type_name(*entries)};
     auto& source = sources.emplace_back();
     for (const auto& [key, item] : entries->map->items()) {
-      if (key.kind != Kind::String || key.text.empty() ||
-          key.text.find('\0') != std::string::npos || item.kind != Kind::String)
-        return std::nullopt;
+      if (!valid_config_key(key) || item.kind != Kind::String)
+        throw value::FlowError{
+            "config_provider expected valid string keys and string values at source index " + at};
       source.emplace(key.text, item.text);
     }
+    ++index;
   }
   Value result;
   result.kind = Kind::ConfigProvider;
   result.config_provider = std::make_shared<const config::Snapshot>(sources);
   return Value::make_outcome_some(result);
+}
+
+/// Look up one key with the reference `_get_configuration` validation order:
+/// provider, then key. Misuse names `operation` and never includes key text.
+inline Value config_lookup(const Value& provider, const Value& key, const std::string& operation) {
+  if (provider.kind != value::Kind::ConfigProvider)
+    throw value::FlowError{operation + " expected a configuration provider, received " +
+                           flow::runtime_type_name(provider)};
+  if (!valid_config_key(key))
+    throw value::FlowError{operation +
+                           " expected a non-empty configuration key string without NUL, received " +
+                           flow::runtime_type_name(key)};
+  auto found = provider.config_provider->get(key.text);
+  if (found) return Value::make_outcome_some(Value::make_string(*found));
+  return Value::make_outcome_none(Value::make_string("config-missing"));
 }
 
 // Names that may be passed around as first-class function values (for
@@ -269,13 +313,7 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
   if (name == "config_provider" && args.size() == 1) return literal_provider(args[0]);
   if (name == "debug_repr" && args.size() == 1 && args[0].kind == value::Kind::ConfigProvider)
     return Value::make_string("<config-provider>");
-  if (name == "config_get" && args.size() == 2 && args[0].kind == value::Kind::ConfigProvider &&
-      args[1].kind == value::Kind::String && !args[1].text.empty() &&
-      args[1].text.find('\0') == std::string::npos) {
-    auto found = args[0].config_provider->get(args[1].text);
-    if (found) return Value::make_outcome_some(Value::make_string(*found));
-    return Value::make_outcome_none(Value::make_string("config-missing"));
-  }
+  if (name == "config_get" && args.size() == 2) return config_lookup(args[0], args[1], "config_get");
   if (auto support = call_flow_support(name, args); support.has_value()) return support;
   if (name == "some") {
     // `some(value[, context])`; the reference rejects any other argument count at
