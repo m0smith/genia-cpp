@@ -1575,7 +1575,10 @@ class Parser {
     if (peek().kind == TokenKind::LParen && factor->kind != ast::Kind::Lambda &&
         factor->kind != ast::Kind::Call)
       return std::nullopt;
-    while (peek().kind == TokenKind::LParen) {
+    // The reference never continues a call across a newline: a `(` that starts
+    // a later line begins a new statement (or is a parse error inside brackets).
+    while (peek().kind == TokenKind::LParen && pos_ > 0 &&
+           peek().line == tokens_[pos_ - 1].line) {
       advance();
       auto args = parse_call_args(TokenKind::RParen);
       if (!args) return std::nullopt;

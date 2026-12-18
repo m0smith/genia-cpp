@@ -388,8 +388,11 @@ inline bool structural_equal_unbounded(const value::Value& a, const value::Value
       // reference to the same native binding denotes that one entity in the reference
       // host, while this host materializes a closure per reference, so references
       // with the same native name compare equal.
+      // A native that captures state (a configuration view) is a distinct entity
+      // per construction, so only capture-free native references share identity.
       return a.closure == b.closure ||
-             (!a.closure->native_name.empty() && a.closure->native_name == b.closure->native_name);
+             (!a.closure->native_name.empty() && !a.closure->captured_env &&
+              !b.closure->captured_env && a.closure->native_name == b.closure->native_name);
     case value::Kind::Ref:
       return a.ref == b.ref;
     case value::Kind::Cell:
