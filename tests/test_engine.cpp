@@ -6,6 +6,7 @@
 #include <bit>
 #include <limits>
 
+#include "../src/adapter.hpp"
 #include "../src/ast_projection.hpp"
 #include "../src/engine.hpp"
 #include "../src/float64.hpp"
@@ -1373,4 +1374,43 @@ TEST_CASE("Postfix calls apply to a call result, including config_view lookups")
 [((a) -> (b) -> (c) -> a + b + c)(1)(2)(3), config_view(provider, "SERVER_")("PORT")])genia");
   REQUIRE(result.has_value());
   CHECK(result->stdout_text == "[6, some(\"8080\")]\n");
+}
+
+TEST_CASE("R13 config_args normalizes pairs and rejects collisions atomically") {
+  auto result =
+      try_run(R"(config_args(["--Db-Host2", "--value", "--empty", "", "--", "ignored"]))");
+  REQUIRE(result);
+  CHECK(result->stdout_text ==
+        "some({kind: values, values: {DB_HOST2: \"--value\", EMPTY: \"\"}})\n");
+  for (auto source : {R"(config_args(["--db-port","5432","--Db-Port","8080"]))",
+                      R"(config_args(["--bad_name","value"]))", R"(config_args(["--db-port"]))",
+                      R"(config_args(["--db-2","value"]))"}) {
+    auto error = try_run(source);
+    REQUIRE(error);
+    CHECK(error->stdout_text ==
+          "err(\"config-source-invalid\", {source_kind: arguments, stage: parse})\n");
+  }
+  auto misuse = try_run(R"(config_args(["--",1]))");
+  REQUIRE(misuse);
+  CHECK(misuse->stderr_text == "Error: config_args expected a list containing only strings\n");
+}
+
+TEST_CASE("R13 config_args receives command arguments after the CLI separator") {
+  auto response = genia::adapter::handle_cli(
+      "args",
+      {{"argv",
+        {"-c", "config_args(argv())", "--", "--server-port", "8080", "--", "input.jsonl"}}});
+  REQUIRE(response);
+  CHECK(response->dump().find("SERVER_PORT") != std::string::npos);
+}
+
+TEST_CASE("R13 config_standard rejects malformed arguments before acquisition") {
+  auto result = try_run(R"(config_standard({}, ["--bad_name", "value"]))");
+  REQUIRE(result);
+  CHECK(result->stdout_text ==
+        "err(\"config-source-invalid\", {source_kind: arguments, stage: parse})\n");
+  auto invalid = try_run(R"(config_standard({}, ["--bad_name"], ""))");
+  REQUIRE(invalid);
+  CHECK(invalid->stderr_text ==
+        "Error: config_standard expected a non-empty dotenv path string without NUL\n");
 }
