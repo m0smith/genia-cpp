@@ -140,6 +140,7 @@ inline std::optional<json> project(const ast::Node& node) {
       // pinned evidence is the lowered Core IR (`lower` operation).
       return std::nullopt;
     case ast::Kind::FuncDef: {
+      if (node.is_template) return std::nullopt;  // Never project a matcher as a function.
       if (node.rest_param.has_value() || !node.annotations.empty()) return std::nullopt;
       // normalize_ast's real FuncDef handler: `params` is always the
       // header's plain parameter names (regardless of whether the body

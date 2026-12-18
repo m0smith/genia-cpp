@@ -46,6 +46,8 @@ add_executable(genia-adapter-tests
   tests/test_protocol.cpp
   tests/test_bignum.cpp
   tests/test_engine.cpp
+  tests/test_call_lines.cpp
+  tests/test_config.cpp
   tests/test_diagnostic_boundary.cpp
   tests/test_ref.cpp
   tests/test_cell.cpp
@@ -180,3 +182,6 @@ target_include_directories(genia-cpp7-prerequisite-check PRIVATE third_party/nlo
 add_test(NAME genia-cpp7-pipeline-argument COMMAND genia-cpp7-prerequisite-check pipeline)
 add_test(NAME genia-cpp7-conjunction COMMAND genia-cpp7-prerequisite-check and)
 add_test(NAME genia-cpp7-exact-zero COMMAND genia-cpp7-prerequisite-check zero)
+
+add_executable(e32cp-snapshot tests/e32cp_snapshot.cpp)
+add_test(NAME e32cp-snapshot COMMAND e32cp-snapshot)

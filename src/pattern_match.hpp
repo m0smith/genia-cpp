@@ -52,19 +52,19 @@ inline bool merge_bindings(Bindings& into, Bindings&& from) {
   return true;
 }
 
-// False when `pattern` contains a carrier this host lowers but never matches:
-// a named-pattern reference or the one-argument err(r)/some(x) spelling.
-// Definitions using one are refused before they can be called.
-inline bool is_executable(const pattern::Pattern& pattern) {
+// Check structural matching before publication. Only ordinary case arms support
+// the one-argument err(r) and some(x) spellings.
+// The evaluator handles top-level named arms separately.
+inline bool is_executable(const pattern::Pattern& pattern, bool case_arm = false) {
   if (pattern.kind == pattern::Kind::Named) return false;
   if ((pattern.kind == pattern::Kind::Err || pattern.kind == pattern::Kind::Some) &&
-      !pattern.has_context)
+      !pattern.has_context && !case_arm)
     return false;
   for (const auto& item : pattern.items) {
-    if (!is_executable(item)) return false;
+    if (!is_executable(item, case_arm)) return false;
   }
   for (const auto& entry : pattern.map_items) {
-    if (!is_executable(entry.value)) return false;
+    if (!is_executable(entry.value, case_arm)) return false;
   }
   return true;
 }
@@ -250,7 +250,7 @@ inline std::optional<Bindings> match_atom(const pattern::Pattern& pattern,
       return Bindings{};
     }
     case pattern::Kind::Named:
-      // Named-pattern resolution is not implemented by this host.
+      // Only the evaluator can resolve a top-level named arm in its captured scope.
       throw value::UnsupportedError{};
     case pattern::Kind::None: {
       if (arg.kind != value::Kind::Outcome || !arg.outcome_is_none || !arg.outcome_reason)
@@ -265,25 +265,25 @@ inline std::optional<Bindings> match_atom(const pattern::Pattern& pattern,
       return bindings;
     }
     case pattern::Kind::Err: {
-      if (!pattern.has_context) throw value::UnsupportedError{};
       if (arg.kind != value::Kind::Outcome || !arg.outcome_is_err ||
-          arg.outcome_reason == nullptr || arg.outcome_context == nullptr) {
+          arg.outcome_reason == nullptr) {
         return std::nullopt;
       }
       auto reason = match_atom(pattern.items[0], *arg.outcome_reason);
+      if (!pattern.has_context) return reason;
+      if (!arg.outcome_context) return std::nullopt;
       auto context = match_atom(pattern.items[1], *arg.outcome_context);
       if (!reason.has_value() || !context.has_value()) return std::nullopt;
       if (!merge_bindings(*reason, std::move(*context))) return std::nullopt;
       return reason;
     }
     case pattern::Kind::Some: {
-      if (!pattern.has_context) throw value::UnsupportedError{};
       if (arg.kind != value::Kind::Outcome || arg.outcome_is_err || arg.outcome_is_none ||
           arg.outcome_value == nullptr) {
         return std::nullopt;
       }
       auto value_binding = match_atom(pattern.items[0], *arg.outcome_value);
-      if (!value_binding.has_value()) return std::nullopt;
+      if (!pattern.has_context || !value_binding) return value_binding;
       // A 1-argument `some(value)` has no context; match its second slot
       // against the internal null, the reference host's absent-context sentinel
       // (a bound name then holds that null, which the call boundary and

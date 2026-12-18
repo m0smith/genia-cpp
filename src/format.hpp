@@ -191,12 +191,12 @@ inline std::optional<std::string> render_template(const std::string& input,
     const std::string field = input.substr(i + 1, close - i - 1);
     const size_t colon = field.find(':');
     const std::string name = field.substr(0, colon);
-    if (colon == std::string::npos || !simple_field_name(name) ||
-        (name[0] >= '0' && name[0] <= '9'))
-      return std::nullopt;
+    if (!simple_field_name(name) || (name[0] >= '0' && name[0] <= '9')) return std::nullopt;
     saw_field_spec = true;
     const value::Value* resolved = lookup_field(fields, name);
     if (resolved == nullptr) return std::nullopt;
+    if (value::contains_protected(*resolved)) throw FormatError{"protected-value: format"};
+    if (colon == std::string::npos) return std::nullopt;
     output += apply_spec(*resolved, field.substr(colon + 1));
     i = close + 1;
   }

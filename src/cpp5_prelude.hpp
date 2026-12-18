@@ -106,7 +106,11 @@ inline constexpr std::array<std::string_view, 9> validation_triggers = {
     "diagnostic_skipped", "validate_each",    "validate_field",
     "validate_optional",  "validate_record",  "validate_required"};
 
-inline constexpr char list_source[] = R"GENIA(reduce(f, acc, xs) =
+inline constexpr char list_source[] = R"GENIA(first(xs) =
+  [] -> none("empty-list") |
+  [x, .._] -> some(x)
+
+reduce(f, acc, xs) =
   (f, acc, []) -> acc |
   (f, acc, [x, ..rest]) -> reduce(f, apply_raw(f, [acc, x]), rest) |
   (f, acc, xs) -> _seq_reduce(f, acc, xs)
@@ -121,7 +125,7 @@ map_acc(f, xs, acc) =
 count(xs) = reduce((acc, _) -> acc + 1, 0, xs)
 )GENIA";
 inline constexpr std::array<Declaration, 34> list_declarations{{
-    {"list", 0, true, false},        {"first", 1, false, false},
+    {"list", 0, true, false},        {"first", 1, false, true},
     {"first_opt", 1, false, false},  {"last", 1, false, false},
     {"rest", 1, false, false},       {"empty?", 1, false, false},
     {"nil?", 1, false, false},       {"append", 0, false, false},

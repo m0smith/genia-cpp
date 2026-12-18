@@ -23,7 +23,7 @@
 namespace genia::render {
 
 // Render a printable value recursively; return nullopt for unsupported kinds.
-inline std::optional<std::string> display(const value::Value& value);
+inline std::optional<std::string> display(const value::Value& value, bool human = false);
 
 inline std::string render_float64(double number) {
   if (std::isnan(number)) return "float64(nan)";
@@ -109,7 +109,7 @@ inline bool looks_like_identifier(const std::string& text) {
 // (Bytes and Closure have no pinned evidence requiring a rendered form;
 // Opaque never should reach a final program result) -- never a
 // placeholder string.
-inline std::optional<std::string> display(const value::Value& value) {
+inline std::optional<std::string> display(const value::Value& value, bool human) {
   switch (value.kind) {
     case value::Kind::Integer:
       return value.integer.to_decimal_string();
@@ -129,6 +129,7 @@ inline std::optional<std::string> display(const value::Value& value) {
     case value::Kind::Symbol:
       return value.text;
     case value::Kind::String: {
+      if (human) return value.text;
       // R19 U3 deterministic debug escaping (verified directly against
       // src/genia/utf8.py's `_escape_for_debug`): the five short
       // escapes, every other C0 control, DEL, and every C1 control
@@ -187,7 +188,7 @@ inline std::optional<std::string> display(const value::Value& value) {
       std::string rendered = "[";
       bool first = true;
       for (const auto& item : *value.list_items) {
-        auto item_rendered = display(item);
+        auto item_rendered = display(item, human);
         if (!item_rendered.has_value()) {
           return std::nullopt;
         }
@@ -204,7 +205,7 @@ inline std::optional<std::string> display(const value::Value& value) {
       std::string rendered = "{";
       bool first = true;
       for (const auto& [key, mapped_value] : value.map->items()) {
-        auto value_rendered = display(mapped_value);
+        auto value_rendered = display(mapped_value, human);
         if (!value_rendered.has_value()) {
           return std::nullopt;
         }
@@ -218,7 +219,7 @@ inline std::optional<std::string> display(const value::Value& value) {
         if (key.kind == value::Kind::Symbol || looks_like_identifier(key.text)) {
           rendered += key.text;
         } else {
-          auto key_rendered = display(key);
+          auto key_rendered = display(key, human);
           if (!key_rendered.has_value()) {
             return std::nullopt;
           }
@@ -256,16 +257,16 @@ inline std::optional<std::string> display(const value::Value& value) {
         auto reason = display(*value.outcome_reason);
         if (!reason.has_value()) return std::nullopt;
         if (value.outcome_context == nullptr) return "none(" + *reason + ")";
-        auto context = display(*value.outcome_context);
+        auto context = display(*value.outcome_context, human);
         if (!context.has_value()) return std::nullopt;
         return "none(" + *reason + ", " + *context + ")";
       }
       if (!value.outcome_is_err) {
-        auto inner = display(*value.outcome_value);
+        auto inner = display(*value.outcome_value, human);
         if (!inner.has_value()) return std::nullopt;
         if (value.outcome_context == nullptr) return "some(" + *inner + ")";
         // The reference renders a present context after the payload, like none and err.
-        auto context = display(*value.outcome_context);
+        auto context = display(*value.outcome_context, human);
         if (!context.has_value()) return std::nullopt;
         return "some(" + *inner + ", " + *context + ")";
       }
@@ -275,7 +276,7 @@ inline std::optional<std::string> display(const value::Value& value) {
       }
       std::string rendered = "err(" + *reason_rendered;
       if (value.outcome_context != nullptr) {
-        auto context_rendered = display(*value.outcome_context);
+        auto context_rendered = display(*value.outcome_context, human);
         if (!context_rendered.has_value()) {
           return std::nullopt;
         }
@@ -294,6 +295,10 @@ inline std::optional<std::string> display(const value::Value& value) {
       return "<bytes " + std::to_string(value.text.size()) + ">";
     case value::Kind::Nil:
       return std::string("none(\"nil\")");
+    case value::Kind::Protected:
+      return value.secret->display();
+    case value::Kind::ConfigProvider:
+      return std::string("<config-provider>");
     case value::Kind::Closure:
     case value::Kind::Ref:
     case value::Kind::Cell:

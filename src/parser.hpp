@@ -90,6 +90,8 @@ enum class TokenKind : std::uint8_t {
   End,
 };
 
+// Owns the lexeme and its physical line range so parsing can distinguish
+// call continuations from new statements after tokenization drops whitespace.
 struct Token {
   TokenKind kind;
   std::string text;
@@ -97,6 +99,9 @@ struct Token {
   // bookkeeping only (never projected into `parse`/`lower` output); the
   // Flow pipeline-stage diagnostic needs it for its `[<command>:N]` span.
   int line = 1;
+  // Physical line of the final source character, including a closing quote.
+  // Decoded escapes do not affect whether a following call continues this line.
+  int end_line = 1;
 };
 
 // Tokenizes `source`. Returns std::nullopt if any character sequence
@@ -118,9 +123,14 @@ inline std::optional<std::vector<Token>> tokenize(const std::string& source) {
     }
     return line_no;
   };
-  while (i < n) {
-    // Tokens pushed by the previous iteration start on that iteration's line.
-    for (; stamped < tokens.size(); ++stamped) tokens[stamped].line = iteration_line;
+  while (true) {
+    // Finish the preceding token before consuming whitespace or checking EOF.
+    // Each emitted token consumed at least one byte ending at i - 1.
+    for (; stamped < tokens.size(); ++stamped) {
+      tokens[stamped].line = iteration_line;
+      tokens[stamped].end_line = line_at(i - 1);
+    }
+    if (i == n) break;
     iteration_line = line_at(i);
     const unsigned char c = static_cast<unsigned char>(source[i]);
     if (c == ';') {
@@ -227,15 +237,16 @@ inline std::optional<std::vector<Token>> tokenize(const std::string& source) {
       // decode/code-point iteration" primitive; that becomes necessary
       // once a string-indexing/length function is in scope, which no
       // pinned evidence requires yet.
-      size_t start = i;
-      ++i;
+      const bool triple = source.compare(i, 3, R"(""")") == 0;
+      const size_t delimiter = triple ? 3 : 1;
+      i += delimiter;
       std::string decoded;
       bool closed = false;
       while (i < n) {
         const unsigned char sc = static_cast<unsigned char>(source[i]);
-        if (sc == '"') {
+        if (sc == '"' && (!triple || source.compare(i, 3, R"(""")") == 0)) {
           closed = true;
-          ++i;
+          i += delimiter;
           break;
         }
         if (sc == '\\') {
@@ -335,7 +346,6 @@ inline std::optional<std::vector<Token>> tokenize(const std::string& source) {
       if (!closed) {
         return std::nullopt;
       }
-      (void)start;
       tokens.push_back({TokenKind::String, decoded});
       continue;
     }
@@ -472,7 +482,6 @@ inline std::optional<std::vector<Token>> tokenize(const std::string& source) {
         return std::nullopt;
     }
   }
-  for (; stamped < tokens.size(); ++stamped) tokens[stamped].line = iteration_line;
   tokens.push_back({TokenKind::End, ""});
   return tokens;
 }
@@ -770,25 +779,41 @@ class Parser {
   }
   Token advance() { return tokens_[pos_++]; }
 
+  // Check adjacency without consuming tokens. Comments can separate a name
+  // from a later statement even when no newline token survives lexing.
+  bool starts_named_call() const {
+    return peek().kind == TokenKind::Ident && peek_at(1).kind == TokenKind::LParen &&
+           peek().end_line == peek_at(1).line;
+  }
+
   // ---- Statements --------------------------------------------------
 
   // Parses one statement, backtracking only before a declaration header is
   // committed. A failed declaration body must not drop its prefix and accept
   // a later expression as the whole program. Unsupported forms return nullopt.
   std::optional<ast::Node> parse_statement() {
-    // A top-level statement starting with the literal identifier
-    // "pattern" is always genia-2026's NamedPatternDef production
-    // (`pattern name(param) = body`) -- src/genia/parser.py's
-    // `try_parse_named_pattern_def` never falls through to ordinary
-    // expression parsing here, it raises a SyntaxError on any other
-    // shape. This slice does not implement NamedPatternDef, so this
-    // whole source is unsupported; without this check, "pattern" would
-    // otherwise parse as an ordinary bare Var, silently misparsing the
-    // statement (caught by running genia-2026's full shared spec corpus
-    // -- see is_reserved_keyword's comment for the sibling bug this
-    // shares a root cause with).
+    // A top-level named matcher has exactly one plain parameter. Reuse
+    // function storage while preserving its distinct declaration through lowering.
     if (peek().kind == TokenKind::Ident && peek().text == "pattern") {
-      return std::nullopt;
+      if (block_depth_ || peek_at(1).kind != TokenKind::Ident ||
+          peek_at(2).kind != TokenKind::LParen || peek_at(3).kind != TokenKind::Ident ||
+          peek_at(4).kind != TokenKind::RParen || peek_at(5).kind != TokenKind::Eq)
+        return std::nullopt;
+      advance();
+      auto name = advance().text;
+      advance();
+      auto param = advance().text;
+      advance();
+      advance();
+      if (name.find('.') != name.npos || param.find('.') != param.npos ||
+          is_reserved_keyword(name) || is_reserved_keyword(param))
+        return std::nullopt;
+      auto body = parse_pipeline_expr();
+      if (!body) return std::nullopt;
+      auto matcher =
+          ast::Node::func_def(name, {param}, {pattern::Pattern::bind(param)}, std::move(*body));
+      matcher.is_template = true;
+      return matcher;
     }
     // R20 cross-module `extend`/`use` require `multi_file_eval`
     // (docs/design/r24/capability-floor.json's
@@ -858,7 +883,7 @@ class Parser {
   // that is not this exact shape, so an ordinary call statement falls
   // through to `parse_pipeline_expr` unaffected.
   std::optional<ast::Node> try_parse_func_def() {
-    if (!(peek().kind == TokenKind::Ident && peek_at(1).kind == TokenKind::LParen)) {
+    if (!starts_named_call()) {
       return std::nullopt;
     }
     const size_t save = pos_;
@@ -904,7 +929,7 @@ class Parser {
     }
     advance();  // ')'
     const bool block_after_header =
-        peek().kind == TokenKind::LBrace && peek().line == tokens_[pos_ - 1].line &&
+        peek().kind == TokenKind::LBrace && peek().line == tokens_[pos_ - 1].end_line &&
         peek_at(1).kind != TokenKind::RBrace && peek_at(2).kind != TokenKind::Colon;
     const TokenKind after = peek().kind;
     if (after != TokenKind::Eq && after != TokenKind::EqColon && after != TokenKind::Arrow &&
@@ -1005,7 +1030,7 @@ class Parser {
                                      next == TokenKind::Decimal || next == TokenKind::String ||
                                      next == TokenKind::LParen || next == TokenKind::LBracket ||
                                      next == TokenKind::LBrace;
-    if (legacy && peek().kind == TokenKind::String && peek_at(1).line == peek().line &&
+    if (legacy && peek().kind == TokenKind::String && peek_at(1).line == peek().end_line &&
         body_follows_string && !looks_like_case_clause_start()) {
       docstring = advance().text;
     }
@@ -1117,14 +1142,13 @@ class Parser {
     if (peek().kind == TokenKind::Ident && peek().text == "open") {
       const size_t save = pos_;
       advance();  // 'open'
-      if (!(peek().kind == TokenKind::Ident && peek_at(1).kind == TokenKind::LParen)) {
+      if (!starts_named_call()) {
         pos_ = save;
         return std::nullopt;
       }
       return parse_open_pattern_clause(/*is_open_decl=*/true);
     }
-    if (peek().kind == TokenKind::Ident && peek_at(1).kind == TokenKind::LParen &&
-        is_open_name(peek().text)) {
+    if (starts_named_call() && is_open_name(peek().text)) {
       if (!header_looks_like_open_clause()) {
         return std::nullopt;
       }
@@ -1289,6 +1313,7 @@ class Parser {
                                                canonical->exponent);
     }
     if (peek().kind == TokenKind::Ident) {
+      if (peek_at(1).kind == TokenKind::LParen && !starts_named_call()) return std::nullopt;
       const std::string text = peek().text;
       advance();
       if (text == "_") {
@@ -1324,7 +1349,7 @@ class Parser {
         if (!first.has_value()) return std::nullopt;
         if (peek().kind == TokenKind::RParen) {
           // One-argument spelling: the context is absent (portable IR carries
-          // `context: null` for err; matching it is not implemented here).
+          // `context: null` for err; ordinary case arms ignore context).
           advance();
           return text == "err" ? pattern::Pattern::err_without_context(std::move(*first))
                                : pattern::Pattern::some_without_context(std::move(*first));
@@ -1555,21 +1580,26 @@ class Parser {
     }
   }
 
-  // Parse one postfix call on a parenthesized lambda. Refuse other
-  // trailing calls before the outer parser can interpret them as statements.
+  // Parse postfix calls on a parenthesized lambda or on a call result, such as
+  // `config_view(p, "X_")("PORT")` or `f(1)(2)(3)`. Refuse other trailing calls
+  // before the outer parser can interpret them as statements.
   std::optional<ast::Node> parse_factor_checked() {
     auto factor = parse_factor();
     if (!factor.has_value()) {
       return std::nullopt;
     }
-    if (peek().kind == TokenKind::LParen) {
-      if (factor->kind != ast::Kind::Lambda) return std::nullopt;
+
+    // The reference never continues a call across a newline: a `(` that starts
+    // a later line begins a new statement (or is a parse error inside brackets).
+    while (peek().kind == TokenKind::LParen && pos_ > 0 &&
+           peek().line == tokens_[pos_ - 1].end_line) {
+      if (factor->kind != ast::Kind::Lambda && factor->kind != ast::Kind::Call) return std::nullopt;
       advance();
       auto args = parse_call_args(TokenKind::RParen);
-      if (!args || peek().kind == TokenKind::LParen) return std::nullopt;
+      if (!args) return std::nullopt;
       auto call = ast::Node::call("", std::move(*args));
       call.left = std::make_shared<ast::Node>(std::move(*factor));
-      return call;
+      factor = std::move(call);
     }
     return factor;
   }
@@ -1651,6 +1681,8 @@ class Parser {
     }
   }
 
+  // Consume a braced map and its pipeline-valued entries in source order.
+  // Return an owning node or nullopt on invalid syntax without rewinding.
   std::optional<ast::Node> parse_map_literal() {
     advance();  // '{'
     std::vector<ast::MapEntry> entries;
@@ -1664,7 +1696,7 @@ class Parser {
           return std::nullopt;
         }
         advance();
-        auto value = parse_expr();
+        auto value = parse_pipeline_expr();
         if (!value.has_value()) {
           return std::nullopt;
         }
@@ -1711,22 +1743,14 @@ class Parser {
       if (peek().kind == TokenKind::Arrow) {
         advance();
         if (peek().kind == TokenKind::LBrace) {
-          advance();
-          std::vector<ast::Node> expressions;
-          while (peek().kind != TokenKind::RBrace) {
-            auto expression = parse_expr();
-            if (!expression.has_value()) {
-              pos_ = save;
-              return std::nullopt;
-            }
-            expressions.push_back(std::move(*expression));
-          }
-          advance();
-          if (!expressions.empty()) {
-            return ast::Node::lambda(std::move(params), ast::Node::block(std::move(expressions)));
-          }
+          // Lambda blocks share named bodies' local assignments and restrictions
+          // on nested declarations. Restore the cursor on speculative failure.
+          auto block = parse_function_block();
+          if (block) return ast::Node::lambda(std::move(params), std::move(*block));
+          pos_ = save;
+          return std::nullopt;
         }
-        auto body = parse_expr();
+        auto body = parse_pipeline_expr();
         if (body.has_value()) {
           return ast::Node::lambda(std::move(params), std::move(*body));
         }
@@ -1807,7 +1831,7 @@ class Parser {
         advance();
         return ast::Node::bool_literal(false);
       }
-      if ((name == "quote" || name == "quasiquote") && peek_at(1).kind == TokenKind::LParen) {
+      if ((name == "quote" || name == "quasiquote") && starts_named_call()) {
         advance();
         advance();
         // Bare special-form names are identifiers in quoted data. The
@@ -1833,17 +1857,17 @@ class Parser {
         return ast::Node::quote(std::move(*inner), name == "quasiquote");
       }
       // R31 CPP-3: `some(...)` is an ordinary call (the reference prelude's
-      // `some(..args) = _some(..args)`) and a bare `nil` is the absence
+      // `some(..args) = _some(..args)`) and bare `nil` or `none` is the absence
       // literal. Every other reserved word, and `nil(...)`, stays unsupported.
-      if (name == "nil" && peek_at(1).kind != TokenKind::LParen) {
+      if ((name == "nil" || name == "none") && !starts_named_call()) {
         advance();
         return ast::Node::nil();
       }
       if (is_reserved_keyword(name) &&
-          !((name == "none" || name == "some") && peek_at(1).kind == TokenKind::LParen)) {
+          !((name == "none" || name == "some") && starts_named_call())) {
         return std::nullopt;
       }
-      if (peek_at(1).kind == TokenKind::LParen) {
+      if (starts_named_call()) {
         const int name_line = advance().line;  // name
         advance();                             // '('
         auto args = parse_call_args(TokenKind::RParen);

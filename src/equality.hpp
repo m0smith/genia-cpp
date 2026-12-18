@@ -221,6 +221,17 @@ inline std::optional<std::string> map_key_encoding_checked(const value::Value& k
   }
 }
 
+// Check for a protected key in canonicalization order. Stop at an earlier
+// unsupported component to avoid replacing its diagnostic with a later one.
+inline bool protected_key(const value::Value& key) {
+  if (key.kind == value::Kind::Protected) return true;
+  if (key.kind == value::Kind::Represented) return protected_key(*key.represented_value);
+  if (key.kind == value::Kind::List)
+    for (const auto& item : *key.list_items)
+      if (!map_key_encoding_checked(item)) return protected_key(item);
+  return false;
+}
+
 // Return a legal key identity, or an empty string sentinel for an illegal key.
 // Callers must enforce key legality; this helper does not throw a misuse diagnostic.
 // An empty String key is still legal and encodes as "S:". Allocation errors propagate.
@@ -377,8 +388,11 @@ inline bool structural_equal_unbounded(const value::Value& a, const value::Value
       // reference to the same native binding denotes that one entity in the reference
       // host, while this host materializes a closure per reference, so references
       // with the same native name compare equal.
+      // A native that captures state (a configuration view) is a distinct entity
+      // per construction, so only capture-free native references share identity.
       return a.closure == b.closure ||
-             (!a.closure->native_name.empty() && a.closure->native_name == b.closure->native_name);
+             (!a.closure->native_name.empty() && !a.closure->captured_env &&
+              !b.closure->captured_env && a.closure->native_name == b.closure->native_name);
     case value::Kind::Ref:
       return a.ref == b.ref;
     case value::Kind::Cell:
@@ -389,6 +403,10 @@ inline bool structural_equal_unbounded(const value::Value& a, const value::Value
       return a.flow == b.flow;
     case value::Kind::Nil:
       return true;  // Two internal nulls compare equal, distinct from Outcome none.
+    case value::Kind::Protected:
+      return *a.secret == *b.secret;
+    case value::Kind::ConfigProvider:
+      return a.config_provider == b.config_provider;
     case value::Kind::StdinSource:
     case value::Kind::Opaque:
       // Never observed by any pinned evidence; no defined equality.

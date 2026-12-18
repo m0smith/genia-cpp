@@ -232,6 +232,7 @@ inline std::optional<core_ir::Node> lower_node(const ast::Node& node) {
       }
       auto lowered = core_ir::Node::func_def(node.name, node.header_param_names, node.params,
                                              std::move(*body));
+      lowered.is_template = node.is_template;
       lowered.docstring = node.docstring;
       lowered.rest_param = node.rest_param;
       auto annotations = lower_annotations(node.annotations);

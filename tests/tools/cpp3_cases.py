@@ -216,8 +216,8 @@ CASES: list[tuple[str, str, str, str]] = [
     ("compose", "compose-nil-flows-through-collections", '[length([nil]), map_values({a: nil}), unwrap_or(0, nth(0, [nil])) == nil, filter((x) -> none?(x), [nil, 1, none("q")])]', "match"),
     ("compose", "compose-some-aware-lambda-stage", 'some(5) |> ((o) -> unwrap_or(0, o))', "match"),
     ("compose", "compose-some-aware-delegating-predicate", 'get("a", {a: 1}) |> ((x) -> some?(x))', "match"),
-    ("compose", "compose-some-pipeline-plain-stage-stays-unsupported", 'get("a", {a: 1}) |> ((x) -> x + 1)', "unsupported"),
-    ("compose", "compose-some-pipeline-comparison-stays-unsupported", 'get("a", {a: [1, 2]}) |> ((x) -> x == [1, 2])', "unsupported"),
+    ("compose", "compose-some-pipeline-plain-stage", 'get("a", {a: 1}) |> ((x) -> x + 1)', "match"),
+    ("compose", "compose-some-pipeline-comparison", 'get("a", {a: [1, 2]}) |> ((x) -> x == [1, 2])', "match"),
     ("compose", "compose-some-pipeline-native-stage-stays-unsupported", 'some([1, 2]) |> length', "unsupported"),
     # --- independent-review findings (B-1..B-6, N-1, N-2) -------------------------
     ("review", "b1-some-delegation-none-argument", 'f(x) = some(x)\nf(none("a"))', "match"),

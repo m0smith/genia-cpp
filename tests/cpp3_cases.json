@@ -1504,18 +1504,18 @@
  },
  {
   "group": "compose",
-  "id": "compose-some-pipeline-plain-stage-stays-unsupported",
+  "id": "compose-some-pipeline-plain-stage",
   "source": "get(\"a\", {a: 1}) |> ((x) -> x + 1)",
-  "cpp": "unsupported",
+  "cpp": "match",
   "stdout": "some(2)\n",
   "stderr": "",
   "exit_code": 0
  },
  {
   "group": "compose",
-  "id": "compose-some-pipeline-comparison-stays-unsupported",
+  "id": "compose-some-pipeline-comparison",
   "source": "get(\"a\", {a: [1, 2]}) |> ((x) -> x == [1, 2])",
-  "cpp": "unsupported",
+  "cpp": "match",
   "stdout": "some(true)\n",
   "stderr": "",
   "exit_code": 0
