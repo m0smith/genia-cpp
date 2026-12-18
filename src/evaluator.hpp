@@ -745,6 +745,20 @@ inline value::Value invoke_config_view(const value::Closure& view,
 // tried before the value-level natives.
 inline std::optional<value::Value> call_native(const std::string& name,
                                                const std::vector<value::Value>& args) {
+  if (name == "refinement_match" && args.size() == 2) {
+    using value::Kind;
+    if (args[0].kind == Kind::Map || args[0].kind == Kind::String) return std::nullopt;
+    if (args[0].kind != Kind::Closure)
+      throw value::FlowError{"refinement_match expected predicate function, received " +
+                             flow::runtime_type_name(args[0])};
+    auto accepted = invoke_closure(*args[0].closure, {args[1]});
+    if (!accepted) return std::nullopt;
+    if (accepted->kind != Kind::Boolean)
+      throw value::FlowError{"refinement_match predicate must return bool, received " +
+                             flow::runtime_type_name(*accepted)};
+    if (accepted->boolean) return value::Value::make_outcome_some(args[1]);
+    return value::Value::make_outcome_none(value::Value::make_string("refinement-mismatch"));
+  }
   if ((name == "secret_get_or" && args.size() == 4) ||
       (name == "config_get_or" && args.size() == 3))
     return config_get_or(args);
@@ -1385,6 +1399,20 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
     case core_ir::Kind::PatternFuncDef:
     case core_ir::Kind::OpenFuncDef:
     case core_ir::Kind::FuncDef: {
+      if (node.is_template) {
+        if (node.params.size() != 1 || !node.left || env->lookup(node.name) ||
+            !node.annotations.empty())
+          return std::nullopt;
+        auto matcher = std::make_shared<value::Closure>();
+        matcher->name = node.name;
+        matcher->is_template = true;
+        matcher->params = node.params;
+        matcher->body = node.left;
+        matcher->captured_env = env;
+        auto result = value::Value::make_closure(matcher);
+        env->define(node.name, result);
+        return result;
+      }
       const bool pattern_header = node.kind == core_ir::Kind::PatternFuncDef;
       if (pattern_header &&
           (node.header.kind != pattern::Kind::Tuple || node.guard ||
@@ -1394,9 +1422,13 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       // Legacy varargs and prefix annotations lower portably but are not
       // executed by this bounded runtime.
       if (node.rest_param.has_value() || !node.annotations.empty()) return std::nullopt;
-      if (!pattern_match::all_executable(node.params) ||
-          !pattern_match::all_executable(node.case_patterns))
-        return std::nullopt;
+      if (!pattern_match::all_executable(node.params)) return std::nullopt;
+      for (const auto& arm : node.case_patterns) {
+        if (pattern_match::is_executable(arm)) continue;
+        if (node.kind != core_ir::Kind::FuncDef || arm.kind != pattern::Kind::Named ||
+            arm.items.size() != 1 || !pattern_match::is_executable(arm.items.front()))
+          return std::nullopt;
+      }
       auto closure = std::make_shared<value::Closure>();
       closure->name = node.name;
       closure->captured_env = env;
@@ -1834,7 +1866,18 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
   }
   if (const auto arms = closure.case_arms(); arms && !arms->empty()) {
     for (const auto& clause : *arms) {
-      auto bindings = pattern_match::match(clause.pattern, args);
+      std::optional<pattern_match::Bindings> bindings;
+      if (clause.pattern.kind == pattern::Kind::Named) {
+        if (args.size() != 1) return std::nullopt;
+        auto matcher = closure.captured_env->lookup(clause.pattern.name);
+        if (!matcher || matcher->kind != value::Kind::Closure || !matcher->closure->is_template)
+          return std::nullopt;
+        auto outcome = invoke_closure(*matcher->closure, args);
+        if (!outcome || outcome->outcome_is_err) return outcome;
+        if (outcome->outcome_is_none) continue;
+        bindings = pattern_match::match_atom(clause.pattern.items.front(), *outcome->outcome_value);
+      } else
+        bindings = pattern_match::match(clause.pattern, args);
       if (!bindings.has_value()) {
         continue;
       }
@@ -1873,7 +1916,10 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
       child->define(binding.first, binding.second);
     }
   }
-  return eval_callable_body(*closure.body, child);
+  auto result = eval_callable_body(*closure.body, child);
+  if (closure.is_template && result && result->kind != value::Kind::Outcome)
+    throw value::FlowError{"named pattern " + closure.name + " returned non-Outcome value"};
+  return result;
 }
 
 // True for a `some(...)` Outcome, the one Option value a pipeline stage may receive.
@@ -1882,30 +1928,40 @@ inline bool is_some_outcome(const value::Value& candidate) {
          !candidate.outcome_is_err;
 }
 
-// The reference host auto-unwraps a Some for an ordinary pipeline stage and re-wraps
-// the result; it passes the Some through only to Some-aware callables. This host
-// implements the pass-through case alone, so any other stage must not observe the
-// Some value: it is unsupported rather than answered with a different result.
-// `user_closure` is the stage's Genia closure (nullptr for a native or first-class
-// native reference, which `native_name` identifies), and `arity` its call arity.
-inline void require_some_aware_stage(const value::Value& stage_value,
-                                     const value::Closure* user_closure,
-                                     const std::string& native_name, size_t arity) {
-  if (!is_some_outcome(stage_value)) return;
-  if (user_closure != nullptr) {
-    if (closure_handles_some(*user_closure, arity)) return;
-  } else if (!native_name.empty() && direct_native_handles_some(native_name)) {
-    return;
-  }
-  throw value::UnsupportedError{};
+// Apply a resolved pipeline stage once. Only ordinary stages in the bounded
+// conversion, refinement and expression subset unwrap one success layer.
+// Preserve context on plain results. Outcomes and Flows own their own semantics.
+template <class Invoke>
+inline std::optional<value::Value> lift_stage(const value::Value& input,
+                                              const value::Closure* closure,
+                                              const std::string& name, size_t arity,
+                                              Invoke invoke) {
+  if (!is_some_outcome(input)) return invoke(input);
+  if (closure ? (!closure->is_template && closure_handles_some(*closure, arity))
+              : direct_native_handles_some(name))
+    return invoke(input);
+  if (closure) {
+    const auto& body = closure->body;
+    if (!closure->is_template &&
+        (!body || (body->kind != core_ir::Kind::Binary && body->kind != core_ir::Kind::Var &&
+                   !(body->kind == core_ir::Kind::Call &&
+                     (body->name == "refinement_match" || body->name == "protected_match")))))
+      return std::nullopt;
+  } else if (name != "parse_int" && name != "upper" && name != "trim" &&
+             name != "protected_match" && name != "refinement_match" &&
+             !(name == "each" && input.outcome_value &&
+               input.outcome_value->kind == value::Kind::List))
+    return std::nullopt;
+  if (!input.outcome_value) return std::nullopt;
+  auto result = invoke(*input.outcome_value);
+  if (!result || result->kind == value::Kind::Outcome || result->kind == value::Kind::Flow)
+    return result;
+  auto wrapped = value::Value::make_outcome_some(std::move(*result));
+  wrapped.outcome_context = input.outcome_context;
+  return wrapped;
 }
 
-// Evaluates one pipeline stage against the value piped into it, per
-// genia-2026's src/genia/evaluator.py `eval_pipeline_stage`: a call-
-// shaped stage (`map(f)`) receives the piped value appended as its
-// final positional argument; a bare name stage (`inc`) or any other
-// expression stage (e.g. a lambda literal) is evaluated to a callable
-// and invoked with the piped value as its sole argument.
+// Evaluate explicit arguments before dispatch. Never reevaluate them during lifting.
 inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stage,
                                                        const value::Value& stage_value,
                                                        const EnvPtr& env) {
@@ -1919,54 +1975,49 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
       }
       args.push_back(std::move(*arg_value));
     }
-    args.push_back(stage_value);
-    // A `some` stage is not an evidenced pipeline shape; answer unsupported.
-    if (stage.name == "some") throw value::UnsupportedError{};
+    if (stage.name == "some") return std::nullopt;
     auto callee = resolve_prelude_name(stage.name, env);
-    if (auto absence = propagated_none(args, callee ? &*callee : nullptr, stage.name))
-      return absence;
-    const bool bound_closure = callee.has_value() && callee->kind == value::Kind::Closure &&
-                               callee->closure->native_name.empty();
-    // The matcher receives the success leaf and returns an Outcome itself.
-    // Leave contextual successes and user overrides to general pipeline lifting.
-    if (!callee && stage.name == "protected_match" && args.size() == 2 &&
-        is_some_outcome(stage_value) && stage_value.outcome_value && !stage_value.outcome_context) {
-      args.back() = *stage_value.outcome_value;
-      return call_native(stage.name, args);
-    }
-    require_some_aware_stage(stage_value, bound_closure ? callee->closure.get() : nullptr,
-                             (callee.has_value() && callee->kind == value::Kind::Closure)
-                                 ? callee->closure->native_name
-                                 : stage.name,
-                             args.size());
-    retry_prelude_arity(stage.name, env, callee, args);
-    if (auto result = dispatch_sheet(stage.name, args, callee ? &*callee : nullptr)) return result;
-    value::Value flow_result;
-    if (flow_dispatch_applies(stage.name, bound_closure) &&
-        dispatch_flow(stage.name, args, flow_result, bound_closure)) {
-      return flow_result;
-    }
-    if (callee.has_value() && callee->kind == value::Kind::Closure) {
-      return invoke_closure(*callee->closure, args);
-    }
-    if (!callee && is_map_projection(stage.name, args.size()))
-      return call_map_projection(stage.name, args, env->root_scope());
-    return call_native(stage.name, args);
+    const auto* fn =
+        callee && callee->kind == value::Kind::Closure ? callee->closure.get() : nullptr;
+    const bool bound_closure = fn && fn->native_name.empty();
+    return lift_stage(
+        stage_value, bound_closure ? fn : nullptr,
+        fn && !bound_closure ? fn->native_name : stage.name, args.size() + 1,
+        [&](const value::Value& input) -> std::optional<value::Value> {
+          args.push_back(input);
+          if (auto absence = propagated_none(args, callee ? &*callee : nullptr, stage.name))
+            return absence;
+          retry_prelude_arity(stage.name, env, callee, args);
+          if (auto result = dispatch_sheet(stage.name, args, callee ? &*callee : nullptr))
+            return result;
+          value::Value flow_result;
+          if (flow_dispatch_applies(stage.name, bound_closure) &&
+              dispatch_flow(stage.name, args, flow_result, bound_closure)) {
+            return flow_result;
+          }
+          if (callee.has_value() && callee->kind == value::Kind::Closure) {
+            return invoke_closure(*callee->closure, args);
+          }
+          if (!callee && is_map_projection(stage.name, args.size()))
+            return call_map_projection(stage.name, args, env->root_scope());
+          return call_native(stage.name, args);
+        });
   }
   auto callee = eval_node(stage, env);
   if (!callee.has_value() || callee->kind != value::Kind::Closure) {
     return std::nullopt;
   }
-  const std::vector<value::Value> args{stage_value};
-  if (auto absence = propagated_none(args, &*callee)) return absence;
-  require_some_aware_stage(stage_value,
-                           callee->closure->native_name.empty() ? callee->closure.get() : nullptr,
-                           callee->closure->native_name, args.size());
-  if (stage.kind == core_ir::Kind::Var) {
-    retry_prelude_arity(stage.name, env, callee, args);
-    if (auto result = dispatch_sheet(stage.name, args, &*callee)) return result;
-  }
-  return invoke_closure(*callee->closure, args);
+  auto* fn = callee->closure.get();
+  return lift_stage(stage_value, fn->native_name.empty() ? fn : nullptr, fn->native_name, 1,
+                    [&](const value::Value& input) -> std::optional<value::Value> {
+                      const std::vector<value::Value> args{input};
+                      if (auto absence = propagated_none(args, &*callee)) return absence;
+                      if (stage.kind == core_ir::Kind::Var) {
+                        retry_prelude_arity(stage.name, env, callee, args);
+                        if (auto result = dispatch_sheet(stage.name, args, &*callee)) return result;
+                      }
+                      return invoke_closure(*callee->closure, args);
+                    });
 }
 
 // Evaluates a full program (sequence of independent top-level

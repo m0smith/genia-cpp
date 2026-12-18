@@ -209,6 +209,8 @@ struct Node {
   // tried in order (matching genia-2026's IrCase/IrCaseClause -- see
   // ir_projection.hpp for the wire shape this projects to).
   bool is_case_body = false;
+  // NamedPatternDef shares unary function storage but has distinct execution semantics.
+  bool is_template = false;
   std::vector<pattern::Pattern> case_patterns;
   std::vector<Node> case_results;
   // Parallel optional guards; an empty vector means all clauses are unguarded.

@@ -119,6 +119,7 @@ struct Closure {
   // Each additional definition owns its body/environment; aliases share this
   // closure and observe later arities. No self-pointer is stored here.
   bool is_named_definition = false;
+  bool is_template = false;  // A named matcher must return an Outcome.
   bool is_open = false;
   std::vector<std::string> header_names;
   // These declaration fields are mutable after publication. The writer holds

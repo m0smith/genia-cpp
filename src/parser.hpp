@@ -776,19 +776,28 @@ class Parser {
   // committed. A failed declaration body must not drop its prefix and accept
   // a later expression as the whole program. Unsupported forms return nullopt.
   std::optional<ast::Node> parse_statement() {
-    // A top-level statement starting with the literal identifier
-    // "pattern" is always genia-2026's NamedPatternDef production
-    // (`pattern name(param) = body`) -- src/genia/parser.py's
-    // `try_parse_named_pattern_def` never falls through to ordinary
-    // expression parsing here, it raises a SyntaxError on any other
-    // shape. This slice does not implement NamedPatternDef, so this
-    // whole source is unsupported; without this check, "pattern" would
-    // otherwise parse as an ordinary bare Var, silently misparsing the
-    // statement (caught by running genia-2026's full shared spec corpus
-    // -- see is_reserved_keyword's comment for the sibling bug this
-    // shares a root cause with).
+    // A top-level named matcher has exactly one plain parameter. Reuse
+    // function storage while preserving its distinct declaration through lowering.
     if (peek().kind == TokenKind::Ident && peek().text == "pattern") {
-      return std::nullopt;
+      if (block_depth_ || peek_at(1).kind != TokenKind::Ident ||
+          peek_at(2).kind != TokenKind::LParen || peek_at(3).kind != TokenKind::Ident ||
+          peek_at(4).kind != TokenKind::RParen || peek_at(5).kind != TokenKind::Eq)
+        return std::nullopt;
+      advance();
+      auto name = advance().text;
+      advance();
+      auto param = advance().text;
+      advance();
+      advance();
+      if (name.find('.') != name.npos || param.find('.') != param.npos ||
+          is_reserved_keyword(name) || is_reserved_keyword(param))
+        return std::nullopt;
+      auto body = parse_pipeline_expr();
+      if (!body) return std::nullopt;
+      auto matcher =
+          ast::Node::func_def(name, {param}, {pattern::Pattern::bind(param)}, std::move(*body));
+      matcher.is_template = true;
+      return matcher;
     }
     // R20 cross-module `extend`/`use` require `multi_file_eval`
     // (docs/design/r24/capability-floor.json's
@@ -1721,7 +1730,7 @@ class Parser {
           pos_ = save;
           return std::nullopt;
         }
-        auto body = parse_expr();
+        auto body = parse_pipeline_expr();
         if (body.has_value()) {
           return ast::Node::lambda(std::move(params), std::move(*body));
         }

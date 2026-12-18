@@ -502,6 +502,7 @@ inline std::optional<json> project(const core_ir::Node& node) {
       return result;
     }
     case core_ir::Kind::FuncDef: {
+      if (node.is_template) return std::nullopt;  // Never project a matcher as a function.
       if (node.is_case_body ? !has_valid_clause_arrays(node) : node.left == nullptr)
         return std::nullopt;
       json body;

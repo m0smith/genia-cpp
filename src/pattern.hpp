@@ -28,7 +28,7 @@
 
 namespace genia::pattern {
 
-// Pattern kinds; Named is a portable carrier this host never matches.
+// Pattern kinds; The evaluator resolves Named in unary case arms.
 enum class Kind : std::uint8_t {
   Bind,
   Wildcard,
@@ -209,8 +209,7 @@ struct Pattern {
   }
 
   // `Name(inner)`: a named-pattern reference. Only the name is carried;
-  // resolution is host runtime semantics this host does not implement, so
-  // matching it is always unsupported (portable IR carrier only).
+  // the evaluator resolves it against the captured environment.
   static Pattern named(std::string pattern_name, Pattern inner) {
     Pattern p;
     p.kind = Kind::Named;

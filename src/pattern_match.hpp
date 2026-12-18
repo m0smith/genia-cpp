@@ -52,9 +52,9 @@ inline bool merge_bindings(Bindings& into, Bindings&& from) {
   return true;
 }
 
-// False when `pattern` contains a carrier this host lowers but never matches:
+// False when `pattern` contains a carrier the structural matcher cannot resolve alone:
 // a named-pattern reference or the one-argument err(r)/some(x) spelling.
-// Definitions using one are refused before they can be called.
+// The evaluator handles top-level named arms separately.
 inline bool is_executable(const pattern::Pattern& pattern) {
   if (pattern.kind == pattern::Kind::Named) return false;
   if ((pattern.kind == pattern::Kind::Err || pattern.kind == pattern::Kind::Some) &&
