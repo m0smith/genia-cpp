@@ -1671,3 +1671,31 @@ TEST_CASE("R10 protected Sheet key precedence and CSV") {
   check_protected(R"(inner_join("k","k",sheet([["k",[t]]]),sheet([["k",[nil]]])))",
                   "inner_join expected a legal key at left row 0", true);
 }
+
+TEST_CASE("E32 Templates lift conversions and preserve contextual Outcomes") {
+  check_protected(
+      R"(pattern Port(value) = refinement_match((n) -> n > 0 && n <= 65535, value)
+[some("8080",{k:1}) |> parse_int |> Port, some(0) |> Port, some(2,{k:1}) |> ((n)->n+1), none("x",{k:1}) |> upper, err("e",{k:1}) |> upper, some(1) |> some?])",
+      R"gen([some(8080), none("refinement-mismatch"), some(3, {k: 1}), none("x", {k: 1}), err("e", {k: 1}), true])gen");
+  check_protected(R"(some(["8080"]) |> each((x)->x) |> collect)", R"(["8080"])");
+}
+
+TEST_CASE("E32 Templates preserve protected identity and case fallthrough") {
+  check_protected(R"(pattern Secret(value) = protected_match("secret", value)
+extract(value) = Secret(bound) -> display(bound) | _ -> "miss"
+held = a |> Secret |> unwrap_or(none)
+checked = refinement_match((x)->x==t,held) |> unwrap_or(none)
+[extract(t),extract("fixture"),held==t,checked==t])",
+                  R"(["<protected>", "miss", true, true])");
+  check_protected(R"(pattern Nope(x)=err("e",{k:1})
+f(x)=Nope(y) -> y | _ -> 0
+f(1))",
+                  R"(err("e", {k: 1}))");
+}
+
+TEST_CASE("E32 Templates reject non-boolean predicates") {
+  check_protected("refinement_match((x)->x,1)",
+                  "refinement_match predicate must return bool, received int", true);
+  check_protected("refinement_match((x)->x,t)",
+                  "refinement_match predicate must return bool, received protected", true);
+}
