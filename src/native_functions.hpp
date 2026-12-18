@@ -80,7 +80,7 @@ inline Value config_args_error() {
 }
 
 /// Construct a public failure without carrying host data or exceptions.
-inline Value source_error(size_t index, const std::string& reason, const std::string& stage = {}) {
+inline Value source_error(size_t index, const std::string& reason, const std::string& stage = "") {
   auto context = Value::make_map(std::make_shared<value::OrderedMap>());
   put_string_field(context, "source_index", Value::make_integer(bignum::Integer::from_u64(index)));
   if (!stage.empty()) {

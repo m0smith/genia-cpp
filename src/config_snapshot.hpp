@@ -1,3 +1,5 @@
+// Immutable configuration snapshots own their values and mint opaque carriers.
+// Only a matching host authority can reveal a payload after a successful audit.
 #pragma once
 
 #include <functional>
@@ -47,6 +49,7 @@ class Snapshot {
   }
 
  public:
+  /// Host capability bound to a provider identity and a set of allowed purposes.
   class Authority;
   /// Copies alias the same carrier. Separate acquisitions allocate fresh identities.
   class Secret {
@@ -86,7 +89,9 @@ class Snapshot {
    public:
     /// Transfer ownership into immutable evaluator storage without duplicating authority.
     Authority(Authority&&) noexcept = default;
+    /// Auditing rights cannot be duplicated by copying an existing authority.
     Authority(const Authority&) = delete;
+    /// Prevent replacing a capability's provider and recorder by copy assignment.
     Authority& operator=(const Authority&) = delete;
 
     /// Deny mismatched carriers and fail closed when recording throws.

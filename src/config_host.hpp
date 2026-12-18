@@ -1,3 +1,6 @@
+// Inject process environment and file snapshots at provider construction.
+// Dotenv parsing returns owned values or rejects the entire source without
+// exposing paths, contents or operating system diagnostics.
 #pragma once
 #include <unistd.h>
 

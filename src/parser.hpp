@@ -1671,6 +1671,8 @@ class Parser {
     }
   }
 
+  // Consume a braced map and its pipeline-valued entries in source order.
+  // Return an owning node or nullopt on invalid syntax without rewinding.
   std::optional<ast::Node> parse_map_literal() {
     advance();  // '{'
     std::vector<ast::MapEntry> entries;

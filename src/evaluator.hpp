@@ -866,6 +866,8 @@ inline value::FlowError wrap_pipeline_stage_error(const value::FlowError& error,
   return value::FlowError{rendered};
 }
 
+// Return a static operator spelling for type-error contexts, or an empty
+// string when the operator has no supported arithmetic or comparison spelling.
 inline const char* arithmetic_symbol(core_ir::Op op) {
   switch (op) {
     case core_ir::Op::Lt:
@@ -1935,10 +1937,10 @@ inline bool is_some_outcome(const value::Value& candidate) {
          !candidate.outcome_is_err;
 }
 
-// Apply a resolved pipeline stage once. Only ordinary stages in the bounded
-// conversion, refinement and expression subset unwrap one success layer.
-// Preserve context on plain results. Outcomes and Flows own their own semantics.
 template <class Invoke>
+// Invoke a resolved stage at most once, propagating callback errors. Unsupported
+// lifts return nullopt. Ordinary stages unwrap one success layer and preserve
+// its context on plain results. Outcome and Flow results pass through unchanged.
 inline std::optional<value::Value> lift_stage(const value::Value& input,
                                               const value::Closure* closure,
                                               const std::string& name, size_t arity,
