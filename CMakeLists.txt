@@ -46,6 +46,7 @@ add_executable(genia-adapter-tests
   tests/test_protocol.cpp
   tests/test_bignum.cpp
   tests/test_engine.cpp
+  tests/test_call_lines.cpp
   tests/test_diagnostic_boundary.cpp
   tests/test_ref.cpp
   tests/test_cell.cpp
