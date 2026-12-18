@@ -221,6 +221,17 @@ inline std::optional<std::string> map_key_encoding_checked(const value::Value& k
   }
 }
 
+// Check for a protected key in canonicalization order. Stop at an earlier
+// unsupported component to avoid replacing its diagnostic with a later one.
+inline bool protected_key(const value::Value& key) {
+  if (key.kind == value::Kind::Protected) return true;
+  if (key.kind == value::Kind::Represented) return protected_key(*key.represented_value);
+  if (key.kind == value::Kind::List)
+    for (const auto& item : *key.list_items)
+      if (!map_key_encoding_checked(item)) return protected_key(item);
+  return false;
+}
+
 // Return a legal key identity, or an empty string sentinel for an illegal key.
 // Callers must enforce key legality; this helper does not throw a misuse diagnostic.
 // An empty String key is still legal and encodes as "S:". Allocation errors propagate.

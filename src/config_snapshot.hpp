@@ -114,12 +114,19 @@ class Snapshot {
     return it->second;
   }
 
+  /// Mint a fresh string carrier for a validated fallback without another lookup.
+  /// Retain this provider's identity and reject empty purposes before publication.
+  Secret protect_string(const std::string& text, const std::string& purpose) const {
+    if (purpose.empty()) throw std::invalid_argument("invalid purpose");
+    return Secret(identity_, purpose, text);
+  }
+
   /// Protect a present value under a nonempty purpose.
   std::optional<Secret> secret(const std::string& key, const std::string& purpose) const {
     if (purpose.empty()) throw std::invalid_argument("invalid purpose");
     auto value = get(key);
     if (!value) return std::nullopt;
-    return Secret(identity_, purpose, *value);
+    return protect_string(*value, purpose);
   }
 
   /// Issue a noncopyable host authority bound to this exact snapshot.

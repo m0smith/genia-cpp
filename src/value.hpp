@@ -21,6 +21,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -291,6 +292,14 @@ struct Value {
     value.kind = Kind::Map;
     value.map = std::move(m);
     return value;
+  }
+
+  /// Own one opaque carrier. Copies of the Value retain the same identity.
+  static Value make_protected(config::Snapshot::Secret secret) {
+    Value result;
+    result.kind = Kind::Protected;
+    result.secret = std::make_shared<const config::Snapshot::Secret>(std::move(secret));
+    return result;
   }
 
   static Value make_outcome_err(Value reason, std::optional<Value> context) {

@@ -78,6 +78,9 @@ inline const Sheet& require(const Value& value, std::string_view operation) {
 // that the C++ Map kernel cannot encode keep their existing unsupported boundary,
 // as do illegal names whose reference class this host cannot identify.
 inline std::string name_key(const Value& name) {
+  if (name.kind == Kind::Protected) misuse("protected values cannot be Sheet column names");
+  if (equality::protected_key(name))
+    misuse("sheet expected a legal column name: protected values cannot be map keys");
   if (auto encoded = equality::map_key_encoding_checked(name)) return *encoded;
   std::string reason;
   switch (name.kind) {
@@ -340,6 +343,9 @@ inline std::vector<std::string> join_keys(const Sheet::Column& column, std::stri
   std::vector<std::string> keys;
   keys.reserve(column.cells->size());
   for (const auto& cell : *column.cells) {
+    if (value::contains_protected(cell))
+      misuse("protected-value: inner-join key at " + std::string(side) + " row " +
+             std::to_string(keys.size()));
     auto key = equality::map_key_encoding_checked(cell);
     if (!key)
       misuse("inner_join expected a legal key at " + std::string(side) + " row " +

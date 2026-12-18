@@ -668,25 +668,37 @@ inline value::Value map2(const std::vector<value::Value>& args) {
   return value::Value::make_list(std::move(results));
 }
 
-// R10 `config_get_or(provider, key, default)`: one validated lookup; only a missing
+// R10 config_get_or and secret_get_or: one validated lookup. Only a missing
 // key invokes `default` with no arguments, and a non-Outcome result is wrapped in
 // some(...). A non-callable default raises the reference's raw-invoke error.
 inline std::optional<value::Value> config_get_or(const std::vector<value::Value>& args) {
   using value::Kind;
-  auto found = native_functions::config_lookup(args[0], args[1], "config_get");
+  const bool protect = args.size() == 4;
+  if (protect) native_functions::check_purpose(args[2], "secret_get");
+  auto found = native_functions::config_lookup(
+      args[0], args[1], protect ? "secret_get" : "config_get", protect ? &args[2] : nullptr);
   if (!found.outcome_is_none) return found;
-  const auto& fallback = args[2];
+  const auto& fallback = args.back();
   if (fallback.kind == Kind::Map || fallback.kind == Kind::String) throw value::UnsupportedError{};
   if (fallback.kind != Kind::Closure)
     throw value::FlowError{"pipeline stage expected a callable value, received " +
                            flow::runtime_type_name(fallback)};
   auto result = invoke_closure(*fallback.closure, {});
   if (!result) return std::nullopt;
-  if (result->kind == Kind::Outcome) return result;
-  return value::Value::make_outcome_some(std::move(*result));
+  if (result->kind != Kind::Outcome) result = value::Value::make_outcome_some(std::move(*result));
+  if (!protect || !result->outcome_value) return result;
+  const auto& payload = *result->outcome_value;
+  if (value::contains_protected(payload))
+    throw value::FlowError{"secret_get_or default success cannot contain a protected value"};
+  // Snapshot::Secret currently owns strings only. Never stringify other defaults.
+  if (payload.kind != Kind::String) return std::nullopt;
+  auto secret = args[0].config_provider->protect_string(payload.text, args[2].text);
+  result->outcome_value =
+      std::make_shared<value::Value>(value::Value::make_protected(std::move(secret)));
+  return result;
 }
 
-// R10 `config_view(provider, prefix)`: validate both, then return an inert
+// Validate the provider, prefix and optional secret purpose, then return an inert
 // one-argument callable that captures them. No lookup happens at construction.
 inline value::Value config_view(const std::vector<value::Value>& args) {
   const std::string operation = args.size() == 3 ? "secret_view" : "config_view";
@@ -733,7 +745,9 @@ inline value::Value invoke_config_view(const value::Closure& view,
 // tried before the value-level natives.
 inline std::optional<value::Value> call_native(const std::string& name,
                                                const std::vector<value::Value>& args) {
-  if (name == "config_get_or" && args.size() == 3) return config_get_or(args);
+  if ((name == "secret_get_or" && args.size() == 4) ||
+      (name == "config_get_or" && args.size() == 3))
+    return config_get_or(args);
   if ((name == "secret_view" && args.size() == 3) || (name == "config_view" && args.size() == 2))
     return config_view(args);
   return native_functions::call(name, args);
@@ -836,6 +850,14 @@ inline value::FlowError wrap_pipeline_stage_error(const value::FlowError& error,
 
 inline const char* arithmetic_symbol(core_ir::Op op) {
   switch (op) {
+    case core_ir::Op::Lt:
+      return "<";
+    case core_ir::Op::Le:
+      return "<=";
+    case core_ir::Op::Ge:
+      return ">=";
+    case core_ir::Op::Gt:
+      return ">";
     case core_ir::Op::Plus:
       return "+";
     case core_ir::Op::Minus:
@@ -1090,6 +1112,14 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       auto operand = eval_node(*node.left, env);
       if (!operand.has_value()) {
         return std::nullopt;
+      }
+      if (operand->kind == value::Kind::Protected) {
+        auto context = value::Value::make_map(std::make_shared<value::OrderedMap>());
+        native_functions::put_string_field(context, "source",
+                                           value::Value::make_string("unary-minus"));
+        native_functions::put_string_field(context, "received",
+                                           value::Value::make_string("protected"));
+        return value::Value::make_outcome_none(value::Value::make_string("type-error"), context);
       }
       if (operand->kind == value::Kind::Integer) {
         return value::Value::make_integer(operand->integer.negate());
@@ -1615,6 +1645,19 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         // logical negation of == (verified directly against the
         // reference host, not guessed).
         return value::Value::make_boolean(!equality::structural_equal(*lhs, *rhs));
+      }
+      if (lhs->kind == value::Kind::Protected || rhs->kind == value::Kind::Protected) {
+        if (!*arithmetic_symbol(node.op) || lhs->kind == value::Kind::Outcome ||
+            rhs->kind == value::Kind::Outcome)
+          return std::nullopt;
+        auto context = value::Value::make_map(std::make_shared<value::OrderedMap>());
+        native_functions::put_string_field(context, "source",
+                                           value::Value::make_string(arithmetic_symbol(node.op)));
+        native_functions::put_string_field(
+            context, "left", value::Value::make_string(flow::runtime_type_name(*lhs)));
+        native_functions::put_string_field(
+            context, "right", value::Value::make_string(flow::runtime_type_name(*rhs)));
+        return value::Value::make_outcome_none(value::Value::make_string("type-error"), context);
       }
       if (node.op == core_ir::Op::Plus && lhs->kind == value::Kind::String &&
           rhs->kind == value::Kind::String) {

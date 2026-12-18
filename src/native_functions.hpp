@@ -65,8 +65,8 @@ inline bool valid_config_key(const Value& key) {
          key.text.find('\0') == std::string::npos;
 }
 
-/// Insert a string field into a fresh local descriptor or error context.
-inline void config_field(Value& map, const std::string& name, Value item) {
+/// Insert an owned value under a string key into a fresh descriptor or context.
+inline void put_string_field(Value& map, const std::string& name, Value item) {
   auto key = Value::make_string(name);
   map.map->put(equality::map_key_encoding(key), key, std::move(item));
 }
@@ -74,18 +74,18 @@ inline void config_field(Value& map, const std::string& name, Value item) {
 /// Return only the portable parse context, discarding all supplied argument data.
 inline Value config_args_error() {
   auto context = Value::make_map(std::make_shared<value::OrderedMap>());
-  config_field(context, "source_kind", Value::make_symbol("arguments"));
-  config_field(context, "stage", Value::make_symbol("parse"));
+  put_string_field(context, "source_kind", Value::make_symbol("arguments"));
+  put_string_field(context, "stage", Value::make_symbol("parse"));
   return Value::make_outcome_err(Value::make_string("config-source-invalid"), context);
 }
 
 /// Construct a public failure without carrying host data or exceptions.
 inline Value source_error(size_t index, const std::string& reason, const std::string& stage = {}) {
   auto context = Value::make_map(std::make_shared<value::OrderedMap>());
-  config_field(context, "source_index", Value::make_integer(bignum::Integer::from_u64(index)));
+  put_string_field(context, "source_index", Value::make_integer(bignum::Integer::from_u64(index)));
   if (!stage.empty()) {
-    config_field(context, "source_kind", Value::make_symbol("dotenv"));
-    config_field(context, "stage", Value::make_symbol(stage));
+    put_string_field(context, "source_kind", Value::make_symbol("dotenv"));
+    put_string_field(context, "stage", Value::make_symbol(stage));
   }
   return Value::make_outcome_err(Value::make_string(reason), context);
 }
@@ -233,21 +233,21 @@ inline std::optional<Value> config_arguments(const std::vector<Value>& args, boo
     }
     if (initial || values.map->has(equality::map_key_encoding(Value::make_string(key))))
       return config_args_error();
-    config_field(values, key, tokens[i + 1]);
+    put_string_field(values, key, tokens[i + 1]);
   }
   auto descriptor = Value::make_map(std::make_shared<value::OrderedMap>());
-  config_field(descriptor, "kind", Value::make_symbol("values"));
-  config_field(descriptor, "values", values);
+  put_string_field(descriptor, "kind", Value::make_symbol("values"));
+  put_string_field(descriptor, "values", values);
   if (!standard) return Value::make_outcome_some(descriptor);
   auto overrides = Value::make_map(std::make_shared<value::OrderedMap>());
-  config_field(overrides, "kind", Value::make_symbol("values"));
-  config_field(overrides, "values", args[0]);
+  put_string_field(overrides, "kind", Value::make_symbol("values"));
+  put_string_field(overrides, "values", args[0]);
   auto environment = Value::make_map(std::make_shared<value::OrderedMap>());
-  config_field(environment, "kind", Value::make_symbol("environment"));
+  put_string_field(environment, "kind", Value::make_symbol("environment"));
   auto dotenv = Value::make_map(std::make_shared<value::OrderedMap>());
-  config_field(dotenv, "kind", Value::make_symbol("dotenv"));
-  config_field(dotenv, "path", args.size() == 3 ? args[2] : Value::make_string(".env"));
-  config_field(dotenv, "required", Value::make_boolean(args.size() == 3));
+  put_string_field(dotenv, "kind", Value::make_symbol("dotenv"));
+  put_string_field(dotenv, "path", args.size() == 3 ? args[2] : Value::make_string(".env"));
+  put_string_field(dotenv, "required", Value::make_boolean(args.size() == 3));
   return config_provider(Value::make_list({overrides, descriptor, environment, dotenv}));
 }
 
@@ -272,10 +272,7 @@ inline Value config_lookup(const Value& provider, const Value& key, const std::s
   if (purpose) {
     auto secret = provider.config_provider->secret(key.text, purpose->text);
     if (!secret) return Value::make_outcome_none(Value::make_string("config-missing"));
-    Value result;
-    result.kind = value::Kind::Protected;
-    result.secret = std::make_shared<const config::Snapshot::Secret>(std::move(*secret));
-    return Value::make_outcome_some(std::move(result));
+    return Value::make_outcome_some(Value::make_protected(std::move(*secret)));
   }
   auto found = provider.config_provider->get(key.text);
   if (found) return Value::make_outcome_some(Value::make_string(*found));
@@ -490,12 +487,19 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
   if ((name == "strip_representation" || name == "represent" || name == "representation_match") &&
       args.size() == 2 && args[0].kind == Kind::String && args[0].text == "secret")
     throw value::FlowError{name + " cannot use reserved protected facet \"secret\""};
+  // inspect and trace delegate to log in the reference prelude.
+  if ((name == "inspect" && args.size() == 1) || (name == "trace" && args.size() == 2))
+    for (const auto& arg : args)
+      if (value::contains_protected(arg)) throw value::FlowError{"protected-value: log"};
   if (name == "print" || name == "log")
     for (const auto& arg : args)
       if (value::contains_protected(arg)) throw value::FlowError{"protected-value: " + name};
-  if (name == "json_encode" && args.size() == 1 && value::contains_protected(args[0])) {
+  // Strict JSON rejects non-json outer facets before inspecting the payload.
+  if (name == "json_encode" && args.size() == 1 &&
+      (args[0].kind != Kind::Represented || args[0].represented_facet == "json") &&
+      value::contains_protected(args[0])) {
     auto context = Value::make_map(std::make_shared<value::OrderedMap>());
-    config_field(context, "operation", Value::make_string("json-encode"));
+    put_string_field(context, "operation", Value::make_string("json-encode"));
     return Value::make_outcome_err(Value::make_string("protected-value"), context);
   }
   if (name == "debug_repr" && args.size() == 1 && value::contains_protected(args[0])) {
@@ -503,9 +507,11 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
     if (!text) return std::nullopt;
     return Value::make_string(*text);
   }
-  if (name == "assert_eq" && args.size() == 2 && value::contains_protected(args[0]) &&
-      equality::structural_equal(args[0], args[1]))
+  if (name == "assert_eq" && args.size() == 2 &&
+      (value::contains_protected(args[0]) || value::contains_protected(args[1]))) {
+    if (!equality::structural_equal(args[0], args[1])) throw value::FlowError{"assert_eq failed"};
     return Value::make_outcome_none(Value::make_string("nil"));
+  }
   if ((name == "upper" || name == "trim" || name == "parse_int" || name == "utf8_encode") &&
       args.size() == 1 && args[0].kind == Kind::Protected)
     throw value::FlowError{name + " expected a string, received protected"};
@@ -515,7 +521,7 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
     throw value::FlowError{name + " expected a string, received protected"};
   if ((name == "map_put" || name == "map_get" || name == "map_has?" || name == "map_remove") &&
       args.size() == (name == "map_put" ? 3u : 2u) && args[0].kind == Kind::Map &&
-      args[1].kind == Kind::Protected)
+      equality::protected_key(args[1]))
     throw value::FlowError{"protected values cannot be map keys"};
   if (name == "config_args" && args.size() == 1) return config_arguments(args, false);
   if (name == "config_standard" && (args.size() == 2 || args.size() == 3))
