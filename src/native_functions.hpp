@@ -50,6 +50,38 @@ namespace genia::native_functions {
 
 using value::Value;
 
+/// Construct an immutable snapshot from explicit literal descriptors only.
+/// Leave other sources and invalid shapes unsupported without acquiring anything.
+inline std::optional<Value> literal_provider(const Value& descriptors) {
+  using value::Kind;
+  if (descriptors.kind != Kind::List) return std::nullopt;
+  std::vector<config::Source> sources;
+  for (const auto& descriptor : *descriptors.list_items) {
+    if (descriptor.kind != Kind::Map || descriptor.map->items().size() != 2) return std::nullopt;
+    const Value* entries = nullptr;
+    for (const auto& [field, item] : descriptor.map->items()) {
+      if (field.kind != Kind::String) return std::nullopt;
+      if (field.text == "values" && item.kind == Kind::Map) {
+        entries = &item;
+      } else if (field.text != "kind" || item.kind != Kind::Symbol || item.text != "values") {
+        return std::nullopt;
+      }
+    }
+    if (!entries) return std::nullopt;
+    auto& source = sources.emplace_back();
+    for (const auto& [key, item] : entries->map->items()) {
+      if (key.kind != Kind::String || key.text.empty() ||
+          key.text.find('\0') != std::string::npos || item.kind != Kind::String)
+        return std::nullopt;
+      source.emplace(key.text, item.text);
+    }
+  }
+  Value result;
+  result.kind = Kind::ConfigProvider;
+  result.config_provider = std::make_shared<const config::Snapshot>(sources);
+  return Value::make_outcome_some(result);
+}
+
 // Names that may be passed around as first-class function values (for
 // example `map(upper)`, or a bare `lines`/`collect` pipeline stage).
 inline bool is_first_class(const std::string& name) {
@@ -234,6 +266,16 @@ inline std::vector<Value> map_entry_pairs(const Value& candidate) {
 // Callers must treat std::nullopt as "this case is unsupported", never
 // attempt a fallback value.
 inline std::optional<Value> call(const std::string& name, const std::vector<Value>& args) {
+  if (name == "config_provider" && args.size() == 1) return literal_provider(args[0]);
+  if (name == "debug_repr" && args.size() == 1 && args[0].kind == value::Kind::ConfigProvider)
+    return Value::make_string("<config-provider>");
+  if (name == "config_get" && args.size() == 2 && args[0].kind == value::Kind::ConfigProvider &&
+      args[1].kind == value::Kind::String && !args[1].text.empty() &&
+      args[1].text.find('\0') == std::string::npos) {
+    auto found = args[0].config_provider->get(args[1].text);
+    if (found) return Value::make_outcome_some(Value::make_string(*found));
+    return Value::make_outcome_none(Value::make_string("config-missing"));
+  }
   if (auto support = call_flow_support(name, args); support.has_value()) return support;
   if (name == "some") {
     // `some(value[, context])`; the reference rejects any other argument count at
@@ -449,8 +491,8 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
     return Value::make_outcome_none(Value::make_string("representation-mismatch"));
   }
   if (name == "display" && args.size() == 1) {
-    if (args[0].kind == value::Kind::String) return args[0];
-    auto rendered = render::display(args[0]);
+    // Explicit display leaves nested text unquoted. Command results use debug rendering.
+    auto rendered = render::display(args[0], true);
     if (!rendered.has_value()) return std::nullopt;
     return Value::make_string(*rendered);
   }

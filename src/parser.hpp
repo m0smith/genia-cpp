@@ -1833,9 +1833,9 @@ class Parser {
         return ast::Node::quote(std::move(*inner), name == "quasiquote");
       }
       // R31 CPP-3: `some(...)` is an ordinary call (the reference prelude's
-      // `some(..args) = _some(..args)`) and a bare `nil` is the absence
+      // `some(..args) = _some(..args)`) and bare `nil` or `none` is the absence
       // literal. Every other reserved word, and `nil(...)`, stays unsupported.
-      if (name == "nil" && peek_at(1).kind != TokenKind::LParen) {
+      if ((name == "nil" || name == "none") && peek_at(1).kind != TokenKind::LParen) {
         advance();
         return ast::Node::nil();
       }

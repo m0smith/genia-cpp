@@ -17,6 +17,8 @@
 // is deliberately not a general Genia value representation yet.
 #pragma once
 
+#include "config_snapshot.hpp"
+
 #include <cstdint>
 #include <memory>
 #include <mutex>
@@ -67,6 +69,7 @@ enum class Kind : std::uint8_t {
   // displays nothing for it (unlike the `none("nil")` Outcome, which does
   // display).
   Nil,
+  ConfigProvider,
   Opaque
 };
 
@@ -165,6 +168,7 @@ struct Closure {
 // A tagged runtime payload. The kind selects which fields callers may read.
 struct Value {
   Kind kind = Kind::Opaque;
+  std::shared_ptr<const config::Snapshot> config_provider;  // Identity survives value copies.
   bignum::Integer integer;  // valid when kind == Integer
   // valid when kind == Decimal (R22 section 2): value is
   // decimal_coefficient * 10^decimal_exponent, canonicalized (zero is
