@@ -1307,3 +1307,61 @@ TEST_CASE("R10 literal snapshots preserve identity, precedence, empty and missin
         "[\"<config-provider>\", \"<config-provider>\", true, some(\"\"), some(\"x\"), "
         "none(\"config-missing\")]\n");
 }
+
+TEST_CASE("R10 config_get, config_provider and config_view raise reference misuse errors") {
+  struct Case {
+    const char* source;
+    const char* stderr_text;
+  };
+  const Case cases[] = {
+      {"provider = config_provider([]) |> unwrap_or(none)\nconfig_get(provider, \"SENSITIVE\\u0000KEY\")",
+       "Error: config_get expected a non-empty configuration key string without NUL, received string\n"},
+      {"config_provider([{kind: quote(values), values: {SENSITIVE_KEY: 42}}])",
+       "Error: config_provider expected valid string keys and string values at source index 0\n"},
+      {"provider = config_provider([]) |> unwrap_or(none)\nconfig_view(provider, \"PREFIX_SENTINEL\\u0000HIDDEN\")",
+       "Error: config_view expected a prefix string without NUL, received string\n"},
+      {"provider = config_provider([]) |> unwrap_or(none)\nconfig_get_or(provider, \"MISSING\", 42)",
+       "Error: pipeline stage expected a callable value, received int\n"},
+  };
+  for (const auto& c : cases) {
+    CAPTURE(c.source);
+    auto result = try_run(c.source);
+    REQUIRE(result.has_value());
+    CHECK(result->stdout_text.empty());
+    CHECK(result->stderr_text == c.stderr_text);
+    CHECK(result->exit_code == 1);
+  }
+}
+
+TEST_CASE("R10 config_get_or calls the fallback only when the key is missing") {
+  auto result = try_run(R"genia(calls = ref(0)
+fallback() = {
+  ref_update(calls, (n) -> n + 1)
+  "fallback"
+}
+provider = config_provider([{kind: quote(values), values: {FOUND: "value", EMPTY: ""}}]) |> unwrap_or(none)
+[
+  config_get_or(provider, "FOUND", fallback),
+  config_get_or(provider, "EMPTY", fallback),
+  config_get_or(provider, "MISSING", fallback),
+  ref_get(calls)
+])genia");
+  REQUIRE(result.has_value());
+  CHECK(result->stdout_text == "[some(\"value\"), some(\"\"), some(\"fallback\"), 1]\n");
+}
+
+TEST_CASE("R10 config_view captures provider and exact prefix as an ordinary callable") {
+  auto result = try_run(R"genia(provider = config_provider([{
+  kind: quote(values),
+  values: {SERVER_PORT: "8080", DB_PORT: "5432", DIRECT: "", Server_PORT: "case"}
+}]) |> unwrap_or(none)
+server = config_view(provider, "SERVER_")
+database = config_view(provider, "DB_")
+direct = config_view(provider, "")
+mixed = config_view(provider, "Server_")
+[server("PORT"), database("PORT"), direct("DIRECT"), mixed("PORT"), server("MISSING"), ["PORT"] |> map(server)])genia");
+  REQUIRE(result.has_value());
+  CHECK(result->stdout_text ==
+        "[some(\"8080\"), some(\"5432\"), some(\"\"), some(\"case\"), none(\"config-missing\"), "
+        "[some(\"8080\")]]\n");
+}
