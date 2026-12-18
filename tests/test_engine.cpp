@@ -1563,7 +1563,8 @@ a=secret_get(p,"TOKEN",quote(outbound))
 t=a |> unwrap_or(none)
 )" + expression);
   REQUIRE(result);
-  for (auto payload : {"PAYLOAD_SENTINEL_591", "SAME", "OTHER"}) {
+  for (auto payload : {"PAYLOAD_SENTINEL_591", "SAME", "OTHER", "R10_PROVING_PAYLOAD_SENTINEL_595",
+                       "R13_PROVING_PAYLOAD_SENTINEL_676"}) {
     REQUIRE(result->stdout_text.find(payload) == std::string::npos);
     REQUIRE(result->stderr_text.find(payload) == std::string::npos);
   }
@@ -1698,4 +1699,24 @@ TEST_CASE("E32 Templates reject non-boolean predicates") {
                   "refinement_match predicate must return bool, received int", true);
   check_protected("refinement_match((x)->x,t)",
                   "refinement_match predicate must return bool, received protected", true);
+}
+
+TEST_CASE("E32 Templates collect ordered record diagnostics") {
+  check_protected(
+      R"(v(r)=validate_record(r,{name:(x)->validate_required("name",x)})
+c=validate_each([{name:"Ada"},none("blank_line"),{id:9}],v) |> collect_validated
+[c("clean"),c("diagnostics")])",
+      R"gen([[{name: "Ada"}], [{index: 1, kind: skipped, reason: "blank_line", context: none("nil")}, {index: 2, kind: error, reason: record_validation_failed, context: some({diagnostics: [{field: "name", status: error, reason: "missing required field", context: {field: "name", reason: "missing required field"}}]})}]])gen");
+}
+
+TEST_CASE("E32 Templates keep protected record fields and lift map entries") {
+  check_protected(R"(v(r)=validate_record(r,{name:(x)->validate_required("name",x)})
+{clean:v({name:t}), matched:protected_match("secret",t) |> some?})",
+                  "{clean: some({name: <protected>}), matched: true}");
+}
+
+TEST_CASE("E32 Templates dispatch context-free Outcome patterns inside list arms") {
+  check_protected(R"(f(x)=[some(v),err(e)] -> [v,e] | _ -> 0
+f([some(1,{k:2}),err("e",{k:1})]))",
+                  R"([1, "e"])");
 }
