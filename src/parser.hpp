@@ -1555,21 +1555,24 @@ class Parser {
     }
   }
 
-  // Parse one postfix call on a parenthesized lambda. Refuse other
-  // trailing calls before the outer parser can interpret them as statements.
+  // Parse postfix calls on a parenthesized lambda or on a call result, such as
+  // `config_view(p, "X_")("PORT")` or `f(1)(2)(3)`. Refuse other trailing calls
+  // before the outer parser can interpret them as statements.
   std::optional<ast::Node> parse_factor_checked() {
     auto factor = parse_factor();
     if (!factor.has_value()) {
       return std::nullopt;
     }
-    if (peek().kind == TokenKind::LParen) {
-      if (factor->kind != ast::Kind::Lambda) return std::nullopt;
+    if (peek().kind == TokenKind::LParen && factor->kind != ast::Kind::Lambda &&
+        factor->kind != ast::Kind::Call)
+      return std::nullopt;
+    while (peek().kind == TokenKind::LParen) {
       advance();
       auto args = parse_call_args(TokenKind::RParen);
-      if (!args || peek().kind == TokenKind::LParen) return std::nullopt;
+      if (!args) return std::nullopt;
       auto call = ast::Node::call("", std::move(*args));
       call.left = std::make_shared<ast::Node>(std::move(*factor));
-      return call;
+      factor = std::move(call);
     }
     return factor;
   }
