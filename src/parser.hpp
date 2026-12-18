@@ -90,6 +90,8 @@ enum class TokenKind : std::uint8_t {
   End,
 };
 
+// Owns the lexeme and its physical line range so parsing can distinguish
+// call continuations from new statements after tokenization drops whitespace.
 struct Token {
   TokenKind kind;
   std::string text;
@@ -97,6 +99,9 @@ struct Token {
   // bookkeeping only (never projected into `parse`/`lower` output); the
   // Flow pipeline-stage diagnostic needs it for its `[<command>:N]` span.
   int line = 1;
+  // Physical line of the final source character, including a closing quote.
+  // Decoded escapes do not affect whether a following call continues this line.
+  int end_line = 1;
 };
 
 // Tokenizes `source`. Returns std::nullopt if any character sequence
@@ -118,9 +123,14 @@ inline std::optional<std::vector<Token>> tokenize(const std::string& source) {
     }
     return line_no;
   };
-  while (i < n) {
-    // Tokens pushed by the previous iteration start on that iteration's line.
-    for (; stamped < tokens.size(); ++stamped) tokens[stamped].line = iteration_line;
+  while (true) {
+    // Finish the preceding token before consuming whitespace or checking EOF.
+    // Each emitted token consumed at least one byte ending at i - 1.
+    for (; stamped < tokens.size(); ++stamped) {
+      tokens[stamped].line = iteration_line;
+      tokens[stamped].end_line = line_at(i - 1);
+    }
+    if (i == n) break;
     iteration_line = line_at(i);
     const unsigned char c = static_cast<unsigned char>(source[i]);
     if (c == ';') {
@@ -472,7 +482,6 @@ inline std::optional<std::vector<Token>> tokenize(const std::string& source) {
         return std::nullopt;
     }
   }
-  for (; stamped < tokens.size(); ++stamped) tokens[stamped].line = iteration_line;
   tokens.push_back({TokenKind::End, ""});
   return tokens;
 }
@@ -774,7 +783,7 @@ class Parser {
   // from a later statement even when no newline token survives lexing.
   bool starts_named_call() const {
     return peek().kind == TokenKind::Ident && peek_at(1).kind == TokenKind::LParen &&
-           peek().line == peek_at(1).line;
+           peek().end_line == peek_at(1).line;
   }
 
   // ---- Statements --------------------------------------------------
@@ -920,7 +929,7 @@ class Parser {
     }
     advance();  // ')'
     const bool block_after_header =
-        peek().kind == TokenKind::LBrace && peek().line == tokens_[pos_ - 1].line &&
+        peek().kind == TokenKind::LBrace && peek().line == tokens_[pos_ - 1].end_line &&
         peek_at(1).kind != TokenKind::RBrace && peek_at(2).kind != TokenKind::Colon;
     const TokenKind after = peek().kind;
     if (after != TokenKind::Eq && after != TokenKind::EqColon && after != TokenKind::Arrow &&
@@ -1021,7 +1030,7 @@ class Parser {
                                      next == TokenKind::Decimal || next == TokenKind::String ||
                                      next == TokenKind::LParen || next == TokenKind::LBracket ||
                                      next == TokenKind::LBrace;
-    if (legacy && peek().kind == TokenKind::String && peek_at(1).line == peek().line &&
+    if (legacy && peek().kind == TokenKind::String && peek_at(1).line == peek().end_line &&
         body_follows_string && !looks_like_case_clause_start()) {
       docstring = advance().text;
     }
@@ -1582,7 +1591,8 @@ class Parser {
 
     // The reference never continues a call across a newline: a `(` that starts
     // a later line begins a new statement (or is a parse error inside brackets).
-    while (peek().kind == TokenKind::LParen && pos_ > 0 && peek().line == tokens_[pos_ - 1].line) {
+    while (peek().kind == TokenKind::LParen && pos_ > 0 &&
+           peek().line == tokens_[pos_ - 1].end_line) {
       if (factor->kind != ast::Kind::Lambda && factor->kind != ast::Kind::Call) return std::nullopt;
       advance();
       auto args = parse_call_args(TokenKind::RParen);
