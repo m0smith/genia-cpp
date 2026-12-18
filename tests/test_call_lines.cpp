@@ -111,4 +111,57 @@ g("doc"))",
                     "1");
 }
 REGISTER_TEST_CASE(check_docstring_cases, "Inline docstrings preserve string case patterns");
+
+// Check each infix spelling with and without a line break before its operand.
+void check_infix_lines() {
+  for (const auto& [source, expected] :
+       std::vector<std::pair<std::string, std::string>>{{"1 + 1", "2"},
+                                                        {"1 - 1", "0"},
+                                                        {"2 * 3", "6"},
+                                                        {"6 / 2", "3"},
+                                                        {"7 % 2", "1"},
+                                                        {"1 == 1", "true"},
+                                                        {"1 != 2", "true"},
+                                                        {"1 < 2", "true"},
+                                                        {"1 <= 2", "true"},
+                                                        {"2 > 1", "true"},
+                                                        {"2 >= 1", "true"},
+                                                        {"true && false", "false"}}) {
+    check_line_result(source, expected);
+    auto split = source;
+    split.at(split.rfind(' ')) = '\n';
+    CAPTURE(split);
+    CHECK_FALSE(genia::engine::try_run(split));
+  }
+}
+REGISTER_TEST_CASE(check_infix_lines, "Operator lines require same-line operands");
+
+// Nested expressions, prefix operators and comments preserve the line boundary.
+// Unsupported operator spellings must also stay out of the evaluator.
+void check_nested_operator_lines() {
+  for (const char* source :
+       {"x = 1 +\n1\nx", "[1 -\n1]", "h() = {\n  1 +\n  1\n}\nh()", "(1 +\n1)", "{a: 1 +\n1}",
+        "x = {a: 1 +\n1}\nx", "f(x) = x\nf(1 +\n1)", "((x) -> x +\n1)(2)",
+        "g(x) = 1 -> 1 +\n1 | _ -> 0\ng(1)", "-\n1", "!\ntrue", "1 + # comment\n1", "1 +\r\n1",
+        "1 -\n-1", "1 |>\n((x) -> x +\n1)", "false ||\ntrue", "[1, 2] ++\n[3]", "1 ..\n2",
+        "1 &\n2"}) {
+    CAPTURE(source);
+    CHECK_FALSE(genia::engine::try_run(source));
+  }
+}
+REGISTER_TEST_CASE(check_nested_operator_lines, "Operator lines in nested expressions");
+
+// Pipelines may cross lines, and a new statement may start with unary minus.
+void check_operator_controls() {
+  for (const char* source : {"1 |>\n((x) -> x)", "1\n|> ((x) -> x)", "1\n|>\n((x) -> x)",
+                             "1 |> # comment\n((x) -> x)"}) {
+    check_line_result(source, "1");
+  }
+  check_line_result("1\n-2", "-2");
+  check_line_result("1 + (\n1)", "2");
+  check_line_result("-1", "-1");
+  check_line_result("!true", "false");
+  check_line_result("1 + -1", "0");
+}
+REGISTER_TEST_CASE(check_operator_controls, "Operator lines preserve valid continuations");
 }  // namespace
