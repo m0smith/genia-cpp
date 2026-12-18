@@ -1538,3 +1538,16 @@ TEST_CASE_METHOD(ConfigFixture, "R13 snapshots normalize missing and failed sour
   host.environment = {};
   output(standard, R"(err("config-source-unavailable", {source_index: 2}))");
 }
+
+TEST_CASE_METHOD(ConfigFixture, "R13 pipe constructs a local provider in the map lambda") {
+  auto result = genia::pipe_mode::try_run_pipe(R"(map((line) -> {
+    provider = config_standard({SERVER_PORT: "configured"}, []) |> unwrap_or(none)
+    config_view(provider, "SERVER_")("PORT")
+  }) |> each(print))", "row\n");
+  REQUIRE(result);
+  CHECK(result->stdout_text == "some(configured)\n");
+  CHECK(result->stderr_text.empty());
+  CHECK(result->exit_code == 0);
+  CHECK(environments == 1);
+  CHECK(reads == 1);
+}
