@@ -160,7 +160,10 @@ inline std::optional<json> handle_cli(const std::string& case_id, const json& in
   }
   const bool command_mode = argv[0] == "-c";
   std::vector<std::string> program_args;
-  if (command_mode) program_args.assign(argv.begin() + 2, argv.end());
+  if (command_mode) {
+    const bool separator = argv.size() > 2 && argv[2] == "--";
+    program_args.assign(argv.begin() + (separator ? 3 : 2), argv.end());
+  }
   auto result = engine::try_run(*source, false, std::nullopt, command_mode ? "<command>" : argv[0],
                                 nullptr, std::move(program_args), true);
   if (!result.has_value()) {

@@ -64,6 +64,75 @@ inline bool valid_config_key(const Value& key) {
          key.text.find('\0') == std::string::npos;
 }
 
+/// Insert a string field into a fresh local descriptor or error context.
+inline void config_field(Value& map, const std::string& name, Value item) {
+  auto key = Value::make_string(name);
+  map.map->put(equality::map_key_encoding(key), key, std::move(item));
+}
+
+/// Return only the portable parse context, discarding all supplied argument data.
+inline Value config_args_error() {
+  auto context = Value::make_map(std::make_shared<value::OrderedMap>());
+  config_field(context, "source_kind", Value::make_symbol("arguments"));
+  config_field(context, "stage", Value::make_symbol("parse"));
+  return Value::make_outcome_err(Value::make_string("config-source-invalid"), context);
+}
+
+/// Validate borrowed inputs before parsing. Misuse raises FlowError, syntax errors
+/// return an atomic Outcome. Standard acquisition remains unsupported after a
+/// successful parse because this host cannot snapshot environment and dotenv.
+inline std::optional<Value> config_arguments(const std::vector<Value>& args, bool standard) {
+  using value::Kind;
+  if (standard) {
+    if (args[0].kind != Kind::Map)
+      throw value::FlowError{"config_standard expected an overrides map, received " +
+                             flow::runtime_type_name(args[0])};
+    for (const auto& [key, item] : args[0].map->items())
+      if (!valid_config_key(key) || item.kind != Kind::String)
+        throw value::FlowError{
+            "config_standard expected valid string keys and string values in overrides"};
+  }
+  const auto& input = args[standard ? 1 : 0];
+  const std::string expected =
+      standard ? "config_standard expected an argument list" : "config_args expected a list";
+  if (input.kind != Kind::List)
+    throw value::FlowError{expected + " of strings, received " + flow::runtime_type_name(input)};
+  const auto& tokens = *input.list_items;
+  for (const auto& token : tokens)
+    if (token.kind != Kind::String) throw value::FlowError{expected + " containing only strings"};
+  if (args.size() == 3 && !valid_config_key(args[2]))
+    throw value::FlowError{"config_standard expected a non-empty dotenv path string without NUL"};
+
+  auto values = Value::make_map(std::make_shared<value::OrderedMap>());
+  for (size_t i = 0; i < tokens.size(); i += 2) {
+    const auto& option = tokens[i].text;
+    if (option == "--") break;
+    if (!option.starts_with("--") || i + 1 == tokens.size()) return config_args_error();
+    std::string key;
+    bool initial = true;
+    for (size_t j = 2; j < option.size(); ++j) {
+      char c = option[j];
+      if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+      if (c >= 'A' && c <= 'Z')
+        initial = false;
+      else if (!initial && c == '-') {
+        c = '_';
+        initial = true;
+      } else if (initial || c < '0' || c > '9')
+        return config_args_error();
+      key += c;
+    }
+    if (initial || values.map->has(equality::map_key_encoding(Value::make_string(key))))
+      return config_args_error();
+    config_field(values, key, tokens[i + 1]);
+  }
+  if (standard) return std::nullopt;
+  auto descriptor = Value::make_map(std::make_shared<value::OrderedMap>());
+  config_field(descriptor, "kind", Value::make_symbol("values"));
+  config_field(descriptor, "values", values);
+  return Value::make_outcome_some(descriptor);
+}
+
 /// Construct an immutable snapshot from explicit literal descriptors, validating
 /// in index order with the reference's messages. Environment and dotenv sources
 /// are not implemented, so a descriptor naming one leaves the call unsupported.
@@ -310,10 +379,14 @@ inline std::vector<Value> map_entry_pairs(const Value& candidate) {
 // Callers must treat std::nullopt as "this case is unsupported", never
 // attempt a fallback value.
 inline std::optional<Value> call(const std::string& name, const std::vector<Value>& args) {
+  if (name == "config_args" && args.size() == 1) return config_arguments(args, false);
+  if (name == "config_standard" && (args.size() == 2 || args.size() == 3))
+    return config_arguments(args, true);
   if (name == "config_provider" && args.size() == 1) return literal_provider(args[0]);
   if (name == "debug_repr" && args.size() == 1 && args[0].kind == value::Kind::ConfigProvider)
     return Value::make_string("<config-provider>");
-  if (name == "config_get" && args.size() == 2) return config_lookup(args[0], args[1], "config_get");
+  if (name == "config_get" && args.size() == 2)
+    return config_lookup(args[0], args[1], "config_get");
   if (auto support = call_flow_support(name, args); support.has_value()) return support;
   if (name == "some") {
     // `some(value[, context])`; the reference rejects any other argument count at
