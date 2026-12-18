@@ -18,6 +18,7 @@ namespace genia::lowering {
 // spellings remain unsupported and return nullopt.
 inline std::optional<core_ir::Op> lower_op(const std::string& symbol) {
   if (symbol == "+") return core_ir::Op::Plus;
+  if (symbol == "!") return core_ir::Op::Bang;
   if (symbol == "-") return core_ir::Op::Minus;
   if (symbol == "*") return core_ir::Op::Star;
   if (symbol == "/") return core_ir::Op::Slash;
