@@ -568,6 +568,8 @@ inline std::optional<value::Value> propagated_none(const std::vector<value::Valu
       if (callee->kind == value::Kind::Closure &&
           !closure_handles_none(*callee->closure, args.size()))
         return arg;
+    } else if (auto host = host_bindings::lookup(native_name); host && host->owns(args.size())) {
+      if (!host->handles_none) return arg;
     } else if (has_native_call(native_name) && !direct_native_handles_none(native_name)) {
       return arg;
     }
