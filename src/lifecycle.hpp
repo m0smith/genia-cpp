@@ -17,15 +17,6 @@ namespace genia::lifecycle {
 using native_functions::put_string_field;
 using value::Value;
 
-// Runtime-public lifecycle groups reserve their first record at these arities.
-// Knowing a signature does not enable the unimplemented operations.
-inline size_t native_arity(const std::string& name) {
-  if (name == "lifecycle_scope" || name == "lifecycle_context") return 2;
-  if (name == "lifecycle_child" || name == "lifecycle_repeat") return 3;
-  if (name == "lifecycle_config") return 1;
-  return 0;
-}
-
 // Only the three intermediate phases permit context access.
 enum class Lifetime { Created, Entering, Active, Exiting, Completed, Failed };
 

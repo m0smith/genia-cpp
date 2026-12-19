@@ -66,6 +66,13 @@ void shadowing() {
   expect_program("exact = (a) -> 9\nexact(1)", "9\n");
   expect_program("f(print) = print(1)\nf((x)->9)", "9\n");
   expect_program("f() = { exact = (a) -> 9\n exact(1) }\nf()", "9\n");
+  // The autoloaded list unit calls the runtime apply_raw binding.
+  expect_program("apply_raw = (a,b)->9\nmap((x)->x+1,[1,2])", "[9, 9]\n");
+  expect_program(
+      "map((x)->x+1,[1,2])\napply_raw(a,b)=9\n1", "",
+      "Error: Cannot define function apply_raw/2: name already bound to non-function value\n");
+  expect_program("length([1])\nlength(a)=9\nlength(1)", "",
+                 "Error: Duplicate function definition: length/1\n");
   expect_program("sum([1,2])\nlength([1,2])", "2\n");
   for (std::string name : {"length", "upper", "parse_int"})
     expect_program(name + "(a) = 9\n" + name + "(1)", "9\n");
