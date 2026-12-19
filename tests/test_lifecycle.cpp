@@ -357,4 +357,33 @@ void missing_error_context() {
         Outcome::Malformed);
 }
 REGISTER_TEST_CASE(missing_error_context, "Lifecycle missing error context");
+
+// A runtime group's first matching record is its native implementation.
+// Plain assignment instead replaces the entire binding at the entry scope.
+void lifecycle_declarations() {
+  const char* scope_error =
+      "Error: lifecycle_scope expected a list of lifecycle definitions, received int\n";
+  root_probe("same arity", "lifecycle_scope(a,b) = 9\nlifecycle_scope(1,2)", "", scope_error);
+  root_probe("context", "lifecycle_context(a,b) = 9\nlifecycle_context(1,2)", "",
+             "Error: lifecycle_context expected a lifecycle scope handle, received int\n");
+  root_probe("built-in still present", "lifecycle_scope(a) = 9\nlifecycle_scope(1,2)", "",
+             scope_error);
+  root_probe("overload", "lifecycle_scope(a) = 9\nlifecycle_scope(1)", "9\n");
+  root_probe("alias", "f = lifecycle_scope\nlifecycle_scope(a) = 9\nf(1)", "9\n");
+  root_probe("both", "lifecycle_scope(a,b) = 9\nlifecycle_scope(a) = 8\nlifecycle_scope(1)", "8\n");
+  root_probe("duplicate",
+             "lifecycle_scope(a,b) = 9\nlifecycle_scope(a,b) = 8\nlifecycle_scope(1,2)", "",
+             "Error: Duplicate function definition: lifecycle_scope/2\n");
+  root_probe("work", "lifecycle_scope(a,b) = 9\no = lifecycle_scope([], (s)->7)\no.result",
+             "some(7)\n");
+  root_probe("scalar assignment", "lifecycle_scope = 5\nlifecycle_scope", "5\n");
+  root_probe("lambda assignment", "lifecycle_scope = (a,b) -> 9\nlifecycle_scope(1,2)", "9\n");
+  root_probe("assignment after definition",
+             "lifecycle_scope(a,b) = 9\nlifecycle_scope = 5\nlifecycle_scope", "5\n");
+  root_probe("child overload", "lifecycle_child(x) = 9\nlifecycle_child(1)", "9\n");
+  root_probe("child native", "lifecycle_child(a,b,c) = 9\nlifecycle_child(1,2,3)");
+  root_probe("repeat native", "lifecycle_repeat(a,b,c) = 9\nlifecycle_repeat(1,2,3)");
+  root_probe("config native", "lifecycle_config(a) = 9\nlifecycle_config(1)");
+}
+REGISTER_TEST_CASE(lifecycle_declarations, "Lifecycle host groups retain native arities");
 }  // namespace
