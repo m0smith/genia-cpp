@@ -186,3 +186,7 @@ add_test(NAME genia-cpp7-exact-zero COMMAND genia-cpp7-prerequisite-check zero)
 
 add_executable(e32cp-snapshot tests/e32cp_snapshot.cpp)
 add_test(NAME e32cp-snapshot COMMAND e32cp-snapshot)
+
+add_test(NAME genia-worker-exit COMMAND ${CMAKE_COMMAND}
+         -Dadapter=$<TARGET_FILE:genia-adapter> -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/worker_exit.cmake)
+set_tests_properties(genia-worker-exit PROPERTIES TIMEOUT 20)
