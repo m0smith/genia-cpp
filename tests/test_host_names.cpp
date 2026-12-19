@@ -44,6 +44,11 @@ void group_names() {
   expect_program("map2(a,b,c) = 9\nmap2(1,1,1)", "", "Error: map2 expected a function\n");
   expect_program("config_standard(a,b) = 9\nconfig_standard(1,1)", "",
                  "Error: config_standard expected an overrides map, received int\n");
+  expect_program("config_standard(a,b,c) = 9\nconfig_standard(1,1,1)", "",
+                 "Error: config_standard expected an overrides map, received int\n");
+  expect_program("exact(a,b) = 9\n1 |> exact(1)", "9\n");
+  expect_program("exact(a) = 9\n1 |> exact", "1\n");
+  expect_program("model(x) = 9\nmodel(1)", "9\n");
   CHECK_FALSE(genia::engine::try_run("model(a,b,c,d) = 987\nmodel(1,1,1,1)"));
   CHECK_FALSE(genia::engine::try_run("exact(none(x)) = 987\nexact(1)"));
 }
@@ -53,6 +58,10 @@ REGISTER_TEST_CASE(group_names, "Host names preserve native arities");
 // are independent of ordinary runtime-group declaration.
 void shadowing() {
   expect_program("pattern exact(a) = some(a)\nexact(1)", "some(1)\n");
+  // The reference extends map2 through print. Alias extension is unsupported here.
+  CHECK_FALSE(genia::engine::try_run("print = map2\nprint(a) = 9\nprint(1)"));
+  expect_program("apply_raw = (a,b)->9\napply_raw(1,2)", "9\n");
+  expect_program("represent = (a,b)->9\nrepresent(\"secret\",1)", "9\n");
   expect_program("print = 5\nprint", "5\n");
   expect_program("exact = (a) -> 9\nexact(1)", "9\n");
   expect_program("f(print) = print(1)\nf((x)->9)", "9\n");
