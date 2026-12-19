@@ -1570,15 +1570,19 @@ class Parser {
     auto lhs = parse_factor_checked();
     if (!lhs) return std::nullopt;
     while (true) {
-      // A minus starting a new line is unary in the next statement, even
-      // when the preceding expression is a potential inline docstring.
-      if (peek().kind == TokenKind::Minus && peek().line > tokens_[pos_ - 1].end_line) return lhs;
       const int precedence = infix_precedence(peek().kind);
       if (precedence < minimum_precedence) return lhs;
-      const std::string op = advance().text;
+      // Only a pipeline may cross a newline on either side of the operator.
+      // A leading minus belongs to the next statement as a unary operator.
+      if (peek().kind != TokenKind::PipeFwd && peek().line > tokens_[pos_ - 1].end_line) {
+        if (peek().kind == TokenKind::Minus) return lhs;
+        return std::nullopt;
+      }
+      const auto op = advance();
+      if (op.kind != TokenKind::PipeFwd && peek().line > op.end_line) return std::nullopt;
       auto rhs = parse_expr(precedence + 1);
       if (!rhs) return std::nullopt;
-      lhs = ast::Node::binary(op, std::move(*lhs), std::move(*rhs));
+      lhs = ast::Node::binary(op.text, std::move(*lhs), std::move(*rhs));
     }
   }
 
@@ -1775,12 +1779,13 @@ class Parser {
       // positive Decimal literal"). Binds to the immediately following
       // factor, tighter than `* / %`, so `-2 * 3` is `(-2) * 3` and
       // `--5` is `-(-5)`.
-      const auto op = advance().text;
+      const auto op = advance();
+      if (peek().line > op.end_line) return std::nullopt;
       auto operand = parse_expr(70);
       if (!operand.has_value()) {
         return std::nullopt;
       }
-      return ast::Node::unary(op, std::move(*operand));
+      return ast::Node::unary(op.text, std::move(*operand));
     }
     if (peek().kind == TokenKind::Integer) {
       return ast::Node::literal(advance().text);
