@@ -91,3 +91,22 @@ void plain_absence() {
 }
 REGISTER_TEST_CASE(plain_absence, "Host names propagate absence before plain calls");
 }  // namespace
+
+namespace {
+// Internal hooks remain definable. Public underscore names use host declarations.
+void installed_bindings() {
+  expect_program(
+      "_sum(a)=987\n_sum(1)", "",
+      "Error: Cannot define function _sum/1: name already bound to non-function value\n");
+  expect_program("_diagnostic_error(a)=987\n_diagnostic_error(1)", "987\n");
+  for (std::string name : {"_as_seq", "_collect", "_each", "_ensure_seq_compatible", "_evolve",
+                           "_run", "_scan", "_seq_reduce", "_seq_transform"})
+    expect_program(name + "(a)=987\n" + name + "(1)", "987\n");
+  expect_program("shape(a,b)=\"Doc.\" 9\nshape(1,2)", "9\n");
+  expect_program("refinement_match(a)=1\n[refinement_match((x)->true,none(\"x\"))]",
+                 "[some(none(\"x\"))]\n");
+  CHECK_FALSE(genia::engine::try_run("assert_eq(a)=1\n[assert_eq(none(\"x\"),none(\"x\"))]"));
+}
+REGISTER_TEST_CASE(installed_bindings,
+                   "Host names preserve installed visibility and none admission");
+}  // namespace
