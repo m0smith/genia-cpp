@@ -403,6 +403,8 @@ inline bool closure_handles_with(const value::Closure& closure, size_t arity,
                                  HeaderPredicate header_handles, ParamPredicate param_handles,
                                  ArmPredicate arm_handles, bool lambda_consults_environment) {
   if (!closure.native_name.empty()) {
+    if (lifecycle::native_arity(closure.native_name) == arity && arity != 0)
+      return direct_native_handles_none(closure.native_name);
     for (const auto& overload : closure.additional_arities()) {
       if (overload->fixed_arity() == arity)
         return closure_handles_with(*overload, arity, header_handles, param_handles, arm_handles,
@@ -1436,6 +1438,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       }
       if (!callee && is_map_projection(node.name, args.size()))
         return call_map_projection(node.name, args, env->root_scope());
+      if (callee && lifecycle::native_arity(node.name)) return std::nullopt;
       return call_native(node.name, args);
     }
     case core_ir::Kind::Lambda: {
@@ -1464,6 +1467,10 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
     case core_ir::Kind::PatternFuncDef:
     case core_ir::Kind::OpenFuncDef:
     case core_ir::Kind::FuncDef: {
+      const auto lifecycle_arity = lifecycle::native_arity(node.name);
+      if (lifecycle_arity && env->is_entry_scope() &&
+          (node.is_template || node.kind != core_ir::Kind::FuncDef))
+        return std::nullopt;
       if (node.is_template) {
         if (node.params.size() != 1 || !node.left || env->lookup(node.name) ||
             !node.annotations.empty())
@@ -1536,12 +1543,31 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
           env->unit_declared_natively(node.name, closure->fixed_arity()))
         throw StatefulRuntimeError{"Duplicate function definition: " + node.name + "/" +
                                    std::to_string(closure->fixed_arity())};
+      // Entry definitions extend a runtime group. Never let an unsupported
+      // native arity become callable through a user record at that arity.
+      if (env->is_entry_scope() && lifecycle_arity) {
+        if (existing &&
+            (existing->kind != value::Kind::Closure ||
+             (existing->closure->native_name != node.name &&
+              (!existing->closure->is_named_definition || existing->closure->name != node.name))))
+          return std::nullopt;
+        if (closure->fixed_arity() == lifecycle_arity &&
+            (!existing || existing->closure->native_name != node.name))
+          return std::nullopt;
+      }
       if (existing && existing->kind == value::Kind::Closure &&
-          sheet::arity(existing->closure->native_name) != 0) {
+          (sheet::arity(existing->closure->native_name) != 0 ||
+           lifecycle::native_arity(existing->closure->native_name) != 0)) {
         if (closure->is_open || pattern_header) return std::nullopt;
         auto& group = *existing->closure;
         const auto arity = closure->fixed_arity();
-        if (arity == sheet::arity(group.native_name)) return existing;
+        if (lifecycle::native_arity(group.native_name)) {
+          // Keep shadowed records for duplicate detection. Metadata merging
+          // and extending a group through another binding are outside this slice.
+          if (node.docstring || group.native_name != node.name) return std::nullopt;
+        } else if (arity == sheet::arity(group.native_name)) {
+          return existing;
+        }
         for (const auto& overload : group.overloads) {
           if (overload->fixed_arity() == arity)
             throw StatefulRuntimeError{"Duplicate function definition: " + node.name + "/" +
@@ -1876,6 +1902,12 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
     return std::nullopt;
   }
   if (!closure.native_name.empty()) {
+    if (auto arity = lifecycle::native_arity(closure.native_name)) {
+      if (args.size() == arity) return call_native(closure.native_name, args);
+      for (const auto& record : closure.additional_arities())
+        if (record->fixed_arity() == args.size()) return invoke_closure(*record, args);
+      return std::nullopt;
+    }
     if (closure.native_name == "_config_view") return invoke_config_view(closure, args);
     if (sheet::arity(closure.native_name) != 0)
       return invoke_sheet_group(closure.native_name, closure, args);
@@ -2047,6 +2079,7 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
           }
           if (!callee && is_map_projection(stage.name, args.size()))
             return call_map_projection(stage.name, args, env->root_scope());
+          if (callee && lifecycle::native_arity(stage.name)) return std::nullopt;
           return call_native(stage.name, args);
         });
   }
@@ -2081,8 +2114,9 @@ inline EnvPtr new_session_environment() {
     const std::string name(binding.first);
     env->define(name, value::Value::make_native_ref(name));
   }
-  for (const std::string name : {"map2", "_validate_required", "_validate_record",
-                                 "_validate_field", "_validate_each", "collect_validated"})
+  for (const std::string name :
+       {"lifecycle_scope", "lifecycle_context", "map2", "_validate_required", "_validate_record",
+        "_validate_field", "_validate_each", "collect_validated"})
     env->define(name, value::Value::make_native_ref(name));
   env->define("stdin", value::Value::make_stdin_source());
   // The reference binds host `pi` before any prelude unit loads. Prelude
