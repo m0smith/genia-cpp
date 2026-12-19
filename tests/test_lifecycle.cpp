@@ -10,7 +10,7 @@ using value::Value;
 // Invoke real Genia closures and compare recorded reasons with uncaught CLI text.
 void callback_results() {
   for (std::string body :
-       {"1 / 0", "absent_xyz", "float64(1) % float64(0)", "1 |> divide", "err(\"x\", 7)"}) {
+       {"1 / 0", "absent_xyz", "float64(1) % float64(0)", "(1 |> divide) + 1", "err(\"x\", 7)"}) {
     CAPTURE(body);
     auto source = "divide(x) = x / 0\nf() = " + body + "\n";
     auto cli = engine::try_run(source + "f()", false, std::nullopt, "<command>");
@@ -28,7 +28,14 @@ void callback_results() {
       CHECK(std::get<Value>(result).kind == value::Kind::Outcome);
     } else {
       REQUIRE(std::holds_alternative<value::FlowError>(result));
-      CHECK(cli->stderr_text == "Error: " + std::get<value::FlowError>(result).message + "\n");
+      const auto& message = std::get<value::FlowError>(result).message;
+      CHECK(cli->stderr_text == "Error: " + message + "\n");
+      // Keep the failing stage inside the callback, outside tail position.
+      if (body == "(1 |> divide) + 1") {
+        CHECK(message ==
+              "pipeline stage 1 failed in Value mode at divide [<command>:2]: "
+              "stage received int; exact division by zero");
+      }
     }
   }
 }
@@ -49,6 +56,7 @@ using namespace genia::lifecycle;
 
 // Handles share expiry and cannot retain the executing scope.
 void scope_aliases() {
+  CHECK_FALSE(live(Value::make_opaque()));
   Value alias;
   {
     Scope scope;
@@ -64,6 +72,8 @@ void scope_aliases() {
     scope.transition(Lifetime::Completed);
     CHECK_FALSE(live(alias));
     CHECK_FALSE(render::display(alias));
+    CHECK_THROWS_AS(scope.transition(Lifetime::Entering), std::logic_error);
+    CHECK_FALSE(live(alias));
   }
   CHECK_FALSE(live(alias));
   {
