@@ -1774,11 +1774,10 @@ class Parser {
       return std::nullopt;
     }
     if (peek().kind == TokenKind::Minus || peek().kind == TokenKind::Bang) {
-      // Unary minus (R21 section 2: source sign is never part of a
-      // numeric literal itself -- "-1.25 is unary minus applied to the
-      // positive Decimal literal"). Binds to the immediately following
-      // factor, tighter than `* / %`, so `-2 * 3` is `(-2) * 3` and
-      // `--5` is `-(-5)`.
+      // Unary minus and logical negation (!) require the operand to start
+      // on the same line. Both bind more tightly than any infix operator.
+      // Under R21 a leading minus is separate from the numeric literal.
+      // Thus `-2 * 3` is `(-2) * 3`, and `--5` is `-(-5)`.
       const auto op = advance();
       if (peek().line > op.end_line) return std::nullopt;
       auto operand = parse_expr(70);

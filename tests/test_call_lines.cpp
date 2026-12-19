@@ -137,14 +137,12 @@ void check_infix_lines() {
 REGISTER_TEST_CASE(check_infix_lines, "Operator lines require same-line operands");
 
 // Nested expressions, prefix operators and comments preserve the line boundary.
-// Unsupported operator spellings must also stay out of the evaluator.
 void check_nested_operator_lines() {
   for (const char* source :
        {"x = 1 +\n1\nx", "[1 -\n1]", "h() = {\n  1 +\n  1\n}\nh()", "(1 +\n1)", "{a: 1 +\n1}",
         "x = {a: 1 +\n1}\nx", "f(x) = x\nf(1 +\n1)", "((x) -> x +\n1)(2)",
         "g(x) = 1 -> 1 +\n1 | _ -> 0\ng(1)", "-\n1", "!\ntrue", "1 + # comment\n1", "1 +\r\n1",
-        "1 -\n-1", "1 |>\n((x) -> x +\n1)", "false ||\ntrue", "[1, 2] ++\n[3]", "1 ..\n2",
-        "1 &\n2"}) {
+        "1 -\n-1", "1 |>\n((x) -> x +\n1)"}) {
     CAPTURE(source);
     CHECK_FALSE(genia::engine::try_run(source));
   }
@@ -178,10 +176,6 @@ void check_leading_operators() {
                              "6\n> 2",
                              "6\n>= 2",
                              "true\n&& false",
-                             "6\n& 2",
-                             "6\n.. 2",
-                             "false\n|| true",
-                             "[1]\n++ [2]",
                              "x = 6\n+ 2\nx",
                              "h() = {\n6\n+ 2\n}\nh()",
                              "(6\n+ 2)",
@@ -214,4 +208,46 @@ void check_leading_boundaries() {
   }
 }
 REGISTER_TEST_CASE(check_leading_boundaries, "Leading operators respect operand end lines");
+
+// These spellings were already unsupported before #74. Both newline positions
+// are controls and do not demonstrate the operator boundary fix.
+void check_unsupported_operator_controls() {
+  for (const char* source : {"false ||\ntrue", "[1, 2] ++\n[3]", "1 ..\n2", "1 &\n2", "6\n& 2",
+                             "6\n.. 2", "false\n|| true", "[1]\n++ [2]"}) {
+    CAPTURE(source);
+    CHECK_FALSE(genia::engine::try_run(source));
+  }
+}
+REGISTER_TEST_CASE(check_unsupported_operator_controls,
+                   "Operator lines previously unsupported controls");
+
+// Negation uses operand truthiness and propagates absence unchanged.
+void check_bang_truthiness() {
+  check_line_result(R"([!0, !1, !"", !"a", ![], ![1]])", "[true, false, true, false, true, false]");
+  check_line_result("!none(\"x\")", "none(\"x\")");
+  check_line_result("!(0/1)", "true");
+  check_line_result("g(x) = \"doc\" !x\ng(true)", "false");
+}
+REGISTER_TEST_CASE(check_bang_truthiness, "Unary bang truthiness and absence");
+
+// Bang binds before equality and conjunction and accepts nested prefix operators.
+void check_bang_binding() {
+  check_line_result("[!1 == 1, !true && false]", "[false, false]");
+  check_line_result("!0 == 1", "false");
+  check_line_result("!!0", "false");
+  check_line_result("!-1", "false");
+  check_line_result("1 !true", "false");
+}
+REGISTER_TEST_CASE(check_bang_binding, "Unary bang precedence and chaining");
+
+// Pin current host refusals only. Replace each with the reference result
+// when the host supports that operand or expression.
+void check_bang_refusals() {
+  for (const char* source :
+       {"!0.0", "!some(0)", "!{}", "!err(\"e\")", "!quote(a)", "!((x) -> x)", "!(1/2)", "-!true"}) {
+    CAPTURE(source);
+    CHECK_FALSE(genia::engine::try_run(source));
+  }
+}
+REGISTER_TEST_CASE(check_bang_refusals, "Unary bang unsupported operand controls");
 }  // namespace
