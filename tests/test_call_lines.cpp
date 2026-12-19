@@ -81,4 +81,34 @@ void check_string_boundaries() {
   check_line_result("(\"a\nb\")\n(1)", "1");
 }
 REGISTER_TEST_CASE(check_string_boundaries, "N4 string boundaries preserve grouping and chaining");
+
+// Unary bodies start on the closing quote's line. Keep each probe independent
+// so an unsupported expression does not mask failures in the other forms.
+void check_docstring_unary() {
+  for (const auto& [body, expected] :
+       std::vector<std::pair<std::string, std::string>>{{R"("doc" -1)", "-1"},
+                                                        {"\"doc\nmore\" -1", "-1"},
+                                                        {R"("doc" - x)", "-2"},
+                                                        {R"("doc" !true)", "false"},
+                                                        {"\"doc\nmore\" !true", "false"},
+                                                        {R"("doc" !false)", "true"},
+                                                        {R"("doc")", "\"doc\""},
+                                                        {"\"doc\"\n-1", "\"doc\""},
+                                                        {"\"doc\"\n!true", "\"doc\""}}) {
+    // Run one definition per Catch section to isolate fatal assertions.
+    DYNAMIC_SECTION(body) { check_line_result("g(x) = " + body + "\ng(2)", expected); }
+  }
+}
+REGISTER_TEST_CASE(check_docstring_unary, "Inline docstrings before unary bodies");
+
+// A guard or arrow keeps the leading string in the first pattern.
+void check_docstring_cases() {
+  check_line_result(R"(g(x) = "doc" -> 1 | _ -> 2
+g("doc"))",
+                    "1");
+  check_line_result(R"(g(x) = "doc" ? true -> 1 | _ -> 2
+g("doc"))",
+                    "1");
+}
+REGISTER_TEST_CASE(check_docstring_cases, "Inline docstrings preserve string case patterns");
 }  // namespace

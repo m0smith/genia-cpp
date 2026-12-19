@@ -89,12 +89,13 @@ struct MapEntry;
 // Prefix annotation record (`@name value`), defined after Node.
 struct Annotation;
 
-// Binary operator token names, matching genia-2026's parser token names
+// Operator token names, matching genia-2026's parser token names
 // (see src/genia/lowering.py: `IrBinary(lower(left), node.op, lower(right))`
 // where `node.op` is the raw lexer token name, not the symbol).
 enum class Op : std::uint8_t {
   Plus,
   Minus,
+  Bang,
   Star,
   Slash,
   Percent,
@@ -112,6 +113,8 @@ inline const char* op_token_name(Op op) {
   switch (op) {
     case Op::Plus:
       return "PLUS";
+    case Op::Bang:
+      return "BANG";
     case Op::Minus:
       return "MINUS";
     case Op::Star:

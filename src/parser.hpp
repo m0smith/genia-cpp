@@ -60,6 +60,7 @@ enum class TokenKind : std::uint8_t {
   Ident,
   Plus,
   Minus,
+  Bang,
   Star,
   Slash,
   Percent,
@@ -450,16 +451,14 @@ inline std::optional<std::vector<Token>> tokenize(const std::string& source) {
         ++i;
         continue;
       case '!':
-        // `!=` only -- this slice does not implement bare `!` (boolean
-        // not, genia-2026's own BANG token), no pinned evidence needs
-        // it, so a lone `!` is genuinely unsupported rather than
-        // guessed at.
         if (i + 1 < n && source[i + 1] == '=') {
           tokens.push_back({TokenKind::NotEq, "!="});
           i += 2;
           continue;
         }
-        return std::nullopt;
+        tokens.push_back({TokenKind::Bang, "!"});
+        ++i;
+        continue;
       case '<':
         if (i + 1 < n && source[i + 1] == '=') {
           tokens.push_back({TokenKind::Le, "<="});
@@ -1026,10 +1025,10 @@ class Parser {
     // Pattern/guard headers never take a docstring: their string is a body.
     std::optional<std::string> docstring;
     const auto next = peek_at(1).kind;
-    const bool body_follows_string = next == TokenKind::Ident || next == TokenKind::Integer ||
-                                     next == TokenKind::Decimal || next == TokenKind::String ||
-                                     next == TokenKind::LParen || next == TokenKind::LBracket ||
-                                     next == TokenKind::LBrace;
+    const bool body_follows_string =
+        next == TokenKind::Minus || next == TokenKind::Bang || next == TokenKind::Ident ||
+        next == TokenKind::Integer || next == TokenKind::Decimal || next == TokenKind::String ||
+        next == TokenKind::LParen || next == TokenKind::LBracket || next == TokenKind::LBrace;
     if (legacy && peek().kind == TokenKind::String && peek_at(1).line == peek().end_line &&
         body_follows_string && !looks_like_case_clause_start()) {
       docstring = advance().text;
@@ -1571,6 +1570,9 @@ class Parser {
     auto lhs = parse_factor_checked();
     if (!lhs) return std::nullopt;
     while (true) {
+      // A minus starting a new line is unary in the next statement, even
+      // when the preceding expression is a potential inline docstring.
+      if (peek().kind == TokenKind::Minus && peek().line > tokens_[pos_ - 1].end_line) return lhs;
       const int precedence = infix_precedence(peek().kind);
       if (precedence < minimum_precedence) return lhs;
       const std::string op = advance().text;
@@ -1767,18 +1769,18 @@ class Parser {
     if (nesting_depth_ > kMaxNestingDepth) {
       return std::nullopt;
     }
-    if (peek().kind == TokenKind::Minus) {
+    if (peek().kind == TokenKind::Minus || peek().kind == TokenKind::Bang) {
       // Unary minus (R21 section 2: source sign is never part of a
       // numeric literal itself -- "-1.25 is unary minus applied to the
       // positive Decimal literal"). Binds to the immediately following
       // factor, tighter than `* / %`, so `-2 * 3` is `(-2) * 3` and
       // `--5` is `-(-5)`.
-      advance();
-      auto operand = parse_factor();
+      const auto op = advance().text;
+      auto operand = parse_expr(70);
       if (!operand.has_value()) {
         return std::nullopt;
       }
-      return ast::Node::unary("-", std::move(*operand));
+      return ast::Node::unary(op, std::move(*operand));
     }
     if (peek().kind == TokenKind::Integer) {
       return ast::Node::literal(advance().text);

@@ -1122,17 +1122,19 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       }
       return std::nullopt;
     case core_ir::Kind::Unary: {
-      // R22 section 4: Decimal negation preserves canonical form
-      // trivially (negating a canonical coefficient never introduces a
-      // trailing zero or changes zero-ness). Only MINUS is in this
-      // slice's grammar (parser.hpp never produces another unary op).
-      if (node.op != core_ir::Op::Minus) {
-        return std::nullopt;
-      }
       auto operand = eval_node(*node.left, env);
-      if (!operand.has_value()) {
-        return std::nullopt;
+      if (!operand) return std::nullopt;
+      if (node.op == core_ir::Op::Bang) {
+        // Propagate absence and restrict negation to known truthiness rules.
+        using value::Kind;
+        if (operand->kind == Kind::Outcome && operand->outcome_is_none) return operand;
+        if (operand->kind != Kind::Boolean && operand->kind != Kind::Integer &&
+            operand->kind != Kind::String && operand->kind != Kind::List &&
+            operand->kind != Kind::Float64)
+          return std::nullopt;
+        return value::Value::make_boolean(!reference_truthy(*operand));
       }
+      if (node.op != core_ir::Op::Minus) return std::nullopt;
       if (operand->kind == value::Kind::Protected) {
         auto context = value::Value::make_map(std::make_shared<value::OrderedMap>());
         native_functions::put_string_field(context, "source",
@@ -1818,7 +1820,9 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         case core_ir::Op::EqEq:
         case core_ir::Op::NotEq:
         case core_ir::Op::And:
-          break;  // handled above
+          break;                 // handled above
+        case core_ir::Op::Bang:  // Unary only.
+          return std::nullopt;
       }
       return std::nullopt;
     }
