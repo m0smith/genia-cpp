@@ -81,3 +81,13 @@ void shadowing() {
 }
 REGISTER_TEST_CASE(shadowing, "Host names preserve assignment and prelude shadowing");
 }  // namespace
+
+namespace {
+// Ordinary calls must propagate the first absence before native validation.
+void plain_absence() {
+  expect_program(R"([config_args(none("x")),config_get(1,none("x")),config_get_or(none("x"),1,1)])",
+                 "[none(\"x\"), none(\"x\"), none(\"x\")]\n");
+  expect_program(R"([refinement_match((x)->true,none("x"))])", "[some(none(\"x\"))]\n");
+}
+REGISTER_TEST_CASE(plain_absence, "Host names propagate absence before plain calls");
+}  // namespace
