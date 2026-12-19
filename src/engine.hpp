@@ -133,9 +133,11 @@ inline std::optional<RunResult> try_run(const std::string& source, bool enable_r
     run_result.exit_code = 1;
     return run_result;
   };
+  auto env = evaluator::new_session_environment();
+  // Keep this evaluation isolated through the last staged dispatch.
+  value::WorkerRun workers(evaluator::worker_language_raise);
   std::optional<value::Value> result;
   try {
-    auto env = evaluator::new_session_environment();
     result = evaluator::eval_in_environment(*ir_program, env);
     // File/command CLI modes use the existing main/1-before-main/0 rule.
     // Eval requests, pipe mode and REPL never perform implicit dispatch.
@@ -165,11 +167,14 @@ inline std::optional<RunResult> try_run(const std::string& source, bool enable_r
       }
     }
   } catch (const value::UnsupportedError&) {
+    workers.supported();
     return std::nullopt;
   } catch (...) {
-    return error_result(evaluator::language_error(std::current_exception()).message);
+    auto error = evaluator::language_error(std::current_exception());
+    if (!workers.supported()) return std::nullopt;
+    return error_result(error.message);
   }
-  if (!result.has_value()) {
+  if (!workers.supported() || !result.has_value()) {
     return std::nullopt;
   }
   RunResult run_result;
@@ -194,6 +199,8 @@ inline std::optional<RunResult> try_run(const std::string& source, bool enable_r
 // Parsing the accumulated source determines when a submission is complete.
 inline std::optional<RunResult> try_repl(const std::string& input) {
   auto env = evaluator::new_session_environment();
+  // Later entries can observe earlier workers, so share one session flag.
+  value::WorkerRun workers(evaluator::worker_language_raise);
   RunResult output;
   std::istringstream lines(input);
   std::string line;
@@ -208,19 +215,23 @@ inline std::optional<RunResult> try_repl(const std::string& input) {
     if (lowered->empty()) continue;
     try {
       auto result = evaluator::eval_in_environment(*lowered, env);
-      if (!result.has_value()) return std::nullopt;
+      if (!workers.supported() || !result.has_value()) return std::nullopt;
       auto rendered = render::display(*result);
       if (!rendered.has_value()) return std::nullopt;
       output.stdout_text += *rendered + "\n";
     } catch (const value::FlowError&) {
+      workers.supported();
       return std::nullopt;
     } catch (const value::UnsupportedError&) {
+      workers.supported();
       return std::nullopt;
     } catch (...) {
       output.stderr_text +=
           "Error: " + evaluator::language_error(std::current_exception()).message + "\n";
     }
+    if (!workers.supported()) return std::nullopt;
   }
+  if (!workers.supported()) return std::nullopt;
   return output;
 }
 

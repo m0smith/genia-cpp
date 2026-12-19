@@ -56,7 +56,7 @@ class Process : public std::enable_shared_from_this<Process> {
     // Serialize admission with worker failure and mailbox accounting.
     std::lock_guard lock(mutex_);
     if (failed_) return false;
-    messages_.push_back(std::move(message));
+    messages_.push_back({std::move(message), WorkerRun::admit()});
     ++accepted_;
     R25Quiescence::accept();
     condition_.notify_all();
@@ -112,11 +112,11 @@ class Process : public std::enable_shared_from_this<Process> {
   // sends thread-locally; nullopt/handler exception clears queued work, records
   // stable failure text and discards that invocation's staged actions. Success
   // dispatches staged actions outside the lock before completing the message.
-  // Staged-action exceptions are uncaught here; handlers are not cancelled and
+  // Staged dispatch reports faults to the run. Handlers are not cancelled and
   // failure does not roll back other effects already performed by the handler.
   void run() {
     for (;;) {
-      Value message;
+      Message message;
       {
         // Release the mutex while waiting, then own dequeue/termination checks.
         std::unique_lock lock(mutex_);
@@ -125,12 +125,15 @@ class Process : public std::enable_shared_from_this<Process> {
         message = std::move(messages_.front());
         messages_.pop_front();
       }
+      WorkerRun::Activation active(message.ticket);
       std::vector<std::function<void()>> staged;
       g_cell_staged_sends = &staged;
       std::optional<Value> result;
       try {
-        result = handler_(message);
+        result = handler_(message.payload);
+        if (!result) WorkerRun::failed();
       } catch (...) {
+        WorkerRun::failed(std::current_exception());
         result.reset();
       }
       g_cell_staged_sends = nullptr;
@@ -147,7 +150,11 @@ class Process : public std::enable_shared_from_this<Process> {
         idle_.notify_all();
       }
       if (result.has_value()) {
-        for (auto& action : staged) action();
+        try {
+          for (auto& action : staged) action();
+        } catch (...) {
+          WorkerRun::failed(std::current_exception());
+        }
         // Retire the parent only after all committed child admissions finish.
         std::lock_guard lock(mutex_);
         ++completed_;
@@ -161,7 +168,12 @@ class Process : public std::enable_shared_from_this<Process> {
   mutable std::mutex mutex_;
   mutable std::condition_variable idle_;
   std::condition_variable condition_;
-  std::deque<Value> messages_;
+  // Each queued payload belongs to the run that sent it.
+  struct Message {
+    Value payload;
+    std::shared_ptr<WorkerRun::Ticket> ticket;
+  };
+  std::deque<Message> messages_;
   bool failed_ = false;
   bool terminate_ = false;
   std::optional<std::string> error_;

@@ -18,6 +18,7 @@
 
 #include "r25_quiescence.hpp"
 #include "ref.hpp"
+#include "worker_run.hpp"
 
 namespace genia::value {
 
@@ -185,6 +186,7 @@ class Cell : public std::enable_shared_from_this<Cell> {
   struct Work {
     std::uint64_t generation;
     Update update;
+    std::shared_ptr<WorkerRun::Ticket> ticket = WorkerRun::admit();
   };
 
   // Own the non-null backing Ref and start the worker; use create_with_state
@@ -196,10 +198,10 @@ class Cell : public std::enable_shared_from_this<Cell> {
   // Nullopt or callback exception fails only current-generation work, clears its
   // queue and preserves state; stale results are discarded even on failure.
   // Commit state under lock, dispatch outside it, then complete the accepted item.
-  // Staged-action exceptions are not caught here and callbacks are not cancelled.
+  // Staged dispatch reports faults to the run. Callbacks are not cancelled.
   void run() {
     for (;;) {
-      Work work;
+      Work work{0, {}, nullptr};
       {
         // Release the cell mutex while waiting for work or termination.
         std::unique_lock lock(mutex_);
@@ -208,12 +210,15 @@ class Cell : public std::enable_shared_from_this<Cell> {
         work = std::move(queue_.front());
         queue_.pop_front();
       }
+      WorkerRun::Activation active(work.ticket);
       std::vector<std::function<void()>> staged;
       g_cell_staged_sends = &staged;
       std::optional<Value> replacement;
       try {
         replacement = work.update(state_->get());
+        if (!replacement) WorkerRun::failed();
       } catch (...) {
+        WorkerRun::failed(std::current_exception());
         replacement.reset();
       }
       g_cell_staged_sends = nullptr;
@@ -237,7 +242,11 @@ class Cell : public std::enable_shared_from_this<Cell> {
         idle_.notify_all();
       }
       if (commit_staged) {
-        for (auto& action : staged) action();
+        try {
+          for (auto& action : staged) action();
+        } catch (...) {
+          WorkerRun::failed(std::current_exception());
+        }
         // Retire the parent only after all committed child admissions finish.
         std::lock_guard lock(mutex_);
         ++completed_;
