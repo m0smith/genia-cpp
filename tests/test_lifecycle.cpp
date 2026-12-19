@@ -1,5 +1,6 @@
 // Exercise internal callback boundaries without enabling public lifecycle names.
 #include "../src/engine.hpp"
+#include "../src/lifecycle.hpp"
 #include "../third_party/catch2/catch.hpp"
 
 namespace {
@@ -44,4 +45,74 @@ void callback_faults() {
                   std::logic_error);
 }
 REGISTER_TEST_CASE(callback_faults, "Lifecycle callback separates unsupported and faults");
+using namespace genia::lifecycle;
+
+// Handles share expiry and cannot retain the executing scope.
+void scope_aliases() {
+  Value alias;
+  {
+    Scope scope;
+    auto handle = scope.handle();
+    alias = handle;
+    CHECK_FALSE(live(alias));
+    scope.transition(Lifetime::Entering);
+    CHECK(live(alias));
+    scope.transition(Lifetime::Active);
+    CHECK(live(handle));
+    scope.transition(Lifetime::Exiting);
+    CHECK(live(alias));
+    scope.transition(Lifetime::Completed);
+    CHECK_FALSE(live(alias));
+    CHECK_FALSE(render::display(alias));
+  }
+  CHECK_FALSE(live(alias));
+  {
+    Scope scope;
+    scope.transition(Lifetime::Entering);
+    alias = scope.handle();
+  }
+  CHECK_FALSE(live(alias));
+  Scope failed;
+  failed.transition(Lifetime::Entering);
+  failed.transition(Lifetime::Failed);
+  CHECK_FALSE(live(failed.handle()));
+}
+REGISTER_TEST_CASE(scope_aliases, "Lifecycle handle lifetime and aliases");
+
+// Check ordered fields, primary ownership and nested Outcome retention.
+void records() {
+  auto inner = Value::make_outcome_none(Value::make_string("x"));
+  CHECK(
+      render::display(result(ScopeKind::Root, inner, std::nullopt, {})) ==
+      R"g({status: ok, state: completed, scope: root, phase: exit, peer: none("lifecycle-no-peer"), result: some(none("x")), primary_failure: none("lifecycle-no-failure"), cleanup_failures: []})g");
+  CHECK(render::display(summary(std::nullopt)) ==
+        R"g({status: ok, phase: work, peer: none("lifecycle-no-peer")})g");
+  Failure f{Phase::Exit, "b", Value::make_string("close"), empty_context()};
+  CHECK(render::display(summary(f)) == "{status: error, phase: exit, peer: some(b)}");
+  CHECK(
+      render::display(result(ScopeKind::Child, Value::make_boolean(true), f, {f})) ==
+      R"g({status: error, state: failed, scope: child, phase: exit, peer: some(b), result: some(true), primary_failure: {peer: some(b), phase: exit, reason: "close", context: {}}, cleanup_failures: [{peer: some(b), phase: exit, reason: "close", context: {}}]})g");
+  Failure w{Phase::Work, std::nullopt, Value::make_string("exact division by zero"),
+            empty_context()};
+  CHECK(
+      render::display(result(ScopeKind::Element, std::nullopt, w, {})) ==
+      R"g({status: error, state: failed, scope: element, phase: work, peer: none("lifecycle-no-peer"), result: none("lifecycle-no-result"), primary_failure: {peer: none("lifecycle-no-peer"), phase: work, reason: "exact division by zero", context: {}}, cleanup_failures: []})g");
+}
+REGISTER_TEST_CASE(records, "Lifecycle closed record order");
+
+// Malformed peer outcomes stay distinct from valid application failures.
+void peer_outcomes() {
+  auto x = Value::make_string("x");
+  CHECK(classify(Value::make_outcome_some(x)) == Outcome::Success);
+  CHECK(classify(Value::make_outcome_err(x, empty_context())) == Outcome::Error);
+  CHECK(classify(Value::make_outcome_err(x, std::nullopt)) == Outcome::Error);
+  CHECK(classify(Value::make_outcome_err(x, x)) == Outcome::Malformed);
+  CHECK(classify(Value::make_outcome_none(x)) == Outcome::Malformed);
+  CHECK(classify(x) == Outcome::Malformed);
+  for (auto source : {"lifecycle_scope([], (s) -> 1)", "lifecycle_child(1, [], (s) -> 1)",
+                      "lifecycle_context(1, quote(x))", "lifecycle_repeat([], [], (s) -> 1)",
+                      "lifecycle_config(1)"})
+    CHECK_FALSE(engine::try_run(source));
+}
+REGISTER_TEST_CASE(peer_outcomes, "Lifecycle classification and public refusal");
 }  // namespace
