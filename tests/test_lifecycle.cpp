@@ -300,6 +300,8 @@ o = lifecycle_scope([],w)
 o.primary_failure)g",
       "{peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"pipeline stage 1 failed in Value "
       "mode at divide [<command>:2]: stage received int; exact division by zero\", context: {}}\n");
+  root_probe("refuse tail even when the error bypasses stage decoration",
+             "w(s) = 1 |> sheet\no = lifecycle_scope([],w)\no.primary_failure");
   root_probe("refuse tail", R"g(divide(x) = x / 0
 w(s) = 1 |> divide
 o = lifecycle_scope([],w)
@@ -317,6 +319,16 @@ o.primary_failure)g");
   root_probe(
       "refuse malformed exit",
       R"g(lifecycle_scope([{name:quote(a),enter:(s)->some(1),exit:(s,r)->err("x",7)}],(s)->1))g");
+  root_probe("scope directly as a stage", "o = ((s) -> 7) |> lifecycle_scope([])\no.result",
+             "some(7)\n");
+  root_probe("expired identity",
+             "o = lifecycle_scope([], (s) -> s)\nh = unwrap_or(0,o.result)\nh == h", "true\n");
+  root_probe(
+      "refuse enter",
+      R"g(lifecycle_scope([{name:quote(a),enter:(s)->split("a",","),exit:(s,r)->some(nil)}],(s)->1))g");
+  root_probe(
+      "refuse exit",
+      R"g(lifecycle_scope([{name:quote(a),enter:(s)->some(1),exit:(s,r)->split("a",",")}],(s)->1))g");
   root_probe("refuse callback", R"g(lifecycle_scope([], (s) -> split("a",",")))g");
   root_probe("refuse partial", R"g(lifecycle_scope([], (s) -> { print(1)
  split("a",",") }))g");

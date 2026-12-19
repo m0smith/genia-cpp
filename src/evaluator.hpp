@@ -49,6 +49,7 @@
 #include "flow.hpp"
 #include "genia2026_known_globals.hpp"
 #include "global_env.hpp"
+#include "lifecycle.hpp"
 #include "lowering.hpp"
 #include "native_functions.hpp"
 #include "parser.hpp"
@@ -102,7 +103,9 @@ inline std::variant<std::monostate, value::Value, value::FlowError> capture_call
   } catch (const value::UnsupportedError&) {
     return std::monostate{};
   } catch (...) {
-    return language_error(std::current_exception());
+    auto error = language_error(std::current_exception());
+    if (error.uncertain_tail) return std::monostate{};
+    return error;
   }
   return std::monostate{};
 }
@@ -142,12 +145,13 @@ struct CallDepthGuard {
 // Evaluates supported IR in env, mutating bindings and capturing explicit IO.
 // Named declarations validate before installation; normalized runtime errors
 // throw to the engine, while unsupported operations return nullopt.
-inline std::optional<value::Value> eval_node(const core_ir::Node& node, const EnvPtr& env);
+inline std::optional<value::Value> eval_node(const core_ir::Node& node, const EnvPtr& env,
+                                             bool named_tail = false);
 // Evaluate a user callable's body and normalize a returned host null at the
 // callable boundary. Raw invocation still delivers its input values unchanged.
-inline std::optional<value::Value> eval_callable_body(const core_ir::Node& body,
-                                                      const EnvPtr& env) {
-  auto result = eval_node(body, env);
+inline std::optional<value::Value> eval_callable_body(const core_ir::Node& body, const EnvPtr& env,
+                                                      bool named_tail) {
+  auto result = eval_node(body, env, named_tail);
   if (result && result->kind == value::Kind::Nil)
     return value::Value::make_outcome_none(value::Value::make_string("nil"));
   return result;
@@ -457,7 +461,9 @@ inline bool closure_handles_some(const value::Closure& closure, size_t arity) {
 // Names with a bounded native or Flow fallback in this evaluator. Do not
 // treat catalogue membership as implementation or guess flags for other hosts.
 inline bool has_native_call(const std::string& name) {
-  static const std::unordered_set<std::string> names = {"_pipe_run",
+  static const std::unordered_set<std::string> names = {"lifecycle_scope",
+                                                        "lifecycle_context",
+                                                        "_pipe_run",
                                                         "_seq_reduce",
                                                         "_seq_type_error",
                                                         "_sum",
@@ -785,6 +791,13 @@ inline value::Value invoke_config_view(const value::Closure& view,
 // tried before the value-level natives.
 inline std::optional<value::Value> call_native(const std::string& name,
                                                const std::vector<value::Value>& args) {
+  if (name == "lifecycle_context" && args.size() == 2) return lifecycle::context(args[0], args[1]);
+  if (name == "lifecycle_scope" && args.size() == 2) {
+    return lifecycle::root(args[0], args[1],
+                           [](const value::Value& fn, const std::vector<value::Value>& inputs) {
+                             return capture_callback([&] { return invoke_raw(fn, inputs); });
+                           });
+  }
   if (name == "refinement_match" && args.size() == 2) {
     using value::Kind;
     if (args[0].kind == Kind::Map || args[0].kind == Kind::String) return std::nullopt;
@@ -1136,7 +1149,8 @@ inline std::optional<value::Value> call_map_projection(const std::string& name,
 // Evaluates one supported node in env. Declaration validation precedes mutation;
 // errors propagate to the engine and unsupported evaluation returns nullopt.
 // The declaration above documents the IO and environment ownership contract.
-inline std::optional<value::Value> eval_node(const core_ir::Node& node, const EnvPtr& env) {
+inline std::optional<value::Value> eval_node(const core_ir::Node& node, const EnvPtr& env,
+                                             bool named_tail) {
   switch (node.kind) {
     case core_ir::Kind::Literal:
       switch (node.literal_kind) {
@@ -1222,7 +1236,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       throw UndefinedNameError{node.name};
     }
     case core_ir::Kind::ExprStmt:
-      return eval_node(*node.left, env);
+      return eval_node(*node.left, env, named_tail);
     case core_ir::Kind::Nil:
       // Portable lowering of the bare `nil` literal is the absence `none("nil")`.
       return value::Value::make_outcome_none(value::Value::make_string("nil"));
@@ -1267,7 +1281,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
     case core_ir::Kind::Block: {
       std::optional<value::Value> result;
       for (const auto& expression : node.items) {
-        result = eval_node(expression, env);
+        result = eval_node(expression, env, named_tail && &expression == &node.items.back());
         if (!result.has_value()) return std::nullopt;
       }
       return result;
@@ -1330,11 +1344,11 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         return value::Value::make_opaque();
       }
       if (node.name == "eval" && args.size() == 2 && args[1].kind == value::Kind::Opaque &&
-          equality::is_exact_family_kind(args[0].kind)) {
+          !args[1].is_scope_handle() && equality::is_exact_family_kind(args[0].kind)) {
         return args[0];
       }
       if (node.name == "eval" && args.size() == 2 && args[1].kind == value::Kind::Opaque &&
-          args[0].kind == value::Kind::Symbol) {
+          !args[1].is_scope_handle() && args[0].kind == value::Kind::Symbol) {
         // empty_env exposes reference-host globals. Until the
         // metacircular environment is implemented, report only truly
         // unbound identifiers through the existing undefined-name path.
@@ -1645,8 +1659,14 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
           next = eval_pipeline_stage(stage, *stage_value, env);
         } catch (...) {
           auto error = language_error(std::current_exception());
-          if (error.preserve_pipeline) throw;
-          throw wrap_pipeline_stage_error(error, stage_index, stage, *stage_value);
+          auto wrapped = error.preserve_pipeline
+                             ? error
+                             : wrap_pipeline_stage_error(error, stage_index, stage, *stage_value);
+          // Only lifecycle capture refuses the uncertain message. Ordinary CLI
+          // and outer pipeline diagnostics keep their existing spelling.
+          wrapped.uncertain_tail =
+              error.uncertain_tail || (named_tail && stage_index + 1 == node.items.size());
+          throw wrapped;
         }
         if (!next.has_value()) {
           return std::nullopt;
@@ -1877,7 +1897,7 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
                              const pattern_match::Bindings& bindings) {
       auto child = std::make_shared<Environment>(record.captured_env);
       for (const auto& [name, bound] : bindings) child->define(name, bound);
-      return eval_callable_body(*record.body, child);
+      return eval_callable_body(*record.body, child, true);
     };
     auto bindings = pattern_match::match(*closure.header_pattern, args);
     if (bindings) return invoke_record(closure, *bindings);
@@ -1924,7 +1944,7 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
         if (!condition) return std::nullopt;
         if (!reference_truthy(*condition)) continue;
       }
-      return eval_callable_body(*clause.result, child);
+      return eval_callable_body(*clause.result, child, true);
     }
     if (sheet_callback) sheet_callback_case_error(closure, args);
     return std::nullopt;
@@ -1943,7 +1963,7 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
       child->define(binding.first, binding.second);
     }
   }
-  auto result = eval_callable_body(*closure.body, child);
+  auto result = eval_callable_body(*closure.body, child, closure.is_named_definition);
   if (closure.is_template && result && result->kind != value::Kind::Outcome)
     throw value::FlowError{"named pattern " + closure.name + " returned non-Outcome value"};
   return result;

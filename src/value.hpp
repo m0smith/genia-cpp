@@ -33,7 +33,7 @@
 
 namespace genia::lifecycle {
 // Forward declaration for the weak state token carried by opaque handles.
-enum class Lifetime;
+struct ScopeState;
 }  // namespace genia::lifecycle
 
 namespace genia::core_ir {
@@ -176,7 +176,14 @@ struct Closure {
 struct Value {
   Kind kind = Kind::Opaque;
   // Opaque lifecycle aliases observe expiry without retaining scope resources.
-  std::weak_ptr<const lifecycle::Lifetime> lifetime;
+  std::weak_ptr<const lifecycle::ScopeState> scope;
+  // A weak owner identity survives expiry and distinguishes a retained handle
+  // from other opaque values such as empty_env().
+  bool is_scope_handle() const {
+    const decltype(scope) empty;
+    return kind == Kind::Opaque && (scope.owner_before(empty) || empty.owner_before(scope));
+  }
+
   std::shared_ptr<const config::Snapshot::Secret> secret;   // Opaque carrier shared by aliases.
   std::shared_ptr<const config::Snapshot> config_provider;  // Identity survives value copies.
   bignum::Integer integer;                                  // valid when kind == Integer

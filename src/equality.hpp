@@ -245,9 +245,9 @@ inline std::string map_key_encoding(const value::Value& key) {
 // lists compare recursively in order and maps by encoded keys/recursive values,
 // independent of insertion order. Outcomes compare by constructor kind, payload or
 // reason and context; Represented values by facet and payload. Mismatched
-// non-numeric kinds are false. StdinSource and Opaque return false (closures compare
-// by entity identity), so this is not full portable equality coverage for those
-// kinds. Require valid acyclic containers/handles; recursion and allocation have no
+// non-numeric kinds are false. Scope handles compare by owner identity even
+// after expiry. Other opaque values and StdinSource compare unequal. Require
+// valid acyclic containers and handles. Recursion and allocation have no
 // additional bound here.
 inline bool structural_equal(const value::Value& a, const value::Value& b);
 
@@ -407,9 +407,10 @@ inline bool structural_equal_unbounded(const value::Value& a, const value::Value
       return *a.secret == *b.secret;
     case value::Kind::ConfigProvider:
       return a.config_provider == b.config_provider;
-    case value::Kind::StdinSource:
     case value::Kind::Opaque:
-      // Never observed by any pinned evidence; no defined equality.
+      return a.is_scope_handle() && b.is_scope_handle() && !a.scope.owner_before(b.scope) &&
+             !b.scope.owner_before(a.scope);
+    case value::Kind::StdinSource:
       return false;
   }
   return false;

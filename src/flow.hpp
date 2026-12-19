@@ -50,6 +50,8 @@ namespace genia::value {
 struct FlowError {
   std::string message;
   bool preserve_pipeline = false;
+  // #1404: a named tail stage can lose its prefix on the reference host.
+  bool uncertain_tail = false;
 };
 
 // Thrown when a program leaves the evidenced Flow subset; the engine turns
