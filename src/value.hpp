@@ -321,7 +321,9 @@ struct Value {
     Value value;
     value.kind = Kind::Outcome;
     value.outcome_reason = std::make_shared<Value>(std::move(reason));
-    if (context.has_value()) {
+    // A missing pattern slot binds host null. Explicit Genia nil is an
+    // Outcome and must retain its position as a supplied context.
+    if (context && context->kind != Kind::Nil) {
       value.outcome_context = std::make_shared<Value>(std::move(*context));
     }
     return value;
