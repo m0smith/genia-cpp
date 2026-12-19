@@ -119,10 +119,209 @@ void peer_outcomes() {
   CHECK(classify(Value::make_outcome_err(x, x)) == Outcome::Malformed);
   CHECK(classify(Value::make_outcome_none(x)) == Outcome::Malformed);
   CHECK(classify(x) == Outcome::Malformed);
-  for (auto source : {"lifecycle_scope([], (s) -> 1)", "lifecycle_child(1, [], (s) -> 1)",
-                      "lifecycle_context(1, quote(x))", "lifecycle_repeat([], [], (s) -> 1)",
+  for (auto source : {"lifecycle_child(1, [], (s) -> 1)", "lifecycle_repeat([], [], (s) -> 1)",
                       "lifecycle_config(1)"})
     CHECK_FALSE(engine::try_run(source));
 }
 REGISTER_TEST_CASE(peer_outcomes, "Lifecycle classification and public refusal");
+
+// Compare complete command results or require refusal without partial output.
+void root_probe(const char* label, const char* source, const char* output = nullptr,
+                const char* error = "") {
+  CAPTURE(label);
+  auto run = engine::try_run(source, false, std::nullopt, "<command>");
+  if (!output) {
+    CHECK_FALSE(run);
+    return;
+  }
+  CHECK(run.has_value());
+  if (!run) return;
+  CHECK(run->stdout_text == output);
+  CHECK(run->stderr_text == error);
+  CHECK(run->exit_code == (*error ? 1 : 0));
+}
+
+// Mirror the seven R14 root programs and their complete shared expectations.
+void shared_roots() {
+  root_probe(
+      "r14-scope-empty-success", R"g(lifecycle_scope([], (s) -> 7))g",
+      "{status: ok, state: completed, scope: root, phase: exit, peer: none(\"lifecycle-no-peer\"), "
+      "result: some(7), primary_failure: none(\"lifecycle-no-failure\"), cleanup_failures: []}\n");
+  root_probe("r14-scope-enter-err-unwinds", R"g(log = ref([])
+note(x) = ref_update(log, (xs) -> [..xs, x])
+peer(n, entered, exited) = {
+  name: n,
+  enter: (s) -> { note([n, "enter"])
+    entered },
+  exit: (s, r) -> { note([n, "exit", r.status, r.phase, r.peer])
+    exited }
+}
+o = lifecycle_scope([peer(quote(a), some(1), some("nil")), peer(quote(b), err("no-b", {code: 4}), some("nil")), peer(quote(c), some(3), some("nil"))], (s) -> note("work"))
+[o, ref_get(log)])g",
+             "[{status: error, state: failed, scope: root, phase: enter, peer: some(b), result: "
+             "none(\"lifecycle-no-result\"), primary_failure: {peer: some(b), phase: enter, "
+             "reason: \"no-b\", context: {code: 4}}, cleanup_failures: []}, [[a, \"enter\"], [b, "
+             "\"enter\"], [a, \"exit\", error, enter, some(b)]]]\n");
+  root_probe(
+      "r14-scope-enter-exit-order", R"g(log = ref([])
+note(x) = ref_update(log, (xs) -> [..xs, x])
+peer(n, entered, exited) = {
+  name: n,
+  enter: (s) -> { note([n, "enter"])
+    entered },
+  exit: (s, r) -> { note([n, "exit", r.status, r.phase, r.peer])
+    exited }
+}
+o = lifecycle_scope([peer(quote(a), some(1), some("nil")), peer(quote(b), some(2), some("nil"))], (s) -> { note("work")
+  7 })
+[o.status, o.result, ref_get(log)])g",
+      "[ok, some(7), [[a, \"enter\"], [b, \"enter\"], \"work\", [b, \"exit\", ok, work, "
+      "none(\"lifecycle-no-peer\")], [a, \"exit\", ok, work, none(\"lifecycle-no-peer\")]]]\n");
+  root_probe(
+      "r14-scope-exit-failures-order", R"g(log = ref([])
+note(x) = ref_update(log, (xs) -> [..xs, x])
+peer(n, entered, exited) = {
+  name: n,
+  enter: (s) -> { note([n, "enter"])
+    entered },
+  exit: (s, r) -> { note([n, "exit", r.status, r.phase, r.peer])
+    exited }
+}
+lifecycle_scope([peer(quote(a), some(1), err("a-failed", {})), peer(quote(b), some(2), some("nil")), peer(quote(c), some(3), err("c-failed", {}))], (s) -> 7))g",
+      "{status: error, state: failed, scope: root, phase: exit, peer: some(c), result: some(7), "
+      "primary_failure: {peer: some(c), phase: exit, reason: \"c-failed\", context: {}}, "
+      "cleanup_failures: [{peer: some(a), phase: exit, reason: \"a-failed\", context: {}}]}\n");
+  root_probe("r14-scope-handle-expires",
+             R"g(o = lifecycle_scope([], (s) -> (() -> lifecycle_context(s, quote(a))))
+kept = unwrap_or(0, o.result)
+p = lifecycle_scope([], (t) -> kept())
+f = p.primary_failure
+[p.status, f.phase, f.reason])g",
+             "[error, work, \"lifecycle-scope-expired\"]\n");
+  root_probe("r14-scope-work-outcome-is-data", R"g(e = lifecycle_scope([], (s) -> err("x", {}))
+n = lifecycle_scope([], (s) -> none("y"))
+[e.status, e.result, n.status, n.result])g",
+             "[ok, some(err(\"x\", {})), ok, some(none(\"y\"))]\n");
+  root_probe(
+      "r14-scope-work-raise-and-cleanup-failure",
+      R"g(bad = {name: quote(b), enter: (s) -> some(1), exit: (s, r) -> err("close-failed", {})}
+lifecycle_scope([bad], (s) -> 1 / 0))g",
+      "{status: error, state: failed, scope: root, phase: work, peer: none(\"lifecycle-no-peer\"), "
+      "result: none(\"lifecycle-no-result\"), primary_failure: {peer: none(\"lifecycle-no-peer\"), "
+      "phase: work, reason: \"exact division by zero\", context: {}}, cleanup_failures: [{peer: "
+      "some(b), phase: exit, reason: \"close-failed\", context: {}}]}\n");
+}
+REGISTER_TEST_CASE(shared_roots, "Lifecycle shared root cases");
+
+// Cover validation order, nested roots, aliases and callback-local diagnostics.
+void root_boundaries() {
+  root_probe("visibility", R"g(log = ref([])
+note(x) = ref_update(log, (xs) -> [..xs, x])
+a = {name: quote(a), enter: (s) -> { note(lifecycle_context(s, quote(b)))
+ some(1) }, exit: (s,r) -> { note(lifecycle_context(s, quote(b)))
+ some(nil) }}
+b = {name: quote(b), enter: (s) -> { note(lifecycle_context(s, quote(a)))
+ some(2) }, exit: (s,r) -> some(nil)}
+o = lifecycle_scope([a,b], (s) -> lifecycle_context(s,quote(b)))
+[o.result, ref_get(log)])g",
+             "[some(some(2)), [some(1), some(2)]]\n");
+  root_probe("enter and exit raises",
+             R"g(a = {name: quote(a), enter: (s) -> some(1), exit: (s,r) -> 1 / 0}
+b = {name: quote(b), enter: (s) -> absent_xyz, exit: (s,r) -> some(nil)}
+lifecycle_scope([a,b], (s) -> 1))g",
+             "{status: error, state: failed, scope: root, phase: enter, peer: some(b), result: "
+             "none(\"lifecycle-no-result\"), primary_failure: {peer: some(b), phase: enter, "
+             "reason: \"Undefined name: absent_xyz\", context: {}}, cleanup_failures: [{peer: "
+             "some(a), phase: exit, reason: \"exact division by zero\", context: {}}]}\n");
+  root_probe("nested", R"g(a = {name: quote(a), enter: (s) -> some(1), exit: (s,r) -> some(nil)}
+o = lifecycle_scope([a], (s) -> lifecycle_scope([], (t) -> [lifecycle_context(s, quote(a)), lifecycle_context(t, quote(a))]))
+i = unwrap_or(0,o.result)
+i.result)g",
+             "some([some(1), none(\"lifecycle-context-absent\")])\n");
+  root_probe("inner failure", R"g(o = lifecycle_scope([], (s) -> lifecycle_scope([], (t) -> 1 / 0))
+i = unwrap_or(0,o.result)
+[o.status,i.status])g",
+             "[ok, error]\n");
+  root_probe("aliases", R"g(a = {name: quote(a), enter: (s) -> some(1), exit: (s,r) -> some(nil)}
+w(s) = { m = {v: s}
+ [lifecycle_context(m.v, quote(a)), lifecycle_context(unwrap_or(0,nth(0,[s])), quote(a))] }
+o = lifecycle_scope([a],w)
+o.result)g",
+             "some([some(1), some(1)])\n");
+  root_probe("equal", R"g(o = lifecycle_scope([], (s) -> [s == s, [s] == [s], {v:s} == {v:s}])
+o.result)g",
+             "some([true, true, true])\n");
+  root_probe("different", R"g(o = lifecycle_scope([], (s) -> lifecycle_scope([], (t) -> s == t))
+i = unwrap_or(0,o.result)
+i.result)g",
+             "some(false)\n");
+  root_probe("expired", R"g(o = lifecycle_scope([], (s) -> s)
+lifecycle_context(unwrap_or(0,o.result), 1))g",
+             "", "Error: lifecycle-scope-expired\n");
+  root_probe("duplicate",
+             R"g(a = {name: quote(a), enter: (s) -> print("entered"), exit: (s,r) -> some(nil)}
+lifecycle_scope([a,a], (s) -> 1))g",
+             "", "Error: lifecycle_scope received duplicate peer name 'a' in one peer list\n");
+  root_probe("fields",
+             R"g(a = {name: quote(a), enter: (s) -> print("entered"), exit: (s,r) -> some(nil)}
+lifecycle_scope([a,{name: 1}], (s) -> 1))g",
+             "",
+             "Error: lifecycle_scope expected a lifecycle definition with exactly 'name', 'enter', "
+             "and 'exit' fields\n");
+  root_probe("peer type",
+             R"g(a = {name: quote(a), enter: (s) -> print("entered"), exit: (s,r) -> some(nil)}
+lifecycle_scope([a,1], (s) -> 1))g",
+             "", "Error: lifecycle_scope expected a lifecycle definition map, received int\n");
+  root_probe("name type", R"g(lifecycle_scope([{name:"a",enter:1,exit:1}],(s)->1))g", "",
+             "Error: lifecycle_scope expected a non-empty peer name symbol, received str\n");
+  root_probe("list type", R"g(lifecycle_scope(1, (s)->1))g", "",
+             "Error: lifecycle_scope expected a list of lifecycle definitions, received int\n");
+  root_probe("handle type", R"g(lifecycle_context(1,1))g", "",
+             "Error: lifecycle_context expected a lifecycle scope handle, received int\n");
+  root_probe("context name", R"g(o = lifecycle_scope([], (s) -> lifecycle_context(s,"a"))
+o.primary_failure)g",
+             "{peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"lifecycle_context "
+             "expected a non-empty context name symbol, received str\", context: {}}\n");
+  root_probe("pipeline outside", R"g(run(x) = lifecycle_scope([], (s) -> x / 0)
+o = 1 |> run
+o.primary_failure)g",
+             "{peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"exact division by zero\", "
+             "context: {}}\n");
+  root_probe(
+      "pipeline inside", R"g(divide(x) = x / 0
+o = lifecycle_scope([], (s) -> 1 |> divide)
+o.primary_failure)g",
+      "{peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"pipeline stage 1 failed in Value "
+      "mode at divide [<command>:2]: stage received int; exact division by zero\", context: {}}\n");
+  root_probe(
+      "non-tail", R"g(divide(x) = x / 0
+w(s) = (1 |> divide) + 1
+o = lifecycle_scope([],w)
+o.primary_failure)g",
+      "{peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"pipeline stage 1 failed in Value "
+      "mode at divide [<command>:2]: stage received int; exact division by zero\", context: {}}\n");
+  root_probe("refuse tail", R"g(divide(x) = x / 0
+w(s) = 1 |> divide
+o = lifecycle_scope([],w)
+o.primary_failure)g");
+  root_probe("refuse nested tail", R"g(divide(x) = x / 0
+w(s) = { a = 1
+ a |> divide }
+o = lifecycle_scope([], (t) -> w(t))
+o.primary_failure)g");
+  root_probe("refuse render", R"g(lifecycle_scope([], (s) -> s))g");
+  root_probe("refuse list", R"g(lifecycle_scope([], (s) -> [s]))g");
+  root_probe("refuse map", R"g(lifecycle_scope([], (s) -> {v:s}))g");
+  root_probe("refuse malformed enter",
+             R"g(lifecycle_scope([{name:quote(a),enter:(s)->42,exit:(s,r)->some(nil)}],(s)->1))g");
+  root_probe(
+      "refuse malformed exit",
+      R"g(lifecycle_scope([{name:quote(a),enter:(s)->some(1),exit:(s,r)->err("x",7)}],(s)->1))g");
+  root_probe("refuse callback", R"g(lifecycle_scope([], (s) -> split("a",",")))g");
+  root_probe("refuse partial", R"g(lifecycle_scope([], (s) -> { print(1)
+ split("a",",") }))g");
+  root_probe("refuse nested",
+             R"g(lifecycle_scope([], (s) -> lifecycle_scope([], (t) -> split("a",","))))g");
+}
+REGISTER_TEST_CASE(root_boundaries, "Lifecycle root validation and callback boundaries");
 }  // namespace
