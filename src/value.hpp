@@ -31,6 +31,11 @@
 #include "config_snapshot.hpp"
 #include "pattern.hpp"
 
+namespace genia::lifecycle {
+// Forward declaration for the weak state token carried by opaque handles.
+enum class Lifetime;
+}  // namespace genia::lifecycle
+
 namespace genia::core_ir {
 struct Node;
 }  // namespace genia::core_ir
@@ -170,6 +175,8 @@ struct Closure {
 // A tagged runtime payload. The kind selects which fields callers may read.
 struct Value {
   Kind kind = Kind::Opaque;
+  // Opaque lifecycle aliases observe expiry without retaining scope resources.
+  std::weak_ptr<const lifecycle::Lifetime> lifetime;
   std::shared_ptr<const config::Snapshot::Secret> secret;   // Opaque carrier shared by aliases.
   std::shared_ptr<const config::Snapshot> config_provider;  // Identity survives value copies.
   bignum::Integer integer;                                  // valid when kind == Integer

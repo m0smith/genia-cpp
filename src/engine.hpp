@@ -164,32 +164,10 @@ inline std::optional<RunResult> try_run(const std::string& source, bool enable_r
         }
       }
     }
-  } catch (const evaluator::UndefinedNameError& error) {
-    // E24-4's `deterministic_runtime_error_behavior` evidence
-    // (error-undefined-name.yaml): genia-2026's real reference host
-    // normalizes any undefined-name reference, at any point during
-    // command-mode execution, to exactly this stderr text and exit
-    // code -- see evaluator.hpp's header comment for the verified
-    // source (src/genia/environment.py + src/genia/interpreter.py).
-    // This is a genuine "ok" adapter result (the program ran and
-    // produced a real, deterministic error), never "unsupported".
-    return error_result("Undefined name: " + error.name);
-  } catch (const evaluator::StatefulRuntimeError& error) {
-    return error_result(error.message);
-  } catch (const value::FlowError& error) {
-    return error_result(error.message);
   } catch (const value::UnsupportedError&) {
     return std::nullopt;
-  } catch (const float64::MagnitudeOverflowError&) {
-    return error_result("float64: exact magnitude exceeds the largest finite binary64 value");
-  } catch (const arithmetic::DivisionByZeroError&) {
-    return error_result(arithmetic::DivisionByZeroError::message);
-  } catch (const float64::DivisionByZeroError&) {
-    return error_result("float64 division by zero");
-  } catch (const float64::RemainderByZeroError&) {
-    return error_result("float64 remainder by zero");
-  } catch (const format::FormatError& error) {
-    return error_result(error.message);
+  } catch (...) {
+    return error_result(evaluator::language_error(std::current_exception()).message);
   }
   if (!result.has_value()) {
     return std::nullopt;
@@ -234,26 +212,13 @@ inline std::optional<RunResult> try_repl(const std::string& input) {
       auto rendered = render::display(*result);
       if (!rendered.has_value()) return std::nullopt;
       output.stdout_text += *rendered + "\n";
-    } catch (const evaluator::UndefinedNameError& error) {
-      output.stderr_text += "Error: Undefined name: " + error.name + "\n";
-    } catch (const evaluator::StatefulRuntimeError& error) {
-      output.stderr_text += "Error: " + error.message + "\n";
     } catch (const value::FlowError&) {
       return std::nullopt;
     } catch (const value::UnsupportedError&) {
       return std::nullopt;
-    } catch (const float64::MagnitudeOverflowError&) {
+    } catch (...) {
       output.stderr_text +=
-          "Error: float64: exact magnitude exceeds the largest finite binary64 value\n";
-    } catch (const arithmetic::DivisionByZeroError&) {
-      output.stderr_text +=
-          std::string("Error: ") + arithmetic::DivisionByZeroError::message + "\n";
-    } catch (const float64::DivisionByZeroError&) {
-      output.stderr_text += "Error: float64 division by zero\n";
-    } catch (const float64::RemainderByZeroError&) {
-      output.stderr_text += "Error: float64 remainder by zero\n";
-    } catch (const format::FormatError& error) {
-      output.stderr_text += "Error: " + error.message + "\n";
+          "Error: " + evaluator::language_error(std::current_exception()).message + "\n";
     }
   }
   return output;
