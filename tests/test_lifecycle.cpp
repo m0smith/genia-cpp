@@ -12,8 +12,9 @@ void callback_results() {
        {"1 / 0", "absent_xyz", "float64(1) % float64(0)", "1 |> divide", "err(\"x\", 7)"}) {
     CAPTURE(body);
     auto source = "divide(x) = x / 0\nf() = " + body + "\n";
-    auto cli = engine::try_run(source + "f()");
+    auto cli = engine::try_run(source + "f()", false, std::nullopt, "<command>");
     REQUIRE(cli);
+    runtime_io::RunGuard guard(nullptr, "<command>", std::nullopt);
     auto parsed = parser::parse_program(source + "f");
     REQUIRE(parsed);
     auto ir = lowering::lower_program(*parsed);

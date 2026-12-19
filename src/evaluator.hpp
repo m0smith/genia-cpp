@@ -28,6 +28,7 @@
 #pragma once
 
 #include <algorithm>
+#include <exception>
 #include <memory>
 #include <mutex>
 #include <numbers>
@@ -36,6 +37,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_set>
+#include <variant>
 #include <vector>
 
 #include "arithmetic.hpp"
@@ -66,6 +68,44 @@ struct UndefinedNameError {
 struct StatefulRuntimeError {
   std::string message;
 };
+
+// Extract the uncaught Genia message before CLI decoration. The caller
+// supplies an active exception. Unsupported and unknown faults pass through.
+inline value::FlowError language_error(std::exception_ptr raised) {
+  try {
+    std::rethrow_exception(raised);
+  } catch (const value::FlowError& error) {
+    return error;
+  } catch (const UndefinedNameError& error) {
+    return {"Undefined name: " + error.name};
+  } catch (const StatefulRuntimeError& error) {
+    return {error.message};
+  } catch (const format::FormatError& error) {
+    return {error.message};
+  } catch (const float64::MagnitudeOverflowError&) {
+    return {"float64: exact magnitude exceeds the largest finite binary64 value"};
+  } catch (const arithmetic::DivisionByZeroError&) {
+    return {arithmetic::DivisionByZeroError::message};
+  } catch (const float64::DivisionByZeroError&) {
+    return {"float64 division by zero"};
+  } catch (const float64::RemainderByZeroError&) {
+    return {"float64 remainder by zero"};
+  }
+}
+
+// Run one synchronous callback. Preserve every returned Value, including
+// Outcomes. Monostate signals refusal. Internal faults escape to the host.
+inline std::variant<std::monostate, value::Value, value::FlowError> capture_callback(
+    const std::function<std::optional<value::Value>()>& invoke) {
+  try {
+    if (auto result = invoke()) return std::move(*result);
+  } catch (const value::UnsupportedError&) {
+    return std::monostate{};
+  } catch (...) {
+    return language_error(std::current_exception());
+  }
+  return std::monostate{};
+}
 
 // E24-5 (m0smith/genia-2026#959) diagnostic-normalization hardening:
 // each Genia-level function/lambda call recurses through several C++
@@ -1603,36 +1643,10 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         std::optional<value::Value> next;
         try {
           next = eval_pipeline_stage(stage, *stage_value, env);
-        } catch (const value::FlowError& error) {
+        } catch (...) {
+          auto error = language_error(std::current_exception());
           if (error.preserve_pipeline) throw;
           throw wrap_pipeline_stage_error(error, stage_index, stage, *stage_value);
-        } catch (const UndefinedNameError& error) {
-          // The reference host wraps every runtime error raised inside a
-          // stage (src/genia/evaluator.py `_wrap_pipeline_stage_error`), not
-          // only Flow errors; the message text is preserved.
-          throw wrap_pipeline_stage_error(value::FlowError{"Undefined name: " + error.name},
-                                          stage_index, stage, *stage_value);
-        } catch (const StatefulRuntimeError& error) {
-          throw wrap_pipeline_stage_error(value::FlowError{error.message}, stage_index, stage,
-                                          *stage_value);
-        } catch (const format::FormatError& error) {
-          throw wrap_pipeline_stage_error(value::FlowError{error.message}, stage_index, stage,
-                                          *stage_value);
-        } catch (const float64::MagnitudeOverflowError&) {
-          throw wrap_pipeline_stage_error(
-              value::FlowError{
-                  "float64: exact magnitude exceeds the largest finite binary64 value"},
-              stage_index, stage, *stage_value);
-        } catch (const arithmetic::DivisionByZeroError&) {
-          throw wrap_pipeline_stage_error(
-              value::FlowError{arithmetic::DivisionByZeroError::message}, stage_index, stage,
-              *stage_value);
-        } catch (const float64::DivisionByZeroError&) {
-          throw wrap_pipeline_stage_error(value::FlowError{"float64 division by zero"}, stage_index,
-                                          stage, *stage_value);
-        } catch (const float64::RemainderByZeroError&) {
-          throw wrap_pipeline_stage_error(value::FlowError{"float64 remainder by zero"},
-                                          stage_index, stage, *stage_value);
         }
         if (!next.has_value()) {
           return std::nullopt;
