@@ -317,6 +317,7 @@ struct Value {
     return result;
   }
 
+  // Own the supplied reason and any non-null context. Missing context has no slot.
   static Value make_outcome_err(Value reason, std::optional<Value> context) {
     Value value;
     value.kind = Kind::Outcome;

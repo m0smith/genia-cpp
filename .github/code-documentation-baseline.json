@@ -198,7 +198,6 @@
     "src/value.hpp::binding::genia::value::Value.make_native_ref": "45f894bb36c9f81ddbde975bc3ced66ad70d3c6ffae3fed1e948e081352fa027",
     "src/value.hpp::binding::genia::value::Value.make_nil": "9c1703d13618a65f03e1c9e5511fad6e440e7c82baaecf5c7ab869c19ba32fd2",
     "src/value.hpp::binding::genia::value::Value.make_opaque": "391c155b8a333ab71a5b7c73a540b115bfd210d4d37aab9a599b9e06dc1d18c1",
-    "src/value.hpp::binding::genia::value::Value.make_outcome_err": "b06ce4574aab5d40ae61f5168c2114ad2160924b297f7520a1dbef47e0d46730",
     "src/value.hpp::binding::genia::value::Value.make_outcome_none": "b37d45980867750e6912be3ddd5594e77422e68e697f635ee6678f54a406fd92",
     "src/value.hpp::binding::genia::value::Value.make_outcome_some": "ef96c8e15c1e54a4843659f0037c7566f77ff626c8d98f67531e9d2879349521",
     "src/value.hpp::binding::genia::value::Value.make_process": "f3124dd321c49d7f9e10f84d534566db241f89ece8346637140b03663ddcde83",

@@ -9,8 +9,8 @@ using value::Value;
 
 // Invoke real Genia closures and compare recorded reasons with uncaught CLI text.
 void callback_results() {
-  for (std::string body :
-       {"1 / 0", "absent_xyz", "float64(1) % float64(0)", "(1 |> divide) + 1", "err(\"x\", 7)"}) {
+  for (std::string body : {"1 / 0", "absent_xyz", "float64(1) % float64(0)",
+                           "float64(1) / float64(0)", "(1 |> divide) + 1", "err(\"x\", 7)"}) {
     CAPTURE(body);
     auto source = "divide(x) = x / 0\nf() = " + body + "\n";
     auto cli = engine::try_run(source + "f()", false, std::nullopt, "<command>");
@@ -386,4 +386,52 @@ void lifecycle_declarations() {
   root_probe("config native", "lifecycle_config(a) = 9\nlifecycle_config(1)");
 }
 REGISTER_TEST_CASE(lifecycle_declarations, "Lifecycle host groups retain native arities");
+
+// A pull failure crosses the real pipeline catch before callback capture.
+// Only recognized language errors acquire pipeline diagnostics.
+void pipeline_faults() {
+  auto original = std::make_exception_ptr(value::FlowError{"sheet failure", true});
+  auto preserved = evaluator::language_error(original);
+  CHECK(preserved.preserve_pipeline);
+  CHECK(preserved.message == "sheet failure");
+  runtime_io::RunGuard guard(nullptr, "<command>", std::nullopt);
+  auto parsed = parser::parse_program("items |> collect");
+  REQUIRE(parsed);
+  auto ir = lowering::lower_program(*parsed);
+  REQUIRE(ir);
+  auto env = evaluator::new_session_environment();
+  auto invoke = [&] { return evaluator::eval_in_environment(*ir, env); };
+  env->define("items", flow::make_flow([] {
+                return []() -> std::optional<Value> { throw value::UnsupportedError{}; };
+              }));
+  CHECK_THROWS_AS(invoke(), value::UnsupportedError);
+  env->define("items", flow::make_flow([] {
+                return []() -> std::optional<Value> { throw std::logic_error("internal"); };
+              }));
+  CHECK_THROWS_AS(evaluator::capture_callback(invoke), std::logic_error);
+}
+REGISTER_TEST_CASE(pipeline_faults, "Lifecycle pipeline preserves refusal and internal exceptions");
+
+// Partial entry still unwinds. Stack unwinding from active work expires
+// escaped aliases even when the normal terminal transition was bypassed.
+void exceptional_expiry() {
+  Scope partial;
+  auto alias = partial.handle();
+  partial.transition(Lifetime::Entering);
+  partial.transition(Lifetime::Exiting);
+  CHECK(live(alias));
+  partial.transition(Lifetime::Failed);
+  CHECK_FALSE(live(alias));
+  try {
+    Scope active;
+    active.transition(Lifetime::Entering);
+    active.transition(Lifetime::Active);
+    alias = active.handle();
+    REQUIRE(live(alias));
+    throw std::logic_error("internal");
+  } catch (const std::logic_error&) {
+    CHECK_FALSE(live(alias));
+  }
+}
+REGISTER_TEST_CASE(exceptional_expiry, "Lifecycle partial entry and exceptional active expiry");
 }  // namespace
