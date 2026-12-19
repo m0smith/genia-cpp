@@ -110,3 +110,14 @@ void installed_bindings() {
 REGISTER_TEST_CASE(installed_bindings,
                    "Host names preserve installed visibility and none admission");
 }  // namespace
+
+namespace {
+// Both revisions propagate absence with these nonconflicting declarations.
+void datastore_overloads() {
+  expect_program("datastore_peer(a)=1\n[datastore_peer(none(\"x\"),1,1,1)]", "[none(\"x\")]\n");
+  expect_program("datastore_capabilities(a,b)=1\n[datastore_capabilities(none(\"x\"))]",
+                 "[none(\"x\")]\n");
+  CHECK_FALSE(genia::engine::try_run("datastore_peer(a,b,c,d)=987\ndatastore_peer(1,2,3,4)"));
+}
+REGISTER_TEST_CASE(datastore_overloads, "Host names preserve nonconflicting datastore overloads");
+}  // namespace

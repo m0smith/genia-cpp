@@ -407,26 +407,25 @@ template <typename HeaderPredicate, typename ParamPredicate, typename ArmPredica
 // Determine admission for the selected fixed stratum, without matching
 // arguments, evaluating guards, or executing any of its clauses. The three
 // predicates choose what counts as handling: headers, a lambda's parameter
-// patterns, and case-arm patterns. Absence admission and Some admission differ
-// only in those pattern rules and in whether an anonymous lambda's delegation
-// consults the closure environment (`lambda_consults_environment`; named and open
-// definitions always do).
+// patterns, and case-arm patterns. checking_none selects native absence
+// admission and lets anonymous lambdas consult their environment. Named
+// and open definitions consult their environment for both none and some.
 inline bool closure_handles_with(const value::Closure& closure, size_t arity,
                                  HeaderPredicate header_handles, ParamPredicate param_handles,
-                                 ArmPredicate arm_handles, bool lambda_consults_environment) {
+                                 ArmPredicate arm_handles, bool checking_none) {
   if (!closure.native_name.empty()) {
     if (auto host = host_bindings::lookup(closure.native_name); host && host->owns(arity))
-      return direct_native_handles_none(closure.native_name);
+      return checking_none ? host->handles_none : direct_native_handles_some(closure.native_name);
     for (const auto& overload : closure.additional_arities()) {
       if (overload->fixed_arity() == arity)
         return closure_handles_with(*overload, arity, header_handles, param_handles, arm_handles,
-                                    lambda_consults_environment);
+                                    checking_none);
     }
     return direct_native_handles_none(closure.native_name);
   }
   if (!closure.is_open && public_handles_none(closure.name)) return true;
   auto record_handles = [&](const value::Closure& record) {
-    const bool consult_environment = lambda_consults_environment || record.is_named_definition;
+    const bool consult_environment = checking_none || record.is_named_definition;
     if (record.header_pattern && header_handles(*record.header_pattern)) return true;
     if (!record.is_named_definition) {
       for (const auto& pat : record.params) {
@@ -1486,7 +1485,18 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
     case core_ir::Kind::PatternFuncDef:
     case core_ir::Kind::OpenFuncDef:
     case core_ir::Kind::FuncDef: {
-      const auto host = env->is_entry_scope() ? host_bindings::lookup(node.name) : std::nullopt;
+      std::optional<host_bindings::Binding> host;
+      if (env->is_entry_scope()) {
+        // These two native arities postdate the CI pin. Do not run user
+        // replacements where revisions disagree. Other fixed arities agree.
+        const size_t future = node.name == "datastore_capabilities" ? 1
+                              : node.name == "datastore_peer"       ? 4
+                                                                    : 0;
+        if (future && (node.kind != core_ir::Kind::FuncDef || node.is_template ||
+                       node.header_param_names.size() == future))
+          return std::nullopt;
+        host = host_bindings::lookup(node.name);
+      }
       if (host && !node.is_template && node.kind != core_ir::Kind::FuncDef) return std::nullopt;
       if (node.is_template) {
         if (node.params.size() != 1 || !node.left || env->lookup(node.name) ||
@@ -1561,7 +1571,6 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
                                      ": name already bound to non-function value"};
         // Most runtime calls dispatch directly until a declaration requires
         // a shared group. Do not restore a native displaced by assignment.
-        if (node.docstring) return std::nullopt;
         if (!existing) {
           existing = value::Value::make_native_ref(node.name);
           env->define(node.name, *existing);
@@ -1585,6 +1594,8 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         // group through an alias is outside the supported declaration subset.
         if (!host) return std::nullopt;
         auto& group = *existing->closure;
+        if (node.docstring && group.docstring && node.docstring != group.docstring)
+          return std::nullopt;
         const auto arity = closure->fixed_arity();
         for (const auto& overload : group.overloads) {
           if (overload->fixed_arity() == arity)
@@ -1592,6 +1603,7 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
                                        std::to_string(arity)};
         }
         group.overloads.push_back(closure);
+        if (node.docstring) group.docstring = node.docstring;
         return existing;
       }
       if (pattern_header && (existing ? existing->kind != value::Kind::Closure ||
