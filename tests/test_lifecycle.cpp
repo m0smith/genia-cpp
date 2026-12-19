@@ -336,4 +336,25 @@ o.primary_failure)g");
              R"g(lifecycle_scope([], (s) -> lifecycle_scope([], (t) -> split("a",","))))g");
 }
 REGISTER_TEST_CASE(root_boundaries, "Lifecycle root validation and callback boundaries");
+
+// All Outcome patterns bind a missing context as host null. Explicit Genia nil
+// remains a real Outcome, so it is malformed as a peer error context.
+void missing_error_context() {
+  for (const auto& [pat, arg] : std::vector<std::pair<std::string, std::string>>{
+           {"none", R"(none("x"))"}, {"some", "some(1)"}, {"err", R"(err("x"))"}}) {
+    auto source = "mk(o) = (" + pat + "(r, c)) -> err(\"e\", c)\nmk(" + arg + ")";
+    root_probe(pat.c_str(), source.c_str(), "err(\"e\")\n");
+    root_probe(pat.c_str(), (source + " == err(\"e\")").c_str(), "true\n");
+  }
+  root_probe("explicit nil", "err(\"e\", nil)", "err(\"e\", none(\"nil\"))\n");
+  root_probe("map", "err(\"e\", {})", "err(\"e\", {})\n");
+  auto error = native_functions::call("err", {Value::make_string("e"), Value::make_nil()});
+  REQUIRE(error);
+  CHECK(classify(*error) == Outcome::Error);
+  CHECK_FALSE(error->outcome_context);
+  CHECK(classify(Value::make_outcome_err(Value::make_string("e"),
+                                         Value::make_outcome_none(Value::make_string("nil")))) ==
+        Outcome::Malformed);
+}
+REGISTER_TEST_CASE(missing_error_context, "Lifecycle missing error context");
 }  // namespace
