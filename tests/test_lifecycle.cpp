@@ -435,3 +435,33 @@ void exceptional_expiry() {
 }
 REGISTER_TEST_CASE(exceptional_expiry, "Lifecycle partial entry and exceptional active expiry");
 }  // namespace
+
+namespace {
+// The fixture barrier keeps the handle live and makes worker observations deterministic.
+void worker_refusal() {
+  const std::string peer =
+      "p = {name: quote(a), enter: (s) -> some(1), exit: (s,r) -> some(nil)}\n";
+  for (bool process : {false, true}) {
+    const std::string start = process ? "q = spawn((m) -> " : "c = cell(0)\ncell_send(c, (n) -> ";
+    const std::string end = process ? ")\nsend(q,1)\n" : ")\n";
+    const std::string status = process ? "process_alive?(q)" : "cell_status(c)";
+    const auto job = start + "cons(1,2)" + end;
+    CAPTURE(process);
+    CHECK_FALSE(engine::try_run("print(1)\n" + job + "_r25_await_idle()\n" + status, true));
+    CHECK_FALSE(engine::try_run(peer + "o = lifecycle_scope([p], (s) -> { " + start +
+                                    "lifecycle_context(s,quote(a))" + end + "_r25_await_idle()\n" +
+                                    status + " })\no.result",
+                                true));
+    CHECK_FALSE(engine::try_run(job + "7"));
+    CHECK_FALSE(engine::try_run(job + "1 / 0"));
+    CHECK_FALSE(engine::try_repl("1\n{ " + job + "7 }\n"));
+    auto ok = engine::try_run(start + "1 / 0" + end + "_r25_await_idle()\n" + status, true);
+    REQUIRE(ok);
+    CHECK(ok->stdout_text == (process ? "false\n" : "\"failed\"\n"));
+  }
+  auto rest =
+      engine::try_run("lifecycle_scope(..xs) = 9\nlifecycle_scope(a) = 8\nlifecycle_scope(1)");
+  if (rest) CHECK(rest->stdout_text == "8\n");
+}
+REGISTER_TEST_CASE(worker_refusal, "Lifecycle worker refusal discards the entire run");
+}  // namespace
