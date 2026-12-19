@@ -452,16 +452,66 @@ void worker_refusal() {
                                     "lifecycle_context(s,quote(a))" + end + "_r25_await_idle()\n" +
                                     status + " })\no.result",
                                 true));
-    CHECK_FALSE(engine::try_run(job + "7"));
-    CHECK_FALSE(engine::try_run(job + "1 / 0"));
-    CHECK_FALSE(engine::try_repl("1\n{ " + job + "7 }\n"));
+
+    CHECK_FALSE(engine::try_run(job + "_r25_await_idle()\n1 / 0", true));
+    const std::string repl = "1\nlifecycle_scope([], (s) -> { ";
+    auto control = engine::try_repl(repl + start + "1" + end + "7 })\n");
+    REQUIRE(control);
+    CHECK(control->stdout_text.find("result") != std::string::npos);
+    // A separate entry drains work admitted by the preceding submission.
+    const bool previous = value::g_r25_fixture_enabled;
+    value::g_r25_fixture_enabled = true;
+    auto session = engine::try_repl(repl + job + "7 })\n_r25_await_idle()\n");
+    value::g_r25_fixture_enabled = previous;
+    CHECK_FALSE(session);
     auto ok = engine::try_run(start + "1 / 0" + end + "_r25_await_idle()\n" + status, true);
     REQUIRE(ok);
     CHECK(ok->stdout_text == (process ? "false\n" : "\"failed\"\n"));
   }
+  const std::string nested = ")\nc=cell(0)\ncell_send(c,(n)->send(q,1))\n_r25_await_idle()\n7";
+  auto normal = engine::try_run("q=spawn((m)->1" + nested, true);
+  REQUIRE(normal);
+  CHECK(normal->stdout_text == "7\n");
+  CHECK_FALSE(engine::try_run("q=spawn((m)->cons(1,2)" + nested, true));
   auto rest =
       engine::try_run("lifecycle_scope(..xs) = 9\nlifecycle_scope(a) = 8\nlifecycle_scope(1)");
   if (rest) CHECK(rest->stdout_text == "8\n");
 }
 REGISTER_TEST_CASE(worker_refusal, "Lifecycle worker refusal discards the entire run");
+}  // namespace
+
+namespace {
+// An unknown worker exception must cross the thread boundary intact.
+void worker_fault() {
+  // Keep this evaluation isolated through the last staged dispatch.
+  value::WorkerRun run(evaluator::worker_language_raise);
+  auto cell = value::Cell::create(Value{});
+  cell->send([](const Value&) -> std::optional<Value> { throw std::logic_error("fault"); });
+  cell->await_idle();
+  CHECK_THROWS_AS(run.supported(), std::logic_error);
+}
+REGISTER_TEST_CASE(worker_fault, "Lifecycle worker internal faults remain internal");
+}  // namespace
+
+namespace {
+// Send through a preexisting process from independent entries. A refusal
+// belongs only to the sender, even while another evaluation is active.
+void worker_isolation() {
+  auto process = value::Process::create(
+      [](const Value&) -> std::optional<Value> { throw value::UnsupportedError{}; });
+  // This run stays live while the other submitting thread finishes.
+  value::WorkerRun outer(evaluator::worker_language_raise);
+  bool supported = true;
+  std::thread sender([&] {
+    // Account for this message independently of the process creation site.
+    value::WorkerRun inner(evaluator::worker_language_raise);
+    process->send(Value{});
+    process->await_idle();
+    supported = inner.supported();
+  });
+  sender.join();
+  CHECK_FALSE(supported);
+  CHECK(outer.supported());
+}
+REGISTER_TEST_CASE(worker_isolation, "Lifecycle worker refusal is isolated by sender");
 }  // namespace

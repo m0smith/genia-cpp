@@ -94,6 +94,17 @@ inline value::FlowError language_error(std::exception_ptr raised) {
   }
 }
 
+// Classify asynchronous raises without rendering them. Unknown exceptions
+// escape language_error and are relayed to the evaluation thread.
+inline bool worker_language_raise(std::exception_ptr error) {
+  try {
+    language_error(error);
+    return true;
+  } catch (const value::UnsupportedError&) {
+    return false;
+  }
+}
+
 // Run one synchronous callback. Preserve every returned Value, including
 // Outcomes. Monostate signals refusal. Internal faults escape to the host.
 inline std::variant<std::monostate, value::Value, value::FlowError> capture_callback(
@@ -2126,8 +2137,9 @@ inline EnvPtr new_session_environment() {
   return env;
 }
 
-inline std::optional<value::Value> eval_in_environment(const std::vector<core_ir::Node>& program,
-                                                       const EnvPtr& env) {
+// Execute lowered statements under the caller's worker boundary.
+inline std::optional<value::Value> eval_statements(const std::vector<core_ir::Node>& program,
+                                                   const EnvPtr& env) {
   if (program.empty()) return std::nullopt;
   std::optional<value::Value> result;
   for (const auto& node : program) {
@@ -2136,6 +2148,25 @@ inline std::optional<value::Value> eval_in_environment(const std::vector<core_ir
       return std::nullopt;
     }
   }
+  return result;
+}
+
+// Standalone evaluations check for worker refusal before returning.
+// Command mode supplies a wider boundary that includes implicit main dispatch.
+inline std::optional<value::Value> eval_in_environment(const std::vector<core_ir::Node>& program,
+                                                       const EnvPtr& env) {
+  if (value::WorkerRun::active()) return eval_statements(program, env);
+  // Keep this evaluation isolated through the last staged dispatch.
+  value::WorkerRun workers(worker_language_raise);
+  std::optional<value::Value> result;
+  try {
+    result = eval_statements(program, env);
+  } catch (...) {
+    if (!workers.supported() && worker_language_raise(std::current_exception()))
+      return std::nullopt;
+    throw;
+  }
+  if (!workers.supported()) return std::nullopt;
   return result;
 }
 
