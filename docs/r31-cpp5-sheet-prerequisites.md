@@ -82,13 +82,13 @@ promotion, provider synchronization and the corresponding parity evidence.
   a binding releases the displaced runtime value after unlocking. Generated
   prelude names use constant storage so workers can read them during process
   shutdown. Cell callback scheduling remains host-defined.
-- A Cell callback may hold the last reference to the environment that binds
-  its cell. The worker releases retired work at one point, outside every lock.
-  If that release destroys the cell, the destructor detaches the worker, which
-  returns instead of joining itself. Every other destruction still joins, and
-  the R25 lifetime documents record this one exception. Without eager prelude closures the session root can now
-  be released, which exposed this. CPP-4 already aborted intermittently when
-  a function body created the cell.
+- Removing eager prelude closures exposed a lifetime issue when a callback
+  held the last reference to the environment binding its Cell. CPP-4 could
+  abort when a function body created the Cell. As of 2026-12-20, Cell and
+  Process workers retain their own storage. Last-handle release on the
+  worker requests termination and detaches, allowing the active item to
+  finish safely. Off-worker release still joins. See the
+  [R25 publication and lifetime rules](r25-quiescence.md).
 - Known baseline debt is unchanged. A function declaration over a non-function
   value is accepted. Python host bindings the C++ root lacks, such as
   `inner_join`, `sort_rows` and `_execution_process`, are assigned locally.
