@@ -201,3 +201,11 @@ foreach(mode IN ITEMS process restart-state commit-state restart-queue failure-q
   add_test(NAME genia-retire-${mode} COMMAND genia-quiescence-check ${mode})
   set_tests_properties(genia-retire-${mode} PROPERTIES TIMEOUT 5)
 endforeach()
+
+# Isolate self-release schedules so a self-join abort or hang is bounded.
+foreach(entity IN ITEMS cell process)
+  foreach(mode IN ITEMS active discard ref dispatch)
+    add_test(NAME genia-self-${entity}-${mode} COMMAND genia-quiescence-check ${entity} ${mode})
+    set_tests_properties(genia-self-${entity}-${mode} PROPERTIES TIMEOUT 5)
+  endforeach()
+endforeach()

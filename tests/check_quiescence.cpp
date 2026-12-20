@@ -400,9 +400,51 @@ void retire_process() {
   check(parent->failed());
 }
 
+// Gate the worker until its only handle is in the active item, a discarded
+// item, or a Ref cleared by the callback or by staged dispatch. Waiting for
+// thread exit catches hangs even when causal accounting already reached zero.
+void self_release(bool process, const std::string& mode) {
+  using genia::value::Ref;
+  auto owner = std::make_shared<Ref>();
+  std::promise<void> release, exited;
+  auto gate = release.get_future().share();
+  auto done = exited.get_future();
+  auto callback = [gate, owner, mode, &exited](const Value&) -> std::optional<Value> {
+    gate.wait();
+    exited.set_value_at_thread_exit();
+    if (mode == "discard") return std::nullopt;
+    if (mode == "ref") owner->set(number(7));
+    if (mode == "dispatch") stage_cell_send([owner] { owner->set(number(7)); });
+    return number(42);
+  };
+  if (process) {
+    auto target = Process::create(callback);
+    auto handle = Value::make_process(target);
+    if (mode == "ref" || mode == "dispatch") owner->set(handle);
+    require(target->send(mode == "active" ? handle : number(1)));
+    if (mode == "discard") require(target->send(handle));
+  } else {
+    auto target = Cell::create(number(0));
+    if (mode == "ref" || mode == "dispatch") owner->set(Value::make_cell(target));
+    if (mode == "active")
+      require(target->send([target, callback](const Value& v) { return callback(v); }));
+    else
+      require(target->send(callback));
+    if (mode == "discard") require(target->send([target](const Value&) { return number(1); }));
+  }
+  release.set_value();
+  done.get();
+  check(genia::value::CellQuiescenceProbe::globally_settled());
+  if (owner->is_set()) check(owner->get().integer.to_decimal_string() == "7");
+}
+
 // Exercise the adversarial schedules; CTest supplies the hang guard, not semantics.
 int main(int argc, char** argv) {
   try {
+    if (argc == 3) {
+      self_release(std::string(argv[1]) == "process", argv[2]);
+      return failures == 0 ? 0 : 1;
+    }
     if (argc == 2) {
       const std::string mode = argv[1];
       if (mode == "process")
