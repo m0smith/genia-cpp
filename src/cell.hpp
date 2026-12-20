@@ -107,13 +107,17 @@ class Cell : public std::enable_shared_from_this<Cell> {
     return true;
   }
 
-  // Copy the current Ref value, or return nullopt when this cell has failed.
-  // This holds the cell lock while reading the Ref and may block if it is unset.
-  // Stopped cells remain readable; this does not await queued updates.
+  // A receiver of a staged send enters after committing_ is set, so its
+  // publication check cannot finish before the replacement is installed.
+  // Release the cell lock before reading a possibly unset shared Ref: a
+  // sender or restart may need this lock before the Ref can be initialized.
+  // Stopped cells remain readable. Failed cells return nullopt.
   std::optional<Value> get() const {
-    // Serialize this admission/state operation with worker commits and restart.
-    auto lock = lock_published();
-    if (status_ == Status::Failed) return std::nullopt;
+    {
+      // Serialize only the publication and failure checks.
+      auto lock = lock_published();
+      if (status_ == Status::Failed) return std::nullopt;
+    }
     return state_->get();
   }
 
