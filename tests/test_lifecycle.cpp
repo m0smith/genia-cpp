@@ -515,3 +515,39 @@ void worker_isolation() {
 }
 REGISTER_TEST_CASE(worker_isolation, "Lifecycle worker refusal is isolated by sender");
 }  // namespace
+
+namespace {
+// Fixture barriers make the target failure and subsequent dispatch deterministic.
+void worker_dispatch() {
+  const std::string failed = "a=spawn((m)->1/0)\nsend(a,1)\n_r25_await_idle()\n";
+  for (bool process : {false, true}) {
+    CAPTURE(process);
+    const std::string start = process ? "b=spawn((n)->" : "c=cell(0)\ncell_send(c,(n)->";
+    const std::string finish = process ? ")\nsend(b,1)\n_r25_await_idle()\nprocess_alive?(b)"
+                                       : ")\n_r25_await_idle()\ncell_status(c)";
+    CHECK_FALSE(engine::try_run(failed + start + "{ send(a,1)\n 5 }" + finish, true, std::nullopt,
+                                "<command>"));
+    auto result =
+        engine::try_run("f(x)=x/0\n" + start + "n |> f" + finish, true, std::nullopt, "<command>");
+    CHECK(result);
+    if (!result) continue;
+    CHECK(result->stdout_text == (process ? "false\n" : "\"failed\"\n"));
+  }
+}
+REGISTER_TEST_CASE(worker_dispatch, "Lifecycle worker dispatch refusal and pipeline raises");
+
+// A failed dispatch cannot publish a replacement, and host faults remain faults.
+void dispatch_fault() {
+  // Inspect the ticket only after the worker has retired its staged action.
+  value::WorkerRun run(evaluator::worker_language_raise);
+  auto cell = value::Cell::create(Value::make_string("old"));
+  cell->send([](const Value&) {
+    value::stage_cell_send([] { throw std::logic_error("dispatch"); });
+    return Value::make_string("new");
+  });
+  cell->await_idle();
+  CHECK_THROWS_AS(run.supported(), std::logic_error);
+  CHECK(cell->backing_state()->get().text == "old");
+}
+REGISTER_TEST_CASE(dispatch_fault, "Lifecycle worker dispatch fault precedes publication");
+}  // namespace
