@@ -72,6 +72,22 @@ class Ref {
   }
 
  private:
+  friend class Cell;
+
+  // Publish under the Ref lock but transfer the displaced value to the
+  // cell. Its last handle may join a worker that needs either lock.
+  std::optional<Value> replace_cell_state(Value replacement) {
+    std::optional<Value> retired;
+    {
+      // Serialize with Ref updates as for set(), including initialization.
+      std::lock_guard lock(mutex_);
+      retired = std::move(value_);
+      value_ = std::move(replacement);
+    }
+    condition_.notify_all();
+    return retired;
+  }
+
   mutable std::mutex mutex_;
   mutable std::condition_variable condition_;
   std::optional<Value> value_;

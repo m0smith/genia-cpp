@@ -137,6 +137,9 @@ class Process : public std::enable_shared_from_this<Process> {
         result.reset();
       }
       g_cell_staged_sends = nullptr;
+      // Discarded payloads can own workers whose destructors join. Drop
+      // them after unlocking so those workers can still query this process.
+      std::optional<std::deque<Message>> discarded;
       {
         // Commit completion or failure/queue discard atomically with admission.
         std::lock_guard lock(mutex_);
@@ -145,7 +148,7 @@ class Process : public std::enable_shared_from_this<Process> {
           error_ = "process handler failed";
           completed_ += 1 + messages_.size();
           R25Quiescence::complete(1 + messages_.size());
-          messages_.clear();
+          discarded.emplace().swap(messages_);
         }
         idle_.notify_all();
       }

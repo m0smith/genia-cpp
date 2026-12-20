@@ -152,13 +152,17 @@ class Cell : public std::enable_shared_from_this<Cell> {
   // before the generation changes. Clear cached failure.
   // The owned worker is reused; this is not a general supervision/retry policy.
   std::shared_ptr<Cell> restart(Value new_state) {
-    // Serialize this admission/state operation with worker commits and restart.
+    // Declare before the lock so releasing a final handle cannot join
+    // another worker under the cell mutex.
+    std::deque<Work> discarded;
+    std::optional<Value> retired;
+    // Serialize generation and state changes with publication.
     auto lock = lock_published();
     ++generation_;
     completed_ += queue_.size();
     R25Quiescence::complete(queue_.size());
-    queue_.clear();
-    state_->set(std::move(new_state));
+    discarded.swap(queue_);
+    retired = state_->replace_cell_state(std::move(new_state));
     status_ = Status::Ready;
     error_.reset();
     idle_.notify_all();
@@ -243,6 +247,9 @@ class Cell : public std::enable_shared_from_this<Cell> {
       // commit point, as do updates with no staged actions.
       const bool defer_state = work.ticket && !staged.empty();
       bool commit_staged = false;
+      // Retain displaced handles until the off-lock release section below.
+      std::optional<Value> retired;
+      std::optional<std::deque<Work>> discarded;
       {
         // Atomically account for this generation and commit its state or failure.
         std::lock_guard lock(mutex_);
@@ -254,10 +261,10 @@ class Cell : public std::enable_shared_from_this<Cell> {
           error_ = "cell update failed";
           completed_ += 1 + queue_.size();
           R25Quiescence::complete(1 + queue_.size());
-          queue_.clear();
+          discarded.emplace().swap(queue_);
         } else {
           committing_ = defer_state;
-          if (!defer_state) state_->set(std::move(*replacement));
+          if (!defer_state) retired = state_->replace_cell_state(std::move(*replacement));
           commit_staged = true;
         }
         idle_.notify_all();
@@ -272,7 +279,7 @@ class Cell : public std::enable_shared_from_this<Cell> {
         // Retire the parent only after all committed child admissions finish.
         std::lock_guard lock(mutex_);
         if (defer_state && commit_staged && work.generation == generation_)
-          state_->set(std::move(*replacement));
+          retired = state_->replace_cell_state(std::move(*replacement));
         // Release readers on both publication and dispatch refusal.
         committing_ = false;
         ++completed_;
@@ -284,6 +291,8 @@ class Cell : public std::enable_shared_from_this<Cell> {
       // the destructor ran here and the worker must not touch the cell again.
       g_releasing_cell = this;
       g_releasing_cell_destroyed = false;
+      discarded.reset();
+      retired.reset();
       work.update = nullptr;
       staged.clear();
       replacement.reset();
