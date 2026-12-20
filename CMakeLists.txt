@@ -186,3 +186,26 @@ add_test(NAME genia-cpp7-exact-zero COMMAND genia-cpp7-prerequisite-check zero)
 
 add_executable(e32cp-snapshot tests/e32cp_snapshot.cpp)
 add_test(NAME e32cp-snapshot COMMAND e32cp-snapshot)
+
+add_test(NAME genia-worker-exit COMMAND ${CMAKE_COMMAND}
+         -Dadapter=$<TARGET_FILE:genia-adapter> -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/worker_exit.cmake)
+set_tests_properties(genia-worker-exit PROPERTIES TIMEOUT 20)
+
+add_executable(genia-cell-blocking-check tests/check_cell_blocking.cpp)
+target_include_directories(genia-cell-blocking-check PRIVATE third_party/nlohmann_json)
+add_test(NAME genia-cell-blocking-check COMMAND genia-cell-blocking-check)
+set_tests_properties(genia-cell-blocking-check PROPERTIES TIMEOUT 5)
+
+# Each schedule can independently detect a destructor joining under an entity lock.
+foreach(mode IN ITEMS process restart-state commit-state restart-queue failure-queue)
+  add_test(NAME genia-retire-${mode} COMMAND genia-quiescence-check ${mode})
+  set_tests_properties(genia-retire-${mode} PROPERTIES TIMEOUT 5)
+endforeach()
+
+# Isolate self-release schedules so a self-join abort or hang is bounded.
+foreach(entity IN ITEMS cell process)
+  foreach(mode IN ITEMS active discard ref dispatch)
+    add_test(NAME genia-self-${entity}-${mode} COMMAND genia-quiescence-check ${entity} ${mode})
+    set_tests_properties(genia-self-${entity}-${mode} PROPERTIES TIMEOUT 5)
+  endforeach()
+endforeach()

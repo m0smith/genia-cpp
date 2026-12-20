@@ -21,7 +21,7 @@ namespace genia::value {
 
 // Own a handler, queued Values and a worker until the last shared handle dies.
 // Handler failure permanently closes admission and discards queued messages.
-// Avoid ownership cycles through captures/messages; destruction joins the worker.
+// Off-worker release joins. Self-release leaves storage owned by the worker.
 class Process : public std::enable_shared_from_this<Process> {
  public:
   // A present result means handled (its Value is ignored); nullopt or exception
@@ -31,23 +31,11 @@ class Process : public std::enable_shared_from_this<Process> {
   // Move the handler into a new process owning its worker; the caller owns the returned handle.
   // Allocation/thread-start failures propagate; no message is invoked at creation.
   static std::shared_ptr<Process> create(Handler handler) {
-    auto process = std::shared_ptr<Process>(new Process(std::move(handler)));
-    return process;
+    return WorkerStorage<Process>::start(std::move(handler));
   }
 
-  // Request termination and join: queued messages need not be drained and an
-  // active handler is not interrupted. Join may block forever if the handler does.
-  // The last owner must release off-worker to avoid a self-join.
-  ~Process() {
-    {
-      // Protect termination state before notifying the owned worker.
-      std::lock_guard lock(mutex_);
-      terminate_ = true;
-    }
-    condition_.notify_all();
-    if (worker_.joinable()) worker_.join();
-    R25Quiescence::complete(messages_.size());
-  }
+  // The thread has returned. Retire queued messages skipped on termination.
+  ~Process() { R25Quiescence::complete(messages_.size()); }
 
   // Move a message into FIFO admission order, or return false after failure.
   // True means queued, not handled; there is no capacity/backpressure bound.
@@ -56,7 +44,7 @@ class Process : public std::enable_shared_from_this<Process> {
     // Serialize admission with worker failure and mailbox accounting.
     std::lock_guard lock(mutex_);
     if (failed_) return false;
-    messages_.push_back(std::move(message));
+    messages_.push_back({std::move(message), WorkerRun::admit()});
     ++accepted_;
     R25Quiescence::accept();
     condition_.notify_all();
@@ -104,19 +92,19 @@ class Process : public std::enable_shared_from_this<Process> {
 
  private:
   friend struct ProcessQuiescenceProbe;
-  // Own the handler and start the worker; create establishes shared ownership
-  // before use. Worker invocation begins only after a message arrives.
-  explicit Process(Handler handler) : handler_(std::move(handler)), worker_([this] { run(); }) {}
+  friend struct WorkerStorage<Process>;
+  // WorkerStorage starts the thread after the handler is installed.
+  explicit Process(Handler handler) : handler_(std::move(handler)) {}
 
   // Consume FIFO messages one at a time outside the process lock. Stage nested
   // sends thread-locally; nullopt/handler exception clears queued work, records
   // stable failure text and discards that invocation's staged actions. Success
   // dispatches staged actions outside the lock before completing the message.
-  // Staged-action exceptions are uncaught here; handlers are not cancelled and
+  // Staged dispatch reports faults to the run. Handlers are not cancelled and
   // failure does not roll back other effects already performed by the handler.
   void run() {
     for (;;) {
-      Value message;
+      Message message;
       {
         // Release the mutex while waiting, then own dequeue/termination checks.
         std::unique_lock lock(mutex_);
@@ -125,15 +113,21 @@ class Process : public std::enable_shared_from_this<Process> {
         message = std::move(messages_.front());
         messages_.pop_front();
       }
+      WorkerRun::Activation active(message.ticket);
       std::vector<std::function<void()>> staged;
       g_cell_staged_sends = &staged;
       std::optional<Value> result;
       try {
-        result = handler_(message);
+        result = handler_(message.payload);
+        if (!result) WorkerRun::failed();
       } catch (...) {
+        WorkerRun::failed(std::current_exception());
         result.reset();
       }
       g_cell_staged_sends = nullptr;
+      // Discarded payloads can own workers whose destructors join. Drop
+      // them after unlocking so those workers can still query this process.
+      std::optional<std::deque<Message>> discarded;
       {
         // Commit completion or failure/queue discard atomically with admission.
         std::lock_guard lock(mutex_);
@@ -142,12 +136,16 @@ class Process : public std::enable_shared_from_this<Process> {
           error_ = "process handler failed";
           completed_ += 1 + messages_.size();
           R25Quiescence::complete(1 + messages_.size());
-          messages_.clear();
+          discarded.emplace().swap(messages_);
         }
         idle_.notify_all();
       }
       if (result.has_value()) {
-        for (auto& action : staged) action();
+        try {
+          for (auto& action : staged) action();
+        } catch (...) {
+          WorkerRun::failed(std::current_exception(), WorkerRun::Phase::Dispatch);
+        }
         // Retire the parent only after all committed child admissions finish.
         std::lock_guard lock(mutex_);
         ++completed_;
@@ -161,7 +159,12 @@ class Process : public std::enable_shared_from_this<Process> {
   mutable std::mutex mutex_;
   mutable std::condition_variable idle_;
   std::condition_variable condition_;
-  std::deque<Value> messages_;
+  // Each queued payload belongs to the run that sent it.
+  struct Message {
+    Value payload;
+    std::shared_ptr<WorkerRun::Ticket> ticket;
+  };
+  std::deque<Message> messages_;
   bool failed_ = false;
   bool terminate_ = false;
   std::optional<std::string> error_;

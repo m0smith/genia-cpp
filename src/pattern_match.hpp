@@ -271,8 +271,9 @@ inline std::optional<Bindings> match_atom(const pattern::Pattern& pattern,
       }
       auto reason = match_atom(pattern.items[0], *arg.outcome_reason);
       if (!pattern.has_context) return reason;
-      if (!arg.outcome_context) return std::nullopt;
-      auto context = match_atom(pattern.items[1], *arg.outcome_context);
+      const auto missing_context = value::Value::make_nil();
+      auto context = match_atom(pattern.items[1],
+                                arg.outcome_context ? *arg.outcome_context : missing_context);
       if (!reason.has_value() || !context.has_value()) return std::nullopt;
       if (!merge_bindings(*reason, std::move(*context))) return std::nullopt;
       return reason;

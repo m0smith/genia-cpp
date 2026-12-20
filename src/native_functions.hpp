@@ -287,10 +287,10 @@ inline Value config_lookup(const Value& provider, const Value& key, const std::s
 // Names that may be passed around as first-class function values (for
 // example `map(upper)`, or a bare `lines`/`collect` pipeline stage).
 inline bool is_first_class(const std::string& name) {
-  return name == "lines" || name == "collect" || name == "run" || name == "keep_some" ||
-         name == "_pipe_run" || name == "upper" || name == "trim" || name == "parse_int" ||
-         name == "some?" || name == "print" || name == "length" || name == "map_keys" ||
-         name == "map_values";
+  return name == "lifecycle_scope" || name == "lifecycle_context" || name == "lines" ||
+         name == "collect" || name == "run" || name == "keep_some" || name == "_pipe_run" ||
+         name == "upper" || name == "trim" || name == "parse_int" || name == "some?" ||
+         name == "print" || name == "length" || name == "map_keys" || name == "map_values";
 }
 
 inline bool is_ascii(const std::string& text) {

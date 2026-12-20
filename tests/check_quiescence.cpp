@@ -1,4 +1,6 @@
 // Native scheduling tests for private R25 causal accounting, not new semantics.
+#include <barrier>
+#include <chrono>
 #include <future>
 #include <iostream>
 #include <source_location>
@@ -249,9 +251,213 @@ void destruction_retires_queue() {
   check(genia::value::CellQuiescenceProbe::globally_settled());
 }
 
+// Hold a real ticketed dispatch open after the target accepted a send.
+// The target announces its read before the main thread checks for early completion.
+void staged_reader(bool fail) {
+  using namespace std::chrono_literals;
+  // Simulate a Genia run, classifying the injected dispatch exception as a raise.
+  genia::value::WorkerRun run([](std::exception_ptr) { return true; });
+  auto parent = Cell::create(number(0));
+  auto child = Cell::create(number(100));
+  std::promise<void> started, release;
+  std::promise<Value> observed;
+  auto result = observed.get_future();
+  auto gate = release.get_future().share();
+  require(parent->send([&](const Value&) {
+    stage_cell_send([&] {
+      child->send([&](const Value&) {
+        started.set_value();
+        auto seen = parent->get().value();
+        observed.set_value(seen);
+        return seen;
+      });
+    });
+    stage_cell_send([&, gate] {
+      gate.wait();
+      if (fail) throw std::runtime_error("dispatch");
+    });
+    return number(5);
+  }));
+  started.get_future().wait();
+  check(result.wait_for(25ms) == std::future_status::timeout);
+  release.set_value();
+  Cell::await_all_idle();
+  check(result.get().integer.to_decimal_string() == (fail ? "0" : "5"));
+  check(run.supported() == !fail);
+}
+
+// Stop and restart serialize with publication, including the generation change.
+void staged_control(bool restart) {
+  using namespace std::chrono_literals;
+  // Use the deferred publication path used by Genia submissions.
+  genia::value::WorkerRun run([](std::exception_ptr) { return true; });
+  auto cell = Cell::create(number(0));
+  std::promise<void> entered, release, started;
+  auto gate = release.get_future().share();
+  require(cell->send([&](const Value&) {
+    stage_cell_send([&, gate] {
+      entered.set_value();
+      gate.wait();
+    });
+    return number(5);
+  }));
+  entered.get_future().wait();
+  auto control = std::async(std::launch::async, [&] {
+    started.set_value();
+    if (restart)
+      cell->restart(number(9));
+    else
+      cell->stop();
+  });
+  started.get_future().wait();
+  check(control.wait_for(25ms) == std::future_status::timeout);
+  release.set_value();
+  control.get();
+  cell->await_idle();
+  check(cell->get()->integer.to_decimal_string() == (restart ? "9" : "5"));
+  check(cell->status() == (restart ? Cell::Status::Ready : Cell::Status::Stopped));
+  check(!cell->error());
+}
+
+// Both cells reach dispatch together and enqueue on each other without lock inversion.
+void reciprocal_dispatch() {
+  // Track both roots and all staged child admissions.
+  genia::value::WorkerRun run([](std::exception_ptr) { return true; });
+  auto a = Cell::create(number(0));
+  auto b = Cell::create(number(0));
+  std::barrier ready(2);
+  for (auto parent : {a, b}) {
+    auto target = parent == a ? b : a;
+    require(parent->send([&, target](const Value&) {
+      stage_cell_send([&, target] {
+        ready.arrive_and_wait();
+        target->send([](const Value&) { return number(8); });
+      });
+      return number(5);
+    }));
+  }
+  Cell::await_all_idle();
+  check(a->get()->integer.to_decimal_string() == "8");
+  check(b->get()->integer.to_decimal_string() == "8");
+}
+
+// The last handle joins this child. Its worker must be able to inspect
+// the retiring owner before returning, even during destruction. Borrow the
+// parent only through inspect(): main owns it until await_all_idle returns.
+// Callback destruction can follow idle accounting and must not join the
+// parent worker from the child it is already joining.
+Value joined_child(std::function<void()> inspect) {
+  auto child = Cell::create(number(0));
+  std::promise<void> entered;
+  auto started = entered.get_future();
+  require(child->send([address = child.get(), inspect, &entered](const Value&) {
+    entered.set_value();
+    genia::value::CellQuiescenceProbe::await_termination(*address);
+    inspect();
+    return number(1);
+  }));
+  started.wait();
+  return Value::make_cell(std::move(child));
+}
+
+// Drop the sole child handle from a cell's state or its discarded queue.
+void retire_cell(bool restart, bool queued) {
+  auto parent = Cell::create(number(0));
+  auto child = joined_child([parent = parent.get()] { parent->status(); });
+  if (!queued) {
+    parent->backing_state()->set(std::move(child));
+    if (restart)
+      parent->restart(number(2));
+    else
+      require(parent->send([](const Value&) { return number(2); }));
+  } else {
+    std::promise<void> release;
+    auto gate = release.get_future().share();
+    require(parent->send([gate](const Value&) -> std::optional<Value> {
+      gate.wait();
+      return std::nullopt;
+    }));
+    require(parent->send([item = std::move(child)](const Value&) { return item; }));
+    if (restart) parent->restart(number(2));
+    release.set_value();
+  }
+  Cell::await_all_idle();
+  check((parent->status() == Cell::Status::Failed) == (queued && !restart));
+}
+
+// A failed process discards the only handle to a child that observes it.
+void retire_process() {
+  std::promise<void> release;
+  auto gate = release.get_future().share();
+  auto parent = Process::create([gate](const Value&) -> std::optional<Value> {
+    gate.wait();
+    return std::nullopt;
+  });
+  require(parent->send(number(0)));
+  require(parent->send(joined_child([parent = parent.get()] { parent->alive(); })));
+  release.set_value();
+  Process::await_all_idle();
+  check(parent->failed());
+}
+
+// Gate the worker until its only handle is in the active item, a discarded
+// item, or a Ref cleared by the callback or by staged dispatch. Waiting for
+// thread exit catches hangs even when causal accounting already reached zero.
+void self_release(bool process, const std::string& mode) {
+  using genia::value::Ref;
+  auto owner = std::make_shared<Ref>();
+  std::promise<void> release, exited;
+  auto gate = release.get_future().share();
+  auto done = exited.get_future();
+  auto callback = [gate, owner, mode, &exited](const Value&) -> std::optional<Value> {
+    gate.wait();
+    exited.set_value_at_thread_exit();
+    if (mode == "discard") return std::nullopt;
+    if (mode == "ref") owner->set(number(7));
+    if (mode == "dispatch") stage_cell_send([owner] { owner->set(number(7)); });
+    return number(42);
+  };
+  if (process) {
+    auto target = Process::create(callback);
+    auto handle = Value::make_process(target);
+    if (mode == "ref" || mode == "dispatch") owner->set(handle);
+    require(target->send(mode == "active" ? handle : number(1)));
+    if (mode == "discard") require(target->send(handle));
+  } else {
+    auto target = Cell::create(number(0));
+    if (mode == "ref" || mode == "dispatch") owner->set(Value::make_cell(target));
+    if (mode == "active")
+      require(target->send([target, callback](const Value& v) { return callback(v); }));
+    else
+      require(target->send(callback));
+    if (mode == "discard") require(target->send([target](const Value&) { return number(1); }));
+  }
+  release.set_value();
+  done.get();
+  check(genia::value::CellQuiescenceProbe::globally_settled());
+  if (owner->is_set()) check(owner->get().integer.to_decimal_string() == "7");
+}
+
 // Exercise the adversarial schedules; CTest supplies the hang guard, not semantics.
-int main() {
+int main(int argc, char** argv) {
   try {
+    if (argc == 3) {
+      self_release(std::string(argv[1]) == "process", argv[2]);
+      return failures == 0 ? 0 : 1;
+    }
+    if (argc == 2) {
+      const std::string mode = argv[1];
+      if (mode == "process")
+        retire_process();
+      else
+        retire_cell(mode.starts_with("restart"), mode.ends_with("queue"));
+      return failures == 0 ? 0 : 1;
+    }
+    staged_reader(false);
+    staged_reader(true);
+    staged_control(false);
+    staged_control(true);
+    reciprocal_dispatch();
     paused_process_dispatch();
     alternating_targets();
     stale_restart_and_stop();
@@ -263,7 +469,7 @@ int main() {
     std::cerr << error.what() << "\n";
     return 1;
   }
-  std::cout << "7 quiescence schedules, " << assertions << " assertions, " << failures
+  std::cout << "12 quiescence schedules, " << assertions << " assertions, " << failures
             << " failures\n";
   return failures == 0 ? 0 : 1;
 }
