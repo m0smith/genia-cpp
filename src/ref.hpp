@@ -28,6 +28,10 @@ class Ref {
   Value get() const {
     // Release the mutex during the unset wait; protect the subsequent value access.
     std::unique_lock lock(mutex_);
+#ifdef GENIA_TEST_UNSET_READ
+    // Only the standalone blocking test instruments this wait.
+    if (!value_) GENIA_TEST_UNSET_READ();
+#endif
     condition_.wait(lock, [this] { return value_.has_value(); });
     return *value_;
   }
