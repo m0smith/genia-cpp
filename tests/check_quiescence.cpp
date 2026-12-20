@@ -341,9 +341,73 @@ void reciprocal_dispatch() {
   check(b->get()->integer.to_decimal_string() == "8");
 }
 
+// The last handle joins this child. Its worker must be able to inspect
+// the retiring owner before returning, even during destruction.
+Value joined_child(std::function<void()> inspect) {
+  auto child = Cell::create(number(0));
+  std::promise<void> entered;
+  auto started = entered.get_future();
+  require(child->send([address = child.get(), inspect, &entered](const Value&) {
+    entered.set_value();
+    genia::value::CellQuiescenceProbe::await_termination(*address);
+    inspect();
+    return number(1);
+  }));
+  started.wait();
+  return Value::make_cell(std::move(child));
+}
+
+// Drop the sole child handle from a cell's state or its discarded queue.
+void retire_cell(bool restart, bool queued) {
+  auto parent = Cell::create(number(0));
+  auto child = joined_child([parent] { parent->status(); });
+  if (!queued) {
+    parent->backing_state()->set(std::move(child));
+    if (restart)
+      parent->restart(number(2));
+    else
+      require(parent->send([](const Value&) { return number(2); }));
+  } else {
+    std::promise<void> release;
+    auto gate = release.get_future().share();
+    require(parent->send([gate](const Value&) -> std::optional<Value> {
+      gate.wait();
+      return std::nullopt;
+    }));
+    require(parent->send([item = std::move(child)](const Value&) { return item; }));
+    if (restart) parent->restart(number(2));
+    release.set_value();
+  }
+  Cell::await_all_idle();
+  check((parent->status() == Cell::Status::Failed) == (queued && !restart));
+}
+
+// A failed process discards the only handle to a child that observes it.
+void retire_process() {
+  std::promise<void> release;
+  auto gate = release.get_future().share();
+  auto parent = Process::create([gate](const Value&) -> std::optional<Value> {
+    gate.wait();
+    return std::nullopt;
+  });
+  require(parent->send(number(0)));
+  require(parent->send(joined_child([parent] { parent->alive(); })));
+  release.set_value();
+  Process::await_all_idle();
+  check(parent->failed());
+}
+
 // Exercise the adversarial schedules; CTest supplies the hang guard, not semantics.
-int main() {
+int main(int argc, char** argv) {
   try {
+    if (argc == 2) {
+      const std::string mode = argv[1];
+      if (mode == "process")
+        retire_process();
+      else
+        retire_cell(mode.starts_with("restart"), mode.ends_with("queue"));
+      return failures == 0 ? 0 : 1;
+    }
     staged_reader(false);
     staged_reader(true);
     staged_control(false);

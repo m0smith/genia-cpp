@@ -195,3 +195,9 @@ add_executable(genia-cell-blocking-check tests/check_cell_blocking.cpp)
 target_include_directories(genia-cell-blocking-check PRIVATE third_party/nlohmann_json)
 add_test(NAME genia-cell-blocking-check COMMAND genia-cell-blocking-check)
 set_tests_properties(genia-cell-blocking-check PROPERTIES TIMEOUT 5)
+
+# Each schedule can independently detect a destructor joining under an entity lock.
+foreach(mode IN ITEMS process restart-state commit-state restart-queue failure-queue)
+  add_test(NAME genia-retire-${mode} COMMAND genia-quiescence-check ${mode})
+  set_tests_properties(genia-retire-${mode} PROPERTIES TIMEOUT 5)
+endforeach()
