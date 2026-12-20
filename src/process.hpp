@@ -153,7 +153,7 @@ class Process : public std::enable_shared_from_this<Process> {
         try {
           for (auto& action : staged) action();
         } catch (...) {
-          WorkerRun::failed(std::current_exception());
+          WorkerRun::failed(std::current_exception(), WorkerRun::Phase::Dispatch);
         }
         // Retire the parent only after all committed child admissions finish.
         std::lock_guard lock(mutex_);

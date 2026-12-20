@@ -210,7 +210,10 @@ inline std::optional<RunResult> try_repl(const std::string& input) {
     auto parsed = parser::parse_program(pending);
     if (!parsed.has_value()) continue;
     auto lowered = lowering::lower_program(*parsed);
-    if (!lowered.has_value()) return std::nullopt;
+    if (!lowered.has_value()) {
+      workers.supported();
+      return std::nullopt;
+    }
     pending.clear();
     if (lowered->empty()) continue;
     try {

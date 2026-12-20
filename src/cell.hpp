@@ -222,6 +222,10 @@ class Cell : public std::enable_shared_from_this<Cell> {
         replacement.reset();
       }
       g_cell_staged_sends = nullptr;
+      // A Genia update must not expose its replacement before a staged
+      // send can refuse the run. Native-only updates retain their existing
+      // commit point, as do updates with no staged actions.
+      const bool defer_state = work.ticket && !staged.empty();
       bool commit_staged = false;
       {
         // Atomically account for this generation and commit its state or failure.
@@ -236,7 +240,7 @@ class Cell : public std::enable_shared_from_this<Cell> {
           R25Quiescence::complete(1 + queue_.size());
           queue_.clear();
         } else {
-          state_->set(std::move(*replacement));
+          if (!defer_state) state_->set(std::move(*replacement));
           commit_staged = true;
         }
         idle_.notify_all();
@@ -245,10 +249,13 @@ class Cell : public std::enable_shared_from_this<Cell> {
         try {
           for (auto& action : staged) action();
         } catch (...) {
-          WorkerRun::failed(std::current_exception());
+          WorkerRun::failed(std::current_exception(), WorkerRun::Phase::Dispatch);
+          commit_staged = false;
         }
         // Retire the parent only after all committed child admissions finish.
         std::lock_guard lock(mutex_);
+        if (defer_state && commit_staged && work.generation == generation_)
+          state_->set(std::move(*replacement));
         ++completed_;
         R25Quiescence::complete();
         idle_.notify_all();
