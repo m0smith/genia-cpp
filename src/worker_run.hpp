@@ -3,6 +3,9 @@
 #include <exception>
 #include <memory>
 #include <mutex>
+#include <string>
+
+#include "runtime_io.hpp"
 
 namespace genia::value {
 // Each accepted item retains its sender's state through staged dispatch.
@@ -15,6 +18,7 @@ class WorkerRun {
   // Synchronize snapshots with publication before entity failure is visible.
   struct Ticket {
     Classifier language_raise_;
+    const std::string source_name = runtime_io::g_source_name;
     std::mutex mutex_;
     bool refused_ = false;
     std::exception_ptr fault_;
@@ -44,19 +48,32 @@ class WorkerRun {
   // Install the sender's state for the callback and any nested sends.
   struct Activation {
     std::shared_ptr<Ticket> previous = current_;
+    std::string previous_source;
     // Reuse the same state even when the target predates this run.
-    explicit Activation(const std::shared_ptr<Ticket>& item) { current_ = item; }
+    explicit Activation(const std::shared_ptr<Ticket>& item) {
+      if (item) {
+        previous_source = item->source_name;
+        runtime_io::g_source_name.swap(previous_source);
+      }
+      current_ = item;
+    }
     // Release the worker's reference between messages.
-    ~Activation() { current_ = previous; }
+    ~Activation() {
+      if (current_) runtime_io::g_source_name.swap(previous_source);
+      current_ = previous;
+    }
   };
 
-  // Publish before entity failure becomes observable. Only recognized language
-  // raises are local failures. Unknown faults travel back to the submitting thread.
-  static void failed(std::exception_ptr error = nullptr) {
+  // Only callback raises have a supported entity-local failure path.
+  enum class Phase { Callback, Dispatch };
+
+  // Publish dispatch refusal before retirement. Always classify exceptions
+  // first so unknown faults reach the submitting thread unchanged.
+  static void failed(std::exception_ptr error = nullptr, Phase phase = Phase::Callback) {
     auto run = current_;
     if (!run) return;
     try {
-      if (error && run->language_raise_(error)) return;
+      if (error && run->language_raise_(error) && phase == Phase::Callback) return;
     } catch (...) {
       std::lock_guard lock(run->mutex_);
       if (!run->fault_) run->fault_ = std::current_exception();
