@@ -19,6 +19,7 @@
 #include "r25_quiescence.hpp"
 #include "ref.hpp"
 #include "worker_run.hpp"
+#include "worker_storage.hpp"
 
 namespace genia::value {
 
@@ -26,14 +27,6 @@ namespace genia::value {
 inline thread_local std::vector<std::function<void()>>* g_cell_staged_sends = nullptr;
 // Private evidence-fixture switch; ordinary evaluation leaves it disabled.
 inline thread_local bool g_r25_fixture_enabled = false;
-
-// Forward declaration for the worker release marker below.
-class Cell;
-// The cell whose worker is releasing retired work on this thread. Only that
-// worker thread reads or writes it; see Cell::run and ~Cell.
-inline thread_local const Cell* g_releasing_cell = nullptr;
-// Whether that release destroyed the cell, so its worker must return at once.
-inline thread_local bool g_releasing_cell_destroyed = false;
 
 // Move an action into the active worker transaction, returning true if staged.
 // With no transaction return false and leave execution to the caller. Allocation
@@ -47,10 +40,8 @@ inline bool stage_cell_send(std::function<void()> action) {
 
 // Shared-identity asynchronous cell owning one worker and a shared backing Ref.
 // Accepted updates run FIFO; absent/throwing replacements fail the current
-// generation without overwriting its last committed state. Destroying the cell
-// joins its worker, so callbacks must finish and ownership cycles must be avoided.
-// The one exception is the worker's own release of retired work: if that drops
-// the last reference, the destructor detaches the worker, which returns at once.
+// generation without overwriting its last committed state. Off-worker
+// release joins. Self-release leaves storage owned by the running thread.
 class Cell : public std::enable_shared_from_this<Cell> {
  public:
   // Admission state, not native-thread liveness: stopped/failed workers still wait.
@@ -67,31 +58,11 @@ class Cell : public std::enable_shared_from_this<Cell> {
   // Start a cell sharing the supplied non-null Ref without copying its identity.
   // An unset Ref blocks state reads and the worker until set. Construction may throw.
   static std::shared_ptr<Cell> create_with_state(std::shared_ptr<Ref> state) {
-    auto cell = std::shared_ptr<Cell>(new Cell(std::move(state)));
-    return cell;
+    return WorkerStorage<Cell>::start(std::move(state));
   }
 
-  // Request worker termination and join it; queued work need not be drained.
-  // An active callback is not interrupted, so destruction can block indefinitely.
-  // Destruction must otherwise occur off the owned worker to avoid self-join.
-  // The one exception is the worker's own release of retired work (see run()):
-  // a callback can own the last reference to this cell through a captured
-  // environment, so that release detaches the worker, which then returns at once.
-  ~Cell() {
-    {
-      // Protect termination state before waking the worker.
-      std::lock_guard lock(mutex_);
-      terminate_ = true;
-    }
-    condition_.notify_all();
-    if (g_releasing_cell == this) {
-      g_releasing_cell_destroyed = true;
-      worker_.detach();
-    } else if (worker_.joinable()) {
-      worker_.join();
-    }
-    R25Quiescence::complete(queue_.size());
-  }
+  // The thread has returned. Retire queued work skipped on termination.
+  ~Cell() { R25Quiescence::complete(queue_.size()); }
 
   // Enqueue one update in admission order, returning false if stopped or failed.
   // True means accepted, not completed; the worker owns the moved callback.
@@ -191,6 +162,7 @@ class Cell : public std::enable_shared_from_this<Cell> {
 
  private:
   friend struct CellQuiescenceProbe;
+  friend struct WorkerStorage<Cell>;
 
   // Return with the mutex held so a new commit cannot start between the
   // predicate and the observation. Send admission must never wait here:
@@ -209,10 +181,8 @@ class Cell : public std::enable_shared_from_this<Cell> {
     std::shared_ptr<WorkerRun::Ticket> ticket = WorkerRun::admit();
   };
 
-  // Own the non-null backing Ref and start the worker; use create_with_state
-  // so shared_from_this is established for later restart.
-  explicit Cell(std::shared_ptr<Ref> state)
-      : state_(std::move(state)), worker_([this] { run(); }) {}
+  // WorkerStorage starts the thread after the backing Ref is installed.
+  explicit Cell(std::shared_ptr<Ref> state) : state_(std::move(state)) {}
 
   // Consume FIFO work outside the cell lock, staging nested sends thread-locally.
   // Nullopt or callback exception fails only current-generation work, clears its
@@ -286,18 +256,8 @@ class Cell : public std::enable_shared_from_this<Cell> {
         R25Quiescence::complete();
         idle_.notify_all();
       }
-      // Release the retired callback, its staged sends and its replacement
-      // outside every lock. If that dropped the last reference to this cell,
-      // the destructor ran here and the worker must not touch the cell again.
-      g_releasing_cell = this;
-      g_releasing_cell_destroyed = false;
-      discarded.reset();
-      retired.reset();
-      work.update = nullptr;
-      staged.clear();
-      replacement.reset();
-      g_releasing_cell = nullptr;
-      if (g_releasing_cell_destroyed) return;
+      // Iteration locals release retired handles outside the locks. The
+      // worker still owns storage if this releases its last public handle.
     }
   }
 
