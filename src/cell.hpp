@@ -112,43 +112,44 @@ class Cell : public std::enable_shared_from_this<Cell> {
   // Stopped cells remain readable; this does not await queued updates.
   std::optional<Value> get() const {
     // Serialize this admission/state operation with worker commits and restart.
-    std::lock_guard lock(mutex_);
+    auto lock = lock_published();
     if (status_ == Status::Failed) return std::nullopt;
     return state_->get();
   }
 
-  // Return the shared Ref identity, including after failure; no state read or wait.
+  // Direct Ref reads through cell_with_state bypass the Cell commit barrier
+  // and can race publication, as on the reference host.
   std::shared_ptr<Ref> backing_state() const { return state_; }
   // Snapshot synchronized admission state without waiting for pending updates.
   Status status() const {
     // Serialize this admission/state operation with worker commits and restart.
-    std::lock_guard lock(mutex_);
+    auto lock = lock_published();
     return status_;
   }
   // Copy cached "cell update failed" text; absent before failure or after restart.
   std::optional<std::string> error() const {
     // Serialize this admission/state operation with worker commits and restart.
-    std::lock_guard lock(mutex_);
+    auto lock = lock_published();
     return error_;
   }
 
-  // Change Ready to Stopped immediately, rejecting new work but retaining queued
+  // After any in-progress commit, stop admission but retain queued
   // work for execution. Failed/stopped calls are no-ops; this does not join the worker.
   void stop() {
     // Serialize this admission/state operation with worker commits and restart.
-    std::lock_guard lock(mutex_);
+    auto lock = lock_published();
     if (status_ == Status::Ready) status_ = Status::Stopped;
     condition_.notify_all();
   }
 
   // Install replacement state and reopen admission on the same shared cell.
   // Discard queued old work and invalidate callbacks checked after restart; their
-  // results cannot commit state or staged sends. Already-committed staged actions
-  // may still execute outside the lock. Clear cached failure.
+  // results cannot commit state or staged sends. An active Genia commit finishes
+  // before the generation changes. Clear cached failure.
   // The owned worker is reused; this is not a general supervision/retry policy.
   std::shared_ptr<Cell> restart(Value new_state) {
     // Serialize this admission/state operation with worker commits and restart.
-    std::lock_guard lock(mutex_);
+    auto lock = lock_published();
     ++generation_;
     completed_ += queue_.size();
     R25Quiescence::complete(queue_.size());
@@ -182,6 +183,17 @@ class Cell : public std::enable_shared_from_this<Cell> {
 
  private:
   friend struct CellQuiescenceProbe;
+
+  // Return with the mutex held so a new commit cannot start between the
+  // predicate and the observation. Send admission must never wait here:
+  // two dispatching cells can enqueue on each other or on themselves.
+  std::unique_lock<std::mutex> lock_published() const {
+    // Release the mutex while the worker dispatches outside the lock.
+    std::unique_lock lock(mutex_);
+    idle_.wait(lock, [this] { return !committing_; });
+    return lock;
+  }
+
   // Queue-owned update paired with its acceptance generation for stale rejection.
   struct Work {
     std::uint64_t generation;
@@ -240,6 +252,7 @@ class Cell : public std::enable_shared_from_this<Cell> {
           R25Quiescence::complete(1 + queue_.size());
           queue_.clear();
         } else {
+          committing_ = defer_state;
           if (!defer_state) state_->set(std::move(*replacement));
           commit_staged = true;
         }
@@ -256,6 +269,8 @@ class Cell : public std::enable_shared_from_this<Cell> {
         std::lock_guard lock(mutex_);
         if (defer_state && commit_staged && work.generation == generation_)
           state_->set(std::move(*replacement));
+        // Release readers on both publication and dispatch refusal.
+        committing_ = false;
         ++completed_;
         R25Quiescence::complete();
         idle_.notify_all();
@@ -283,6 +298,7 @@ class Cell : public std::enable_shared_from_this<Cell> {
   std::uint64_t generation_ = 0;
   std::size_t accepted_ = 0;
   std::size_t completed_ = 0;
+  bool committing_ = false;
   bool terminate_ = false;
   std::thread worker_;
 };
