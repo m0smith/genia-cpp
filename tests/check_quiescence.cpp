@@ -342,7 +342,10 @@ void reciprocal_dispatch() {
 }
 
 // The last handle joins this child. Its worker must be able to inspect
-// the retiring owner before returning, even during destruction.
+// the retiring owner before returning, even during destruction. Borrow the
+// parent only through inspect(): main owns it until await_all_idle returns.
+// Callback destruction can follow idle accounting and must not join the
+// parent worker from the child it is already joining.
 Value joined_child(std::function<void()> inspect) {
   auto child = Cell::create(number(0));
   std::promise<void> entered;
@@ -360,7 +363,7 @@ Value joined_child(std::function<void()> inspect) {
 // Drop the sole child handle from a cell's state or its discarded queue.
 void retire_cell(bool restart, bool queued) {
   auto parent = Cell::create(number(0));
-  auto child = joined_child([parent] { parent->status(); });
+  auto child = joined_child([parent = parent.get()] { parent->status(); });
   if (!queued) {
     parent->backing_state()->set(std::move(child));
     if (restart)
@@ -391,7 +394,7 @@ void retire_process() {
     return std::nullopt;
   });
   require(parent->send(number(0)));
-  require(parent->send(joined_child([parent] { parent->alive(); })));
+  require(parent->send(joined_child([parent = parent.get()] { parent->alive(); })));
   release.set_value();
   Process::await_all_idle();
   check(parent->failed());
