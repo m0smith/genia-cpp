@@ -1,4 +1,6 @@
 // Native scheduling tests for private R25 causal accounting, not new semantics.
+#include <barrier>
+#include <chrono>
 #include <future>
 #include <iostream>
 #include <source_location>
@@ -249,9 +251,104 @@ void destruction_retires_queue() {
   check(genia::value::CellQuiescenceProbe::globally_settled());
 }
 
+// Hold a real ticketed dispatch open after the target accepted a send.
+// The target announces its read before the main thread checks for early completion.
+void staged_reader(bool fail) {
+  using namespace std::chrono_literals;
+  // Simulate a Genia run, classifying the injected dispatch exception as a raise.
+  genia::value::WorkerRun run([](std::exception_ptr) { return true; });
+  auto parent = Cell::create(number(0));
+  auto child = Cell::create(number(100));
+  std::promise<void> started, release;
+  std::promise<Value> observed;
+  auto result = observed.get_future();
+  auto gate = release.get_future().share();
+  require(parent->send([&](const Value&) {
+    stage_cell_send([&] {
+      child->send([&](const Value&) {
+        started.set_value();
+        auto seen = parent->get().value();
+        observed.set_value(seen);
+        return seen;
+      });
+    });
+    stage_cell_send([&, gate] {
+      gate.wait();
+      if (fail) throw std::runtime_error("dispatch");
+    });
+    return number(5);
+  }));
+  started.get_future().wait();
+  check(result.wait_for(25ms) == std::future_status::timeout);
+  release.set_value();
+  Cell::await_all_idle();
+  check(result.get().integer.to_decimal_string() == (fail ? "0" : "5"));
+  check(run.supported() == !fail);
+}
+
+// Stop and restart serialize with publication, including the generation change.
+void staged_control(bool restart) {
+  using namespace std::chrono_literals;
+  // Use the deferred publication path used by Genia submissions.
+  genia::value::WorkerRun run([](std::exception_ptr) { return true; });
+  auto cell = Cell::create(number(0));
+  std::promise<void> entered, release, started;
+  auto gate = release.get_future().share();
+  require(cell->send([&](const Value&) {
+    stage_cell_send([&, gate] {
+      entered.set_value();
+      gate.wait();
+    });
+    return number(5);
+  }));
+  entered.get_future().wait();
+  auto control = std::async(std::launch::async, [&] {
+    started.set_value();
+    if (restart)
+      cell->restart(number(9));
+    else
+      cell->stop();
+  });
+  started.get_future().wait();
+  check(control.wait_for(25ms) == std::future_status::timeout);
+  release.set_value();
+  control.get();
+  cell->await_idle();
+  check(cell->get()->integer.to_decimal_string() == (restart ? "9" : "5"));
+  check(cell->status() == (restart ? Cell::Status::Ready : Cell::Status::Stopped));
+  check(!cell->error());
+}
+
+// Both cells reach dispatch together and enqueue on each other without lock inversion.
+void reciprocal_dispatch() {
+  // Track both roots and all staged child admissions.
+  genia::value::WorkerRun run([](std::exception_ptr) { return true; });
+  auto a = Cell::create(number(0));
+  auto b = Cell::create(number(0));
+  std::barrier ready(2);
+  for (auto parent : {a, b}) {
+    auto target = parent == a ? b : a;
+    require(parent->send([&, target](const Value&) {
+      stage_cell_send([&, target] {
+        ready.arrive_and_wait();
+        target->send([](const Value&) { return number(8); });
+      });
+      return number(5);
+    }));
+  }
+  Cell::await_all_idle();
+  check(a->get()->integer.to_decimal_string() == "8");
+  check(b->get()->integer.to_decimal_string() == "8");
+}
+
 // Exercise the adversarial schedules; CTest supplies the hang guard, not semantics.
 int main() {
   try {
+    staged_reader(false);
+    staged_reader(true);
+    staged_control(false);
+    staged_control(true);
+    reciprocal_dispatch();
     paused_process_dispatch();
     alternating_targets();
     stale_restart_and_stop();
@@ -263,7 +360,7 @@ int main() {
     std::cerr << error.what() << "\n";
     return 1;
   }
-  std::cout << "7 quiescence schedules, " << assertions << " assertions, " << failures
+  std::cout << "12 quiescence schedules, " << assertions << " assertions, " << failures
             << " failures\n";
   return failures == 0 ? 0 : 1;
 }
