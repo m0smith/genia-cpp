@@ -49,6 +49,7 @@
 #include "flow.hpp"
 #include "genia2026_known_globals.hpp"
 #include "global_env.hpp"
+#include "host_bindings.hpp"
 #include "lifecycle.hpp"
 #include "lowering.hpp"
 #include "native_functions.hpp"
@@ -406,26 +407,25 @@ template <typename HeaderPredicate, typename ParamPredicate, typename ArmPredica
 // Determine admission for the selected fixed stratum, without matching
 // arguments, evaluating guards, or executing any of its clauses. The three
 // predicates choose what counts as handling: headers, a lambda's parameter
-// patterns, and case-arm patterns. Absence admission and Some admission differ
-// only in those pattern rules and in whether an anonymous lambda's delegation
-// consults the closure environment (`lambda_consults_environment`; named and open
-// definitions always do).
+// patterns, and case-arm patterns. checking_none selects native absence
+// admission and lets anonymous lambdas consult their environment. Named
+// and open definitions consult their environment for both none and some.
 inline bool closure_handles_with(const value::Closure& closure, size_t arity,
                                  HeaderPredicate header_handles, ParamPredicate param_handles,
-                                 ArmPredicate arm_handles, bool lambda_consults_environment) {
+                                 ArmPredicate arm_handles, bool checking_none) {
   if (!closure.native_name.empty()) {
-    if (lifecycle::native_arity(closure.native_name) == arity && arity != 0)
-      return direct_native_handles_none(closure.native_name);
+    if (auto host = host_bindings::lookup(closure.native_name); host && host->owns(arity))
+      return checking_none ? host->handles_none : direct_native_handles_some(closure.native_name);
     for (const auto& overload : closure.additional_arities()) {
       if (overload->fixed_arity() == arity)
         return closure_handles_with(*overload, arity, header_handles, param_handles, arm_handles,
-                                    lambda_consults_environment);
+                                    checking_none);
     }
     return direct_native_handles_none(closure.native_name);
   }
   if (!closure.is_open && public_handles_none(closure.name)) return true;
   auto record_handles = [&](const value::Closure& record) {
-    const bool consult_environment = lambda_consults_environment || record.is_named_definition;
+    const bool consult_environment = checking_none || record.is_named_definition;
     if (record.header_pattern && header_handles(*record.header_pattern)) return true;
     if (!record.is_named_definition) {
       for (const auto& pat : record.params) {
@@ -567,6 +567,8 @@ inline std::optional<value::Value> propagated_none(const std::vector<value::Valu
       if (callee->kind == value::Kind::Closure &&
           !closure_handles_none(*callee->closure, args.size()))
         return arg;
+    } else if (auto host = host_bindings::lookup(native_name); host && host->owns(args.size())) {
+      if (!host->handles_none) return arg;
     } else if (has_native_call(native_name) && !direct_native_handles_none(native_name)) {
       return arg;
     }
@@ -1341,6 +1343,12 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       if (callee && callee->kind == value::Kind::Map && args.size() == 1 &&
           args[0].kind == value::Kind::String)
         return invoke_prerequisite_callback(*callee, args);
+      // Lexical bindings take priority over name-specific native fast paths.
+      if (callee && host_bindings::lookup(node.name)) {
+        if (callee->kind != value::Kind::Closure) return std::nullopt;
+        if (callee->closure->native_name != node.name)
+          return invoke_closure(*callee->closure, args);
+      }
       if (node.name == "apply_raw" && args.size() == 2) {
         // `apply_raw(proc, args)` invokes `proc` with `args` directly
         // (genia-2026's src/genia/builtins.py `apply_raw_fn`); it is
@@ -1449,7 +1457,6 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       }
       if (!callee && is_map_projection(node.name, args.size()))
         return call_map_projection(node.name, args, env->root_scope());
-      if (callee && lifecycle::native_arity(node.name)) return std::nullopt;
       return call_native(node.name, args);
     }
     case core_ir::Kind::Lambda: {
@@ -1478,10 +1485,19 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
     case core_ir::Kind::PatternFuncDef:
     case core_ir::Kind::OpenFuncDef:
     case core_ir::Kind::FuncDef: {
-      const auto lifecycle_arity = lifecycle::native_arity(node.name);
-      if (lifecycle_arity && env->is_entry_scope() &&
-          (node.is_template || node.kind != core_ir::Kind::FuncDef))
-        return std::nullopt;
+      std::optional<host_bindings::Binding> host;
+      if (env->is_entry_scope()) {
+        // These two native arities postdate the CI pin. Do not run user
+        // replacements where revisions disagree. Other fixed arities agree.
+        const size_t future = node.name == "datastore_capabilities" ? 1
+                              : node.name == "datastore_peer"       ? 4
+                                                                    : 0;
+        if (future && (node.kind != core_ir::Kind::FuncDef || node.is_template ||
+                       node.header_param_names.size() == future))
+          return std::nullopt;
+        host = host_bindings::lookup(node.name);
+      }
+      if (host && !node.is_template && node.kind != core_ir::Kind::FuncDef) return std::nullopt;
       if (node.is_template) {
         if (node.params.size() != 1 || !node.left || env->lookup(node.name) ||
             !node.annotations.empty())
@@ -1543,6 +1559,24 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
       std::optional<value::Value> existing;
       auto state_lock = env->lock_state();
       existing = env->lookup(node.name);
+      if (host) {
+        // Assignment can replace even a plain host value with a group.
+        // Its declaration rights depend on the owner of that other binding.
+        if (existing && existing->kind == value::Kind::Closure &&
+            (existing->closure->is_named_definition || existing->closure->native_name != node.name))
+          return std::nullopt;
+        if (!host->group())
+          throw StatefulRuntimeError{"Cannot define function " + node.name + "/" +
+                                     std::to_string(closure->fixed_arity()) +
+                                     ": name already bound to non-function value"};
+        // Most runtime calls dispatch directly until a declaration requires
+        // a shared group. Do not restore a native displaced by assignment.
+        if (!existing) {
+          existing = value::Value::make_native_ref(node.name);
+          env->define(node.name, *existing);
+        }
+        if (existing->kind != value::Kind::Closure) return std::nullopt;
+      }
       std::unique_lock<std::recursive_mutex> group_lock;
       if (existing && existing->kind == value::Kind::Closure)
         group_lock = std::unique_lock(existing->closure->group_mutex);
@@ -1554,37 +1588,22 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
           env->unit_declared_natively(node.name, closure->fixed_arity()))
         throw StatefulRuntimeError{"Duplicate function definition: " + node.name + "/" +
                                    std::to_string(closure->fixed_arity())};
-      // Entry definitions extend a runtime group. Never let an unsupported
-      // native arity become callable through a user record at that arity.
-      if (env->is_entry_scope() && lifecycle_arity) {
-        if (existing &&
-            (existing->kind != value::Kind::Closure ||
-             (existing->closure->native_name != node.name &&
-              (!existing->closure->is_named_definition || existing->closure->name != node.name))))
-          return std::nullopt;
-        if (closure->fixed_arity() == lifecycle_arity &&
-            (!existing || existing->closure->native_name != node.name))
-          return std::nullopt;
-      }
       if (existing && existing->kind == value::Kind::Closure &&
-          (sheet::arity(existing->closure->native_name) != 0 ||
-           lifecycle::native_arity(existing->closure->native_name) != 0)) {
-        if (closure->is_open || pattern_header) return std::nullopt;
+          host_bindings::lookup(existing->closure->native_name)) {
+        // Keep shadowed clauses for duplicate detection. Extending a native
+        // group through an alias is outside the supported declaration subset.
+        if (!host) return std::nullopt;
         auto& group = *existing->closure;
+        if (node.docstring && group.docstring && node.docstring != group.docstring)
+          return std::nullopt;
         const auto arity = closure->fixed_arity();
-        if (lifecycle::native_arity(group.native_name)) {
-          // Keep shadowed records for duplicate detection. Metadata merging
-          // and extending a group through another binding are outside this slice.
-          if (node.docstring || group.native_name != node.name) return std::nullopt;
-        } else if (arity == sheet::arity(group.native_name)) {
-          return existing;
-        }
         for (const auto& overload : group.overloads) {
           if (overload->fixed_arity() == arity)
             throw StatefulRuntimeError{"Duplicate function definition: " + node.name + "/" +
                                        std::to_string(arity)};
         }
         group.overloads.push_back(closure);
+        if (node.docstring) group.docstring = node.docstring;
         return existing;
       }
       if (pattern_header && (existing ? existing->kind != value::Kind::Closure ||
@@ -1913,15 +1932,15 @@ inline std::optional<value::Value> invoke_closure(const value::Closure& closure,
     return std::nullopt;
   }
   if (!closure.native_name.empty()) {
-    if (auto arity = lifecycle::native_arity(closure.native_name)) {
-      if (args.size() == arity) return call_native(closure.native_name, args);
+    if (closure.native_name == "_config_view") return invoke_config_view(closure, args);
+    if (sheet::arity(closure.native_name) != 0)
+      return invoke_sheet_group(closure.native_name, closure, args);
+    if (auto host = host_bindings::lookup(closure.native_name); host && host->group()) {
+      if (host->owns(args.size())) return call_native_reference(closure.native_name, args);
       for (const auto& record : closure.additional_arities())
         if (record->fixed_arity() == args.size()) return invoke_closure(*record, args);
       return std::nullopt;
     }
-    if (closure.native_name == "_config_view") return invoke_config_view(closure, args);
-    if (sheet::arity(closure.native_name) != 0)
-      return invoke_sheet_group(closure.native_name, closure, args);
     if (is_map_projection(closure.native_name, args.size())) {
       const auto root = closure.native_root.lock();
       if (!root) throw value::UnsupportedError{};
@@ -2090,7 +2109,7 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
           }
           if (!callee && is_map_projection(stage.name, args.size()))
             return call_map_projection(stage.name, args, env->root_scope());
-          if (callee && lifecycle::native_arity(stage.name)) return std::nullopt;
+          if (callee && host_bindings::lookup(stage.name)) return std::nullopt;
           return call_native(stage.name, args);
         });
   }

@@ -4,6 +4,12 @@ Status: **PASS**, for E25-2 only. This branch is stacked on C++ Ref PR #21
 and authority PR `m0smith/genia-2026#1007`; it is not an R25 completion
 verdict.
 
+> **2026-12-20 update (70ae5e9).** The lifetime description below records
+> the earlier implementation. Both Cell and Process workers now retain
+> storage through thread exit. Last-handle release on the worker detaches
+> safely at any point, while off-worker release joins. Workers also catch
+> staged dispatch exceptions. See [current R25 behavior](r25-quiescence.md).
+
 ## Declared boundary
 
 - `refs`: `supported`

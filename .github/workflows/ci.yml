@@ -121,6 +121,10 @@ jobs:
         working-directory: genia-2026
         run: python -m uv sync --dev --python "$UV_PYTHON"
 
+      - name: Verify installed host bindings
+        working-directory: genia-2026
+        run: python -m uv run --python "$UV_PYTHON" python ../genia-cpp/tools/check_host_bindings.py
+
       - name: Run pinned shared conformance
         working-directory: genia-2026
         run: >-
