@@ -119,8 +119,11 @@ inline std::optional<RunResult> try_run(const std::string& source, bool enable_r
   if (!ir_program.has_value()) {
     return std::nullopt;
   }
+  // Keep this evaluation isolated through the last staged dispatch.
+  value::WorkerRun workers(evaluator::worker_language_raise);
   // Any error after some `print` output still carries that output on stdout.
-  auto error_result = [&map_error](const std::string& message) -> std::optional<RunResult> {
+  auto error_result = [&map_error,
+                       &workers](const std::string& message) -> std::optional<RunResult> {
     std::string reported = message;
     if (map_error) {
       auto mapped = map_error(message);
@@ -128,14 +131,12 @@ inline std::optional<RunResult> try_run(const std::string& source, bool enable_r
       reported = std::move(*mapped);
     }
     RunResult run_result;
-    run_result.stdout_text = runtime_io::g_stdout_text;
+    run_result.stdout_text = workers.finish_output();
     run_result.stderr_text = "Error: " + reported + "\n";
     run_result.exit_code = 1;
     return run_result;
   };
   auto env = evaluator::new_session_environment();
-  // Keep this evaluation isolated through the last staged dispatch.
-  value::WorkerRun workers(evaluator::worker_language_raise);
   std::optional<value::Value> result;
   try {
     result = evaluator::eval_in_environment(*ir_program, env);
@@ -178,7 +179,7 @@ inline std::optional<RunResult> try_run(const std::string& source, bool enable_r
     return std::nullopt;
   }
   RunResult run_result;
-  run_result.stdout_text = runtime_io::g_stdout_text;
+  run_result.stdout_text = workers.finish_output();
   run_result.exit_code = 0;
   if (result->kind == value::Kind::Nil ||
       (result->kind == value::Kind::Outcome && result->outcome_is_none && result->outcome_reason &&
@@ -221,7 +222,7 @@ inline std::optional<RunResult> try_repl(const std::string& input) {
       if (!workers.supported() || !result.has_value()) return std::nullopt;
       auto rendered = render::display(*result);
       if (!rendered.has_value()) return std::nullopt;
-      output.stdout_text += *rendered + "\n";
+      value::WorkerRun::write_line(*rendered);
     } catch (const value::FlowError&) {
       workers.supported();
       return std::nullopt;
@@ -235,6 +236,7 @@ inline std::optional<RunResult> try_repl(const std::string& input) {
     if (!workers.supported()) return std::nullopt;
   }
   if (!workers.supported()) return std::nullopt;
+  output.stdout_text = workers.finish_output();
   return output;
 }
 
