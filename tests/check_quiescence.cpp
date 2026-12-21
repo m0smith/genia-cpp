@@ -438,6 +438,30 @@ void self_release(bool process, const std::string& mode) {
   if (owner->is_set()) check(owner->get().integer.to_decimal_string() == "7");
 }
 
+// The replacement drops the last cell handle. Its worker reads the same ref
+// only once destruction has started, forcing the join to overlap that read.
+void retire_ref(bool update) {
+  genia::value::Ref owner;
+  auto cell = Cell::create(number(0));
+  owner.set(Value::make_cell(cell));
+  std::promise<void> started;
+  bool observed = false;
+  require(cell->send([&, weak = std::weak_ptr<Cell>(cell)](const Value&) {
+    started.set_value();
+    while (!weak.expired()) std::this_thread::yield();
+    observed = owner.get().boolean;
+    return number(1);
+  }));
+  started.get_future().wait();
+  cell.reset();
+  if (update)
+    owner.update([](const Value&) { return Value::make_boolean(true); });
+  else
+    owner.set(Value::make_boolean(true));
+  // The off-worker join synchronizes the callback's write.
+  check(observed);
+}
+
 // Exercise the adversarial schedules; CTest supplies the hang guard, not semantics.
 int main(int argc, char** argv) {
   try {
@@ -447,7 +471,9 @@ int main(int argc, char** argv) {
     }
     if (argc == 2) {
       const std::string mode = argv[1];
-      if (mode == "process")
+      if (mode == "ref-set" || mode == "ref-update") {
+        for (int i = 0; i < 10; ++i) retire_ref(mode == "ref-update");
+      } else if (mode == "process")
         retire_process();
       else
         retire_cell(mode.starts_with("restart"), mode.ends_with("queue"));
