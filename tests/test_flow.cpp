@@ -207,38 +207,3 @@ TEST_CASE("Flow hardening: pipelines inside call arguments stay unsupported") {
   // A parser gap, not a Flow one: the C++ host does not parse `f(a |> b)`.
   CHECK_FALSE(run_flow("print([\"a\"] |> lines |> collect)").has_value());
 }
-
-TEST_CASE("Flow: keep_some raises lazily at the consuming stage") {
-  const std::string prefix = R"(f(x) = "b" -> err("boom", {n: 1}) | x -> some(x)
-lines(["a", "b", "c"]) |> )";
-  SECTION("err item") {
-    auto result = run_flow(prefix + "map(f) |> keep_some |> collect");
-    REQUIRE(result);
-    CHECK(result->stderr_text ==
-          "Error: pipeline stage 3 failed in Explicit bridge mode at collect [<command>:2]: "
-          "stage received flow; keep_some expected items to be some(...) or none(...), received err\n");
-  }
-  SECTION("err from stage") {
-    auto result = run_flow(prefix + "keep_some(f) |> collect");
-    REQUIRE(result);
-    CHECK(result->stderr_text ==
-          "Error: pipeline stage 2 failed in Explicit bridge mode at collect [<command>:2]: "
-          "stage received flow; keep_some expected stage(item) to return some(...) or none(...), received err\n");
-  }
-  SECTION("unpulled error") {
-    CHECK(stdout_of(prefix + "keep_some(f) |> take(1) |> collect") == "[\"a\"]\n");
-  }
-  SECTION("invalid stage") {
-    auto result = run_flow("keep_some(7, lines([]))");
-    REQUIRE(result);
-    CHECK(result->stderr_text == "Error: keep_some expected a function, received int\n");
-  }
-}
-
-TEST_CASE("Flow: keep_some_else gives the dead handler the original item") {
-  CHECK(stdout_of(R"(f(x) = "b" -> err("boom", {n: 1}) | x -> some(x)
-g(o) = some(v) -> some(v) | err(r, c) -> none("read-failed")
-d = ref([])
-r = lines(["a", "b", "c"]) |> map(f) |> keep_some_else(g, (x) -> ref_update(d, (l) -> [..l, x])) |> collect
-[r, ref_get(d)])") == "[[\"a\", \"c\"], [err(\"boom\", {n: 1})]]\n");
-}

@@ -403,24 +403,33 @@ inline Value scan(const Value& step, const Value& initial, const Value& source,
   });
 }
 
-// Lazily consume a valid Flow, skipping none and unwrapping some in source order.
-// Raw values or err Outcomes throw UnsupportedError in this bounded helper. A pull
-// may scan arbitrarily many skipped items; upstream captures remain owned by it.
-inline Value keep_some(const Value& source) {
-  auto upstream = source.flow;
-  return make_flow([upstream]() -> Pull {
-    return lazy([upstream]() -> Pull {
-      Pull items = upstream->consume();
-      return [items]() -> std::optional<Value> {
-        while (true) {
-          auto item = items();
-          if (!item.has_value()) return std::nullopt;
-          if (item->kind != value::Kind::Outcome || item->outcome_is_err) {
-            throw value::UnsupportedError{};
+// Validate callbacks before the source. The pull owns its callbacks and upstream,
+// so invalid items raise at consumption and a dead handler sees the original item.
+inline Value keep_some(const std::string& name, const std::vector<Value>& args,
+                       const Invoke& invoke) {
+  for (size_t i = 0; i + 1 < args.size(); ++i) {
+    if (args[i].kind != value::Kind::Closure)
+      throw value::FlowError{name + " expected a function, received " + runtime_type_name(args[i])};
+  }
+  if (args.back().kind != value::Kind::Flow)
+    throw value::FlowError{name + " expected a flow, received " + runtime_type_name(args.back())};
+
+  return make_flow([name, args, invoke]() -> Pull {
+    return lazy([name, args, invoke]() -> Pull {
+      Pull items = args.back().flow->consume();
+      return [items, name, args, invoke]() -> std::optional<Value> {
+        while (auto item = items()) {
+          const bool staged = args.size() > 1;
+          auto result = staged ? apply(invoke, args[0], {*item}) : *item;
+          if (result.kind != value::Kind::Outcome || result.outcome_is_err) {
+            throw value::FlowError{name + (staged ? " expected stage(item) to return "
+                                                  : " expected items to be ") +
+                                   "some(...) or none(...), received " + runtime_type_name(result)};
           }
-          if (item->outcome_is_none) continue;
-          return *item->outcome_value;
+          if (!result.outcome_is_none) return *result.outcome_value;
+          if (args.size() == 3) apply(invoke, args[1], {*item});
         }
+        return std::nullopt;
       };
     });
   });
@@ -567,11 +576,8 @@ inline bool dispatch(const std::string& name, const std::vector<Value>& args, co
     out = scan(args[0], args[1], args[2], invoke);
     return true;
   }
-  if (name == "keep_some" && n == 1) {
-    if (!last_is_flow) {
-      throw value::FlowError{"keep_some expected a flow, received " + runtime_type_name(args[0])};
-    }
-    out = keep_some(args[0]);
+  if ((name == "keep_some" && (n == 1 || n == 2)) || (name == "keep_some_else" && n == 3)) {
+    out = keep_some(name, args, invoke);
     return true;
   }
   if (name == "each" && n == 2) {
