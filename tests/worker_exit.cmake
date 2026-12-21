@@ -47,3 +47,29 @@ check_wait(print-process [[r = ref()\nq = spawn((m) -> { print(m)\n ref_set(r, 1
 check_wait(print-cell [[r = ref()\nc = cell(5)\ncell_send(c, (n) -> { print(n)\n ref_set(r, 1) })\nref_get(r)]] [["stdout":"5\\n1\\n"]])
 check_wait(print-order [[r = ref()\nq = spawn((m) -> { print(m)\n ref_set(r, 1) })\nprint(4)\nsend(q, 5)\nx = ref_get(r)\nprint(6)\nx]] [["stdout":"4\\n5\\n6\\n1\\n"]])
 check_wait(print-error [[r = ref()\nc = cell(5)\ncell_send(c, (n) -> { print(n)\n ref_set(r, 1) })\nx = ref_get(r)\nx / 0]] [["stdout":"5\\n"]])
+
+# Force the receiver state before admission and wait for staged dispatch
+# before observing the sender. Refuse until sender error text is portable.
+function(check_rejection name setup send observe)
+  set(request "${CMAKE_CURRENT_BINARY_DIR}/worker-${name}.json")
+  set(source "a = cell(0)\\n${setup}\\n_r25_await_idle()\\n${send}\\n_r25_await_idle()\\n${observe}")
+  file(WRITE "${request}" "{\"protocol_version\":\"1\",\"case_id\":\"${name}\",\"operation\":\"eval\",\"input\":{\"fixtures\":[\"r25_concurrency\"],\"source\":\"${source}\"}}")
+  execute_process(COMMAND "${adapter}" INPUT_FILE "${request}" TIMEOUT 2
+                  RESULT_VARIABLE status OUTPUT_VARIABLE response)
+  if(NOT status STREQUAL "0" OR NOT response MATCHES [["status":"unsupported"]])
+    message(SEND_ERROR "${name} returned ${status}: ${response}")
+  endif()
+endfunction()
+
+foreach(state failed stopped)
+  if(state STREQUAL "failed")
+    set(setup "cell_send(a, (n) -> 1 / 0)")
+  else()
+    set(setup "cell_stop(a)")
+  endif()
+  check_rejection(cell-to-${state} "${setup}"
+    [[c = cell(0)\ncell_send(c, (n) -> { cell_send(a, (k) -> k)\n 5 })]] "cell_status(c)")
+  check_rejection(process-to-${state} "${setup}"
+    [[p = spawn((m) -> cell_send(a, (k) -> k))\nsend(p, 1)]] "process_alive?(p)")
+  check_rejection(main-to-${state} "${setup}" "cell_send(a, (k) -> k)" "7")
+endforeach()
