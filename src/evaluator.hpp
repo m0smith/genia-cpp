@@ -1394,9 +1394,12 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         auto target = args[0].cell;
         auto closure = args[1].closure;
         auto accept = [target, closure] {
-          target->send([closure](const value::Value& current) {
+          // Admission can fail at dispatch, even for a send staged while ready.
+          // Refuse instead of exposing the host-specific failure text (#85).
+          const bool accepted = target->send([closure](const value::Value& current) {
             return invoke_closure(*closure, {current});
           });
+          if (!accepted) throw value::UnsupportedError{};
         };
         if (!value::stage_cell_send(accept)) accept();
         return value::Value::make_outcome_none(value::Value::make_string("nil"));
