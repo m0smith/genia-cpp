@@ -1,11 +1,4 @@
-// Per-run process I/O state for the R27 E27-1 Flow phase 1 slice: the
-// captured stdout text written by `print`, and the stdin source that
-// `stdin |> lines` adapts into a Flow.
-//
-// Both are host-local plumbing, not Genia semantics. What is observable
-// (and pinned by shared `spec/flow/*` evidence) is only the resulting
-// stdout/stderr/exit_code, so the evaluator appends `print` output here
-// and the engine prepends it to the final-value display.
+// Per-thread input and source metadata. WorkerRun owns output shared by a run.
 #pragma once
 
 #include <memory>
@@ -23,8 +16,6 @@ struct StdinState {
   size_t position = 0;
 };
 
-// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
-inline thread_local std::string g_stdout_text;
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
 inline thread_local std::shared_ptr<StdinState> g_stdin;
 // Script arguments visible to `argv()`. Unset (std::nullopt) outside modes whose
@@ -59,33 +50,34 @@ inline std::optional<std::shared_ptr<StdinState>> make_stdin(const std::string& 
   return state;
 }
 
-// Installs a fresh stdout buffer and stdin state for one run and restores
+// Installs input and source metadata for one run and restores
 // the previous ones afterwards (the evaluator may be entered re-entrantly by
 // unit tests).
 struct RunGuard {
-  std::string previous_stdout;
   std::shared_ptr<StdinState> previous_stdin;
   std::string previous_source_name;
   std::optional<std::vector<std::string>> previous_argv;
+  // Preserve input ownership and the source location for nested evaluations.
+  // Move the caller-provided arguments into this thread until guard destruction.
   RunGuard(std::shared_ptr<StdinState> stdin_state, std::string source_name,
            std::optional<std::vector<std::string>> argv = std::nullopt)
-      : previous_stdout(std::move(g_stdout_text)),
-        previous_stdin(std::move(g_stdin)),
+      : previous_stdin(std::move(g_stdin)),
         previous_source_name(std::move(g_source_name)),
         previous_argv(std::move(g_argv)) {
     g_argv = std::move(argv);
-    g_stdout_text.clear();
     g_stdin = std::move(stdin_state);
     g_source_name = std::move(source_name);
   }
+  // Restore the enclosing evaluation, including on exceptional exit.
   ~RunGuard() {
-    g_stdout_text = std::move(previous_stdout);
     g_stdin = std::move(previous_stdin);
     g_source_name = std::move(previous_source_name);
     g_argv = std::move(previous_argv);
   }
+  // A single guard owns restoration of this evaluation context.
   RunGuard(const RunGuard&) = delete;
   RunGuard& operator=(const RunGuard&) = delete;
+  // Guard lifetime must remain tied to the installing stack frame.
   RunGuard(RunGuard&&) = delete;
   RunGuard& operator=(RunGuard&&) = delete;
 };

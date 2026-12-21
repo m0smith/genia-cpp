@@ -40,8 +40,8 @@ inline bool stage_cell_send(std::function<void()> action) {
 
 // Shared-identity asynchronous cell owning one worker and a shared backing Ref.
 // Accepted updates run FIFO; absent/throwing replacements fail the current
-// generation without overwriting its last committed state. Off-worker
-// release joins. Self-release leaves storage owned by the running thread.
+// generation without overwriting its last committed state. Last release
+// drains accepted work using independently owned worker storage.
 class Cell : public std::enable_shared_from_this<Cell> {
  public:
   // Admission state, not native-thread liveness: stopped/failed workers still wait.
@@ -60,9 +60,6 @@ class Cell : public std::enable_shared_from_this<Cell> {
   static std::shared_ptr<Cell> create_with_state(std::shared_ptr<Ref> state) {
     return WorkerStorage<Cell>::start(std::move(state));
   }
-
-  // The thread has returned. Retire queued work skipped on termination.
-  ~Cell() { R25Quiescence::complete(queue_.size()); }
 
   // Enqueue one update in admission order, returning false if stopped or failed.
   // True means accepted, not completed; the worker owns the moved callback.
@@ -197,7 +194,7 @@ class Cell : public std::enable_shared_from_this<Cell> {
         // Release the cell mutex while waiting for work or termination.
         std::unique_lock lock(mutex_);
         condition_.wait(lock, [this] { return terminate_ || !queue_.empty(); });
-        if (terminate_) return;
+        if (terminate_ && queue_.empty()) return;
         work = std::move(queue_.front());
         queue_.pop_front();
       }

@@ -434,7 +434,7 @@ inline std::optional<Value> call_flow_support(const std::string& name,
       if (decided) rendered = render::display(args[0]);
     }
     if (!rendered.has_value()) return std::nullopt;
-    runtime_io::g_stdout_text += *rendered + "\n";
+    value::WorkerRun::write_line(*rendered);
     return args[0];
   }
   return std::nullopt;
