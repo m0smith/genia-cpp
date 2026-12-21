@@ -422,9 +422,9 @@ inline Value keep_some(const std::string& name, const std::vector<Value>& args,
           const bool staged = args.size() > 1;
           auto result = staged ? apply(invoke, args[0], {*item}) : *item;
           if (result.kind != value::Kind::Outcome || result.outcome_is_err) {
-            throw value::FlowError{name + (staged ? " expected stage(item) to return "
-                                                  : " expected items to be ") +
-                                   "some(...) or none(...), received " + runtime_type_name(result)};
+            throw value::FlowError{
+                name + (staged ? " expected stage(item) to return " : " expected items to be ") +
+                "some(...) or none(...), received " + runtime_type_name(result)};
           }
           if (!result.outcome_is_none) return *result.outcome_value;
           if (args.size() == 3) apply(invoke, args[1], {*item});
