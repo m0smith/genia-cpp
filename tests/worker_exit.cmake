@@ -34,3 +34,10 @@ check_wait(refused-cell [[r = ref()\nc = cell(0)\ncell_send(c, (n) -> { cons(1, 
 check_wait(supported-process [[r = ref()\nq = spawn((m) -> ref_set(r, 5))\nsend(q, 1)\nref_get(r)]] [["stdout":"5\\n"]])
 check_wait(supported-cell [[r = ref()\nc = cell(0)\ncell_send(c, (n) -> ref_set(r, 5))\nref_get(r)]] [["stdout":"5\\n"]])
 check_wait(unset [[ref_get(ref())]] blocked)
+
+# The updater must wait for initialization unless this run refuses the setter.
+check_wait(update-refused-process [[r = ref()\nq = spawn((m) -> { cons(1, 2)\n ref_set(r, 5) })\nsend(q, 1)\nref_update(r, (x) -> x + 1)]] [["status":"unsupported"]])
+check_wait(update-refused-cell [[r = ref()\nc = cell(0)\ncell_send(c, (n) -> { cons(1, 2)\n ref_set(r, 5) })\nref_update(r, (x) -> x + 1)]] [["status":"unsupported"]])
+check_wait(update-supported-process [[r = ref()\nq = spawn((m) -> ref_set(r, 5))\nsend(q, 1)\nref_update(r, (x) -> x + 1)]] [["stdout":"6\\n"]])
+check_wait(update-supported-cell [[r = ref()\nc = cell(0)\ncell_send(c, (n) -> ref_set(r, 5))\nref_update(r, (x) -> x + 1)]] [["stdout":"6\\n"]])
+check_wait(update-unset [[ref_update(ref(), (x) -> x + 1)]] blocked)
