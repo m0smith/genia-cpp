@@ -19,9 +19,9 @@
 
 namespace genia::value {
 
-// Own a handler, queued Values and a worker until the last shared handle dies.
+// Own the handler and queued Values until the worker finishes.
 // Handler failure permanently closes admission and discards queued messages.
-// Off-worker release joins. Self-release leaves storage owned by the worker.
+// The worker retains storage while draining accepted messages after last release.
 class Process : public std::enable_shared_from_this<Process> {
  public:
   // A present result means handled (its Value is ignored); nullopt or exception
@@ -33,9 +33,6 @@ class Process : public std::enable_shared_from_this<Process> {
   static std::shared_ptr<Process> create(Handler handler) {
     return WorkerStorage<Process>::start(std::move(handler));
   }
-
-  // The thread has returned. Retire queued messages skipped on termination.
-  ~Process() { R25Quiescence::complete(messages_.size()); }
 
   // Move a message into FIFO admission order, or return false after failure.
   // True means queued, not handled; there is no capacity/backpressure bound.
@@ -109,7 +106,7 @@ class Process : public std::enable_shared_from_this<Process> {
         // Release the mutex while waiting, then own dequeue/termination checks.
         std::unique_lock lock(mutex_);
         condition_.wait(lock, [this] { return terminate_ || !messages_.empty(); });
-        if (terminate_) return;
+        if (terminate_ && messages_.empty()) return;
         message = std::move(messages_.front());
         messages_.pop_front();
       }

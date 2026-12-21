@@ -217,3 +217,8 @@ foreach(mode ref-set ref-update commit-order staged-order restart-order)
   add_test(NAME genia-retire-${mode} COMMAND genia-quiescence-check ${mode})
   set_tests_properties(genia-retire-${mode} PROPERTIES TIMEOUT 5)
 endforeach()
+
+# Exercise last-handle release in isolated adapter processes.
+add_test(NAME genia-queued-exit COMMAND ${CMAKE_COMMAND}
+         -Dadapter=$<TARGET_FILE:genia-adapter> -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/queued_exit.cmake)
+set_tests_properties(genia-queued-exit PROPERTIES TIMEOUT 40)

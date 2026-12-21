@@ -228,7 +228,7 @@ void paused_cell_dispatch() {
   check(target->get()->integer.to_decimal_string() == "15");
 }
 
-// R25 destruction retires queued work after joining the active worker.
+// Last release must drain the queued update after the active worker resumes.
 void destruction_retires_queue() {
   std::promise<void> entered, release;
   auto gate = release.get_future().share();
@@ -251,7 +251,7 @@ void destruction_retires_queue() {
   release.set_value();
   destroyer.join();
   Cell::await_all_idle();
-  check_false(queued_ran);
+  check(queued_ran);
   check(genia::value::CellQuiescenceProbe::globally_settled());
 }
 
