@@ -21,6 +21,8 @@ class WorkerRun {
     Classifier language_raise_;
     const std::string source_name = runtime_io::g_source_name;
     std::mutex mutex_;
+    std::string stdout_text;
+    bool closed = false;
     std::stop_source cancellation_;
     std::exception_ptr fault_;
     // Install the classifier before the first admission.
@@ -38,7 +40,28 @@ class WorkerRun {
     current_ = state_;
   }
   // Restore the enclosing context without joining workers.
-  ~WorkerRun() { current_ = previous_; }
+  ~WorkerRun() {
+    current_ = previous_;
+    // Even refused runs can leave an endless worker behind.
+    std::lock_guard lock(state_->mutex_);
+    state_->closed = true;
+  }
+
+  // Append one complete line in execution order, before any later ref handoff.
+  // A late worker cannot append to a finished run or the next run on its thread.
+  static void write_line(const std::string& text) {
+    if (!current_) return;
+    std::lock_guard lock(current_->mutex_);
+    if (!current_->closed) current_->stdout_text += text + "\n";
+  }
+
+  // Close capture without waiting for workers. Unobserved background prints
+  // racing this boundary may be omitted, never reordered after auto-display.
+  std::string finish_output() {
+    std::lock_guard lock(state_->mutex_);
+    state_->closed = true;
+    return std::move(state_->stdout_text);
+  }
 
   // Nested evaluations participate in their existing root boundary.
   static bool active() { return current_ != nullptr; }
