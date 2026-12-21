@@ -65,7 +65,10 @@ class Ref {
     std::unique_lock lock(mutex_);
     // Cell publications announced before taking their cell mutex must finish
     // before a callback can hold this lock and inspect one of those cells.
-    condition_.wait(lock, [this] { return value_.has_value() && publications_ == 0; });
+    // As in get(), refusal interrupts a blocked wait without changing the ref.
+    if (!condition_.wait(lock, WorkerRun::wait_token(),
+                         [this] { return value_.has_value() && publications_ == 0; }))
+      throw UnsupportedError{};
     Value replacement = updater(*value_);
     // Copy before displacing storage. A failed copy leaves the old value intact.
     Value stored = replacement;
