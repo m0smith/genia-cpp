@@ -41,3 +41,9 @@ check_wait(update-refused-cell [[r = ref()\nc = cell(0)\ncell_send(c, (n) -> { c
 check_wait(update-supported-process [[r = ref()\nq = spawn((m) -> ref_set(r, 5))\nsend(q, 1)\nref_update(r, (x) -> x + 1)]] [["stdout":"6\\n"]])
 check_wait(update-supported-cell [[r = ref()\nc = cell(0)\ncell_send(c, (n) -> ref_set(r, 5))\nref_update(r, (x) -> x + 1)]] [["stdout":"6\\n"]])
 check_wait(update-unset [[ref_update(ref(), (x) -> x + 1)]] blocked)
+
+# A ref handoff orders the worker's output before the result, without sleeps.
+check_wait(print-process [[r = ref()\nq = spawn((m) -> { print(m)\n ref_set(r, 1) })\nsend(q, 5)\nref_get(r)]] [["stdout":"5\\n1\\n"]])
+check_wait(print-cell [[r = ref()\nc = cell(5)\ncell_send(c, (n) -> { print(n)\n ref_set(r, 1) })\nref_get(r)]] [["stdout":"5\\n1\\n"]])
+check_wait(print-order [[r = ref()\nq = spawn((m) -> { print(m)\n ref_set(r, 1) })\nprint(4)\nsend(q, 5)\nx = ref_get(r)\nprint(6)\nx]] [["stdout":"4\\n5\\n6\\n1\\n"]])
+check_wait(print-error [[r = ref()\nc = cell(5)\ncell_send(c, (n) -> { print(n)\n ref_set(r, 1) })\nx = ref_get(r)\nx / 0]] [["stdout":"5\\n"]])
