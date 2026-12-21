@@ -6,6 +6,10 @@
 #include <source_location>
 #include <stdexcept>
 
+// Only the publishing thread arms this signal, immediately before its write.
+static thread_local std::promise<void>* publication = nullptr;
+#define GENIA_TEST_BEFORE_PUBLICATION() \
+  if (publication) publication->set_value()
 #include "../src/process.hpp"
 
 using genia::value::Cell;
@@ -438,6 +442,66 @@ void self_release(bool process, const std::string& mode) {
   if (owner->is_set()) check(owner->get().integer.to_decimal_string() == "7");
 }
 
+// The replacement drops the last cell handle. Its worker reads the same ref
+// only once destruction has started, forcing the join to overlap that read.
+void retire_ref(bool update) {
+  genia::value::Ref owner;
+  auto cell = Cell::create(number(0));
+  owner.set(Value::make_cell(cell));
+  std::promise<void> started;
+  bool observed = false;
+  require(cell->send([&, weak = std::weak_ptr<Cell>(cell)](const Value&) {
+    started.set_value();
+    while (!weak.expired()) std::this_thread::yield();
+    observed = owner.get().boolean;
+    return number(1);
+  }));
+  started.get_future().wait();
+  cell.reset();
+  if (update)
+    owner.update([](const Value&) { return Value::make_boolean(true); });
+  else
+    owner.set(Value::make_boolean(true));
+  // The off-worker join synchronizes the callback's write.
+  check(observed);
+}
+
+// Hold the backing ref in an updater until the other thread reaches the
+// publication lock. Reading status must not wait for that same publication.
+void publication_order(const std::string& mode) {
+  genia::value::WorkerRun run([](std::exception_ptr) { return true; });
+  auto cell = Cell::create(number(1));
+  std::promise<void> ready, release, publishing;
+  auto gate = release.get_future().share();
+  std::thread control;
+  if (mode == "restart-order") {
+    control = std::thread([&] {
+      publication = &publishing;
+      ready.set_value();
+      gate.wait();
+      cell->restart(number(5));
+    });
+  } else {
+    require(cell->send([&](const Value&) {
+      publication = &publishing;
+      ready.set_value();
+      gate.wait();
+      if (mode == "staged-order") stage_cell_send([] {});
+      return number(5);
+    }));
+  }
+  ready.get_future().wait();
+  cell->backing_state()->update([&](const Value& current) {
+    release.set_value();
+    publishing.get_future().wait();
+    check(cell->status() == Cell::Status::Ready);
+    return current;
+  });
+  if (control.joinable()) control.join();
+  cell->await_idle();
+  check(cell->get()->integer.to_decimal_string() == "5");
+}
+
 // Exercise the adversarial schedules; CTest supplies the hang guard, not semantics.
 int main(int argc, char** argv) {
   try {
@@ -447,7 +511,11 @@ int main(int argc, char** argv) {
     }
     if (argc == 2) {
       const std::string mode = argv[1];
-      if (mode == "process")
+      if (mode.ends_with("-order")) {
+        for (int i = 0; i < 10; ++i) publication_order(mode);
+      } else if (mode == "ref-set" || mode == "ref-update") {
+        for (int i = 0; i < 10; ++i) retire_ref(mode == "ref-update");
+      } else if (mode == "process")
         retire_process();
       else
         retire_cell(mode.starts_with("restart"), mode.ends_with("queue"));

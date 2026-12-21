@@ -127,6 +127,7 @@ class Cell : public std::enable_shared_from_this<Cell> {
     // another worker under the cell mutex.
     std::deque<Work> discarded;
     std::optional<Value> retired;
+    Ref::Publication publication(*state_);
     // Serialize generation and state changes with publication.
     auto lock = lock_published();
     ++generation_;
@@ -220,6 +221,10 @@ class Cell : public std::enable_shared_from_this<Cell> {
       // Retain displaced handles until the off-lock release section below.
       std::optional<Value> retired;
       std::optional<std::deque<Work>> discarded;
+      // A deferred commit must exclude ref_update from before committing_
+      // becomes visible through the final write or dispatch failure.
+      std::optional<Ref::Publication> publication;
+      if (replacement) publication.emplace(*state_);
       {
         // Atomically account for this generation and commit its state or failure.
         std::lock_guard lock(mutex_);
@@ -239,6 +244,7 @@ class Cell : public std::enable_shared_from_this<Cell> {
         }
         idle_.notify_all();
       }
+      if (!defer_state) publication.reset();
       if (commit_staged) {
         try {
           for (auto& action : staged) action();

@@ -44,12 +44,8 @@ class Ref {
   // supplied Value copy. This also initializes an unset Ref; copy failures propagate.
   Value set(Value replacement) {
     Value result = replacement;
-    {
-      // Serialize replacement with reads and the entire locked update callback.
-      std::lock_guard lock(mutex_);
-      value_ = std::move(replacement);
-    }
-    condition_.notify_all();
+    // The returned old value is destroyed after publication unlocks.
+    replace_cell_state(std::move(replacement));
     return result;
   }
 
@@ -67,9 +63,14 @@ class Ref {
   Value update(const std::function<Value(const Value&)>& updater) {
     // Release while awaiting initialization, then hold throughout updater and commit.
     std::unique_lock lock(mutex_);
-    condition_.wait(lock, [this] { return value_.has_value(); });
+    // Cell publications announced before taking their cell mutex must finish
+    // before a callback can hold this lock and inspect one of those cells.
+    condition_.wait(lock, [this] { return value_.has_value() && publications_ == 0; });
     Value replacement = updater(*value_);
-    value_ = replacement;
+    // Copy before displacing storage. A failed copy leaves the old value intact.
+    Value stored = replacement;
+    auto retired = std::move(value_);
+    value_ = std::move(stored);
     lock.unlock();
     condition_.notify_all();
     return replacement;
@@ -78,8 +79,33 @@ class Ref {
  private:
   friend class Cell;
 
+  // Admit cell writers before they lock their cell. Multiple cells can share
+  // a ref. No mutex is held across staged dispatch and direct reads still race
+  // publication. The owning cell keeps this ref alive throughout the reservation.
+  struct Publication {
+    Ref& ref;
+    // An active updater finishes first, with the cell still free for inspection.
+    explicit Publication(Ref& owner) : ref(owner) {
+#ifdef GENIA_TEST_BEFORE_PUBLICATION
+      GENIA_TEST_BEFORE_PUBLICATION();
+#endif
+      std::lock_guard lock(ref.mutex_);
+      ++ref.publications_;
+    }
+    // Each reservation owns exactly one counter increment.
+    Publication(const Publication&) = delete;
+    // Release after dropping the cell lock, including stale and failed commits.
+    ~Publication() {
+      {
+        std::lock_guard lock(ref.mutex_);
+        --ref.publications_;
+      }
+      ref.condition_.notify_all();
+    }
+  };
+
   // Publish under the Ref lock but transfer the displaced value to the
-  // cell. Its last handle may join a worker that needs either lock.
+  // caller. Its last handle may join a worker that needs either lock.
   std::optional<Value> replace_cell_state(Value replacement) {
     std::optional<Value> retired;
     {
@@ -92,6 +118,7 @@ class Ref {
     return retired;
   }
 
+  size_t publications_ = 0;
   mutable std::mutex mutex_;
   mutable std::condition_variable_any condition_;
   std::optional<Value> value_;

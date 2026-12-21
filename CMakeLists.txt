@@ -211,3 +211,9 @@ foreach(entity IN ITEMS cell process)
     set_tests_properties(genia-self-${entity}-${mode} PROPERTIES TIMEOUT 5)
   endforeach()
 endforeach()
+
+# Isolate joins that would deadlock under the backing Ref lock.
+foreach(mode ref-set ref-update commit-order staged-order restart-order)
+  add_test(NAME genia-retire-${mode} COMMAND genia-quiescence-check ${mode})
+  set_tests_properties(genia-retire-${mode} PROPERTIES TIMEOUT 5)
+endforeach()
