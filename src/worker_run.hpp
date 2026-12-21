@@ -3,6 +3,7 @@
 #include <exception>
 #include <memory>
 #include <mutex>
+#include <stop_token>
 #include <string>
 
 #include "runtime_io.hpp"
@@ -20,7 +21,7 @@ class WorkerRun {
     Classifier language_raise_;
     const std::string source_name = runtime_io::g_source_name;
     std::mutex mutex_;
-    bool refused_ = false;
+    std::stop_source cancellation_;
     std::exception_ptr fault_;
     // Install the classifier before the first admission.
     explicit Ticket(Classifier classifier) : language_raise_(classifier) {}
@@ -77,10 +78,14 @@ class WorkerRun {
     } catch (...) {
       std::lock_guard lock(run->mutex_);
       if (!run->fault_) run->fault_ = std::current_exception();
-      return;
     }
-    std::lock_guard lock(run->mutex_);
-    run->refused_ = true;
+    // Notify outside the ticket lock, after storing any internal fault.
+    run->cancellation_.request_stop();
+  }
+
+  // Native readers outside a run have no cancellation source.
+  static std::stop_token wait_token() {
+    return current_ ? current_->cancellation_.get_token() : std::stop_token{};
   }
 
   // A late unobserved refusal may race this snapshot. A caller that saw
@@ -90,7 +95,7 @@ class WorkerRun {
     // Inspect both fields atomically with respect to worker publication.
     std::lock_guard lock(state_->mutex_);
     if (state_->fault_) std::rethrow_exception(state_->fault_);
-    return !state_->refused_;
+    return !state_->cancellation_.stop_requested();
   }
 };
 }  // namespace genia::value
