@@ -40,12 +40,8 @@ class Ref {
   // supplied Value copy. This also initializes an unset Ref; copy failures propagate.
   Value set(Value replacement) {
     Value result = replacement;
-    {
-      // Serialize replacement with reads and the entire locked update callback.
-      std::lock_guard lock(mutex_);
-      value_ = std::move(replacement);
-    }
-    condition_.notify_all();
+    // The returned old value is destroyed after publication unlocks.
+    replace_cell_state(std::move(replacement));
     return result;
   }
 
@@ -65,7 +61,10 @@ class Ref {
     std::unique_lock lock(mutex_);
     condition_.wait(lock, [this] { return value_.has_value(); });
     Value replacement = updater(*value_);
-    value_ = replacement;
+    // Copy before displacing storage. A failed copy leaves the old value intact.
+    Value stored = replacement;
+    auto retired = std::move(value_);
+    value_ = std::move(stored);
     lock.unlock();
     condition_.notify_all();
     return replacement;
@@ -75,7 +74,7 @@ class Ref {
   friend class Cell;
 
   // Publish under the Ref lock but transfer the displaced value to the
-  // cell. Its last handle may join a worker that needs either lock.
+  // caller. Its last handle may join a worker that needs either lock.
   std::optional<Value> replace_cell_state(Value replacement) {
     std::optional<Value> retired;
     {
