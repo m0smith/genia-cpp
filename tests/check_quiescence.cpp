@@ -8,7 +8,8 @@
 
 // Only the publishing thread arms this signal, immediately before its write.
 static thread_local std::promise<void>* publication = nullptr;
-#define GENIA_TEST_BEFORE_PUBLICATION() if (publication) publication->set_value()
+#define GENIA_TEST_BEFORE_PUBLICATION() \
+  if (publication) publication->set_value()
 #include "../src/process.hpp"
 
 using genia::value::Cell;

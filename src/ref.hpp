@@ -87,7 +87,7 @@ class Ref {
     // An active updater finishes first, with the cell still free for inspection.
     explicit Publication(Ref& owner) : ref(owner) {
 #ifdef GENIA_TEST_BEFORE_PUBLICATION
-    GENIA_TEST_BEFORE_PUBLICATION();
+      GENIA_TEST_BEFORE_PUBLICATION();
 #endif
       std::lock_guard lock(ref.mutex_);
       ++ref.publications_;
