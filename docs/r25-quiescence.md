@@ -49,11 +49,21 @@ own callback or staged action would wait for that same work to retire.
 ## Worker lifetime
 
 A Cell or Process worker retains its storage independently of public handles.
-Releasing the last public handle requests termination. An off-worker release
-joins the thread after unlocking and can block indefinitely if the callback
-never finishes. On the worker itself, release detaches the thread. The worker
-can finish its active item safely because it retains storage until `run()`
-returns. Destruction then retires queued items skipped at termination.
+Releasing the last public handle asks the worker to exit once its queue
+is empty. It continues processing accepted items in FIFO order, including
+when the active message held the last handle. Last release does not retire
+items from the shared counter. Normal completion, callback failure and Cell
+restart retain the accounting rules above.
+
+Workers created during a Genia run detach on last release. A command can
+therefore return even if a handler waits forever on an unset Ref. The worker
+retains its storage until it finishes, and each item keeps its submitting
+run's refusal state. Returning from a command does not guarantee that
+unobserved background work finishes before the host process exits.
+
+Standalone native workers created outside a run still join on off-worker
+release so callers can safely borrow callback state. Self-release always
+detaches to avoid joining the current thread.
 The shared counter owns no handles. Avoid ownership cycles through callbacks
 and queued values.
 
@@ -76,5 +86,7 @@ a replaced binding. See [the CPP-5 prerequisites](r31-cpp5-sheet-prerequisites.m
 Regression coverage is in `tests/check_quiescence.cpp`: paused Cell and Process
 dispatch, the exact local/shared completion predicates, alternating newly created
 targets, stale restart and stopped draining, failure rollback, self-send, and
-queued-work retirement during destruction. The original shared
+draining queued work after last release. `tests/queued_exit.cmake` checks
+the adapter with ordinary messages, a self-message, Cell updates and
+blocked handlers. The original shared
 `r25-cell-nested-send-transaction` expectation remains `[1, 15, true]`.
