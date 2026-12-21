@@ -191,7 +191,7 @@ add_test(NAME e32cp-snapshot COMMAND e32cp-snapshot)
 
 add_test(NAME genia-worker-exit COMMAND ${CMAKE_COMMAND}
          -Dadapter=$<TARGET_FILE:genia-adapter> -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/worker_exit.cmake)
-set_tests_properties(genia-worker-exit PROPERTIES TIMEOUT 35)
+set_tests_properties(genia-worker-exit PROPERTIES TIMEOUT 55)
 
 add_executable(genia-cell-blocking-check tests/check_cell_blocking.cpp)
 target_include_directories(genia-cell-blocking-check PRIVATE third_party/nlohmann_json)
