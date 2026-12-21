@@ -9,7 +9,9 @@
 #include <optional>
 #include <utility>
 
+#include "flow.hpp"
 #include "value.hpp"
+#include "worker_run.hpp"
 
 namespace genia::value {
 
@@ -23,7 +25,8 @@ class Ref {
   // Construct set storage owning the initial Value, including nested handles.
   explicit Ref(Value initial) : value_(std::move(initial)) {}
 
-  // Block without timeout until set, then copy the value under the Ref lock.
+  // Block until set or the current run refuses work. Cancellation interrupts
+  // only that run's unset reads, leaving the shared Ref and other readers intact.
   // Copy/allocation exceptions propagate; this does not consume or unset storage.
   Value get() const {
     // Release the mutex during the unset wait; protect the subsequent value access.
@@ -32,7 +35,8 @@ class Ref {
     // Only the standalone blocking test instruments this wait.
     if (!value_) GENIA_TEST_UNSET_READ();
 #endif
-    condition_.wait(lock, [this] { return value_.has_value(); });
+    if (!condition_.wait(lock, WorkerRun::wait_token(), [this] { return value_.has_value(); }))
+      throw UnsupportedError{};
     return *value_;
   }
 
@@ -89,7 +93,7 @@ class Ref {
   }
 
   mutable std::mutex mutex_;
-  mutable std::condition_variable condition_;
+  mutable std::condition_variable_any condition_;
   std::optional<Value> value_;
 };
 
