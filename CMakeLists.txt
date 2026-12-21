@@ -212,7 +212,7 @@ foreach(entity IN ITEMS cell process)
 endforeach()
 
 # Isolate joins that would deadlock under the backing Ref lock.
-foreach(mode ref-set ref-update)
+foreach(mode ref-set ref-update commit-order staged-order restart-order)
   add_test(NAME genia-retire-${mode} COMMAND genia-quiescence-check ${mode})
   set_tests_properties(genia-retire-${mode} PROPERTIES TIMEOUT 5)
 endforeach()

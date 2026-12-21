@@ -76,6 +76,9 @@ class Ref {
   // Publish under the Ref lock but transfer the displaced value to the
   // caller. Its last handle may join a worker that needs either lock.
   std::optional<Value> replace_cell_state(Value replacement) {
+#ifdef GENIA_TEST_BEFORE_PUBLICATION
+    GENIA_TEST_BEFORE_PUBLICATION();
+#endif
     std::optional<Value> retired;
     {
       // Serialize with Ref updates as for set(), including initialization.

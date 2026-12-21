@@ -6,6 +6,9 @@
 #include <source_location>
 #include <stdexcept>
 
+// Only the publishing thread arms this signal, immediately before its write.
+static thread_local std::promise<void>* publication = nullptr;
+#define GENIA_TEST_BEFORE_PUBLICATION() if (publication) publication->set_value()
 #include "../src/process.hpp"
 
 using genia::value::Cell;
@@ -462,6 +465,42 @@ void retire_ref(bool update) {
   check(observed);
 }
 
+// Hold the backing ref in an updater until the other thread reaches the
+// publication lock. Reading status must not wait for that same publication.
+void publication_order(const std::string& mode) {
+  genia::value::WorkerRun run([](std::exception_ptr) { return true; });
+  auto cell = Cell::create(number(1));
+  std::promise<void> ready, release, publishing;
+  auto gate = release.get_future().share();
+  std::thread control;
+  if (mode == "restart-order") {
+    control = std::thread([&] {
+      publication = &publishing;
+      ready.set_value();
+      gate.wait();
+      cell->restart(number(5));
+    });
+  } else {
+    require(cell->send([&](const Value&) {
+      publication = &publishing;
+      ready.set_value();
+      gate.wait();
+      if (mode == "staged-order") stage_cell_send([] {});
+      return number(5);
+    }));
+  }
+  ready.get_future().wait();
+  cell->backing_state()->update([&](const Value& current) {
+    release.set_value();
+    publishing.get_future().wait();
+    check(cell->status() == Cell::Status::Ready);
+    return current;
+  });
+  if (control.joinable()) control.join();
+  cell->await_idle();
+  check(cell->get()->integer.to_decimal_string() == "5");
+}
+
 // Exercise the adversarial schedules; CTest supplies the hang guard, not semantics.
 int main(int argc, char** argv) {
   try {
@@ -471,7 +510,9 @@ int main(int argc, char** argv) {
     }
     if (argc == 2) {
       const std::string mode = argv[1];
-      if (mode == "ref-set" || mode == "ref-update") {
+      if (mode.ends_with("-order")) {
+        for (int i = 0; i < 10; ++i) publication_order(mode);
+      } else if (mode == "ref-set" || mode == "ref-update") {
         for (int i = 0; i < 10; ++i) retire_ref(mode == "ref-update");
       } else if (mode == "process")
         retire_process();
