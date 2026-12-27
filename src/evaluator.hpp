@@ -95,7 +95,8 @@ inline value::FlowError language_error(std::exception_ptr raised) {
   }
 }
 
-// Copy the top-level message or the R33 fallback code for an empty message. Unknown exceptions
+// Copy the top-level message, or genia.eval.unclassified for an empty one: this host has no R33
+// codes yet (genia-2026 #1280, C5). Unknown exceptions
 // escape language_error and are relayed to the evaluation thread.
 inline std::optional<std::string> worker_language_raise(std::exception_ptr error) {
   try {

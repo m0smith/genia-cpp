@@ -62,7 +62,7 @@ class Process : public std::enable_shared_from_this<Process> {
     return failed_;
   }
   // Copy cached failure text, or nullopt before handler failure.
-  // Raw exception text is not retained; this does not await message completion.
+  // The text is the failing error's top-level message (#85); this does not await message completion.
   std::optional<std::string> error() const {
     // Copy cached error consistently with worker failure recording.
     std::lock_guard lock(mutex_);
@@ -95,7 +95,7 @@ class Process : public std::enable_shared_from_this<Process> {
 
   // Consume FIFO messages one at a time outside the process lock. Stage nested
   // sends thread-locally; nullopt/handler exception clears queued work, records
-  // stable failure text and discards that invocation's staged actions. Success
+  // the failing error's message (#85) and discards that invocation's staged actions. Success
   // dispatches staged actions outside the lock before completing the message.
   // Staged dispatch reports faults to the run. Handlers are not cancelled and
   // failure does not roll back other effects already performed by the handler.
