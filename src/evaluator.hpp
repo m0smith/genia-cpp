@@ -95,14 +95,14 @@ inline value::FlowError language_error(std::exception_ptr raised) {
   }
 }
 
-// Classify asynchronous raises without rendering them. Unknown exceptions
+// Copy the top-level message or the R33 fallback code for an empty message. Unknown exceptions
 // escape language_error and are relayed to the evaluation thread.
-inline bool worker_language_raise(std::exception_ptr error) {
+inline std::optional<std::string> worker_language_raise(std::exception_ptr error) {
   try {
-    language_error(error);
-    return true;
+    auto message = language_error(error).message;
+    return message.empty() ? "genia.eval.unclassified" : std::move(message);
   } catch (const value::UnsupportedError&) {
-    return false;
+    return std::nullopt;
   }
 }
 
@@ -1395,10 +1395,11 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         auto closure = args[1].closure;
         auto accept = [target, closure] {
           // Admission can fail at dispatch, even for a send staged while ready.
-          // Refuse instead of exposing the host-specific failure text (#85).
-          const bool accepted = target->send([closure](const value::Value& current) {
-            return invoke_closure(*closure, {current});
-          });
+          const bool accepted = target->send(
+              [closure](const value::Value& current) {
+                return invoke_closure(*closure, {current});
+              },
+              true);
           if (!accepted) throw value::UnsupportedError{};
         };
         if (!value::stage_cell_send(accept)) accept();
@@ -1415,7 +1416,11 @@ inline std::optional<value::Value> eval_node(const core_ir::Node& node, const En
         auto process = args[0].process;
         auto message = args[1];
         auto accept = [process, message] {
-          if (!process->send(message)) throw StatefulRuntimeError{"send: process is failed"};
+          if (!process->send(message)) {
+            if (auto text = process->error())
+              throw StatefulRuntimeError{"Process has failed: " + *text};
+            throw value::UnsupportedError{};
+          }
         };
         if (!value::stage_cell_send(accept)) accept();
         return value::Value::make_outcome_none(value::Value::make_string("nil"));

@@ -26,7 +26,8 @@ IR -> evaluator -> normalized adapter result), hardened against a C++
 stack-overflow crash from adversarially deep recursion/nesting (E24-5).
 The `refs` capability now implements creation, blocking get, set, set-state
 inspection, atomic update, and identity equality. The `cell_primitives` and
-local `process_primitives` capabilities are also supported. Since R25 the
+local `process_primitives` capabilities are also supported. Failed Cells and Processes expose the failing callback’s diagnostic
+message through `cell_error` and `process_error`. Since R25 the
 host also supports the scripted REPL, Bytes/UTF-8, and strict JSON (R26), and
 Flow phase 1 and `-p` pipe mode (R27; boundaries in `docs/r27-e27-1-flow-phase-1.md`,
 `docs/r27-e27-2-pipe-mode.md`, `docs/r27-e27-5-hardening.md`). The HTTP server and

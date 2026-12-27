@@ -62,11 +62,14 @@ class Cell : public std::enable_shared_from_this<Cell> {
   }
 
   // Enqueue one update in admission order, returning false if stopped or failed.
+  // With raise_failure, a failed Cell raises its cached diagnostic under the admission lock.
   // True means accepted, not completed; the worker owns the moved callback.
   // Queue allocation failures propagate and there is no capacity/backpressure bound.
-  bool send(Update update) {
+  bool send(Update update, bool raise_failure = false) {
     // Serialize this admission/state operation with worker commits and restart.
     std::lock_guard lock(mutex_);
+    if (raise_failure && status_ == Status::Failed && error_)
+      throw FlowError{"Cell has failed: " + *error_};
     if (status_ != Status::Ready) return false;
     queue_.push_back(Work{generation_, std::move(update)});
     ++accepted_;
@@ -79,12 +82,16 @@ class Cell : public std::enable_shared_from_this<Cell> {
   // publication check cannot finish before the replacement is installed.
   // Release the cell lock before reading a possibly unset shared Ref: a
   // sender or restart may need this lock before the Ref can be initialized.
-  // Stopped cells remain readable. Failed cells return nullopt.
-  std::optional<Value> get() const {
+  // Stopped cells remain readable. Failed cells return nullopt or raise their cached diagnostic
+  // with raise_failure.
+  std::optional<Value> get(bool raise_failure = false) const {
     {
       // Serialize only the publication and failure checks.
       auto lock = lock_published();
-      if (status_ == Status::Failed) return std::nullopt;
+      if (status_ == Status::Failed) {
+        if (raise_failure && error_) throw FlowError{"Cell has failed: " + *error_};
+        return std::nullopt;
+      }
     }
     return state_->get();
   }
@@ -98,7 +105,7 @@ class Cell : public std::enable_shared_from_this<Cell> {
     auto lock = lock_published();
     return status_;
   }
-  // Copy cached "cell update failed" text; absent before failure or after restart.
+  // Copy cached failure text; absent before failure or after restart.
   std::optional<std::string> error() const {
     // Serialize this admission/state operation with worker commits and restart.
     auto lock = lock_published();
@@ -201,12 +208,13 @@ class Cell : public std::enable_shared_from_this<Cell> {
       WorkerRun::Activation active(work.ticket);
       std::vector<std::function<void()>> staged;
       g_cell_staged_sends = &staged;
+      std::optional<std::string> failure;
       std::optional<Value> replacement;
       try {
         replacement = work.update(state_->get());
         if (!replacement) WorkerRun::failed();
       } catch (...) {
-        WorkerRun::failed(std::current_exception());
+        failure = WorkerRun::failed(std::current_exception());
         replacement.reset();
       }
       g_cell_staged_sends = nullptr;
@@ -230,7 +238,9 @@ class Cell : public std::enable_shared_from_this<Cell> {
           R25Quiescence::complete();
         } else if (!replacement.has_value()) {
           status_ = Status::Failed;
-          error_ = "cell update failed";
+          // Native-only queues have no language diagnostic classifier.
+          error_ =
+              work.ticket ? std::move(failure) : std::optional<std::string>("cell update failed");
           completed_ += 1 + queue_.size();
           R25Quiescence::complete(1 + queue_.size());
           discarded.emplace().swap(queue_);

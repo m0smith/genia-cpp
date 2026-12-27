@@ -3,6 +3,7 @@
 #include <exception>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <stop_token>
 #include <string>
 
@@ -14,7 +15,7 @@ namespace genia::value {
 class WorkerRun {
  public:
   // Recognize language exceptions without converting unknown host faults.
-  using Classifier = bool (*)(std::exception_ptr);
+  using Classifier = std::optional<std::string> (*)(std::exception_ptr);
 
   // Synchronize snapshots with publication before entity failure is visible.
   struct Ticket {
@@ -92,18 +93,24 @@ class WorkerRun {
   enum class Phase { Callback, Dispatch };
 
   // Publish dispatch refusal before retirement. Always classify exceptions
-  // first so unknown faults reach the submitting thread unchanged.
-  static void failed(std::exception_ptr error = nullptr, Phase phase = Phase::Callback) {
+  // first so unknown faults reach the submitting thread unchanged. Return the
+  // portable text only for a recognized callback raise.
+  static std::optional<std::string> failed(std::exception_ptr error = nullptr,
+                                           Phase phase = Phase::Callback) {
     auto run = current_;
-    if (!run) return;
+    if (!run) return std::nullopt;
     try {
-      if (error && run->language_raise_(error) && phase == Phase::Callback) return;
+      if (error) {
+        auto text = run->language_raise_(error);
+        if (text && phase == Phase::Callback) return text;
+      }
     } catch (...) {
       std::lock_guard lock(run->mutex_);
       if (!run->fault_) run->fault_ = std::current_exception();
     }
     // Notify outside the ticket lock, after storing any internal fault.
     run->cancellation_.request_stop();
+    return std::nullopt;
   }
 
   // Native readers outside a run have no cancellation source.

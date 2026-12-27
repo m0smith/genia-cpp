@@ -578,7 +578,7 @@ inline std::optional<Value> call(const std::string& name, const std::vector<Valu
     return Value::make_cell(value::Cell::create_with_state(args[0].ref));
   if ((name == "cell_get" || name == "cell_state") && args.size() == 1 &&
       args[0].kind == value::Kind::Cell)
-    return args[0].cell->get();
+    return args[0].cell->get(true);
   if (name == "cell_status" && args.size() == 1 && args[0].kind == value::Kind::Cell) {
     const auto status = args[0].cell->status();
     return Value::make_string(status == value::Cell::Status::Ready     ? "ready"

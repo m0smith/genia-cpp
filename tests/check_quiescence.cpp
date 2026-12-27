@@ -260,7 +260,8 @@ void destruction_retires_queue() {
 void staged_reader(bool fail) {
   using namespace std::chrono_literals;
   // Simulate a Genia run, classifying the injected dispatch exception as a raise.
-  genia::value::WorkerRun run([](std::exception_ptr) { return true; });
+  genia::value::WorkerRun run(
+      [](std::exception_ptr) { return std::optional<std::string>("test failure"); });
   auto parent = Cell::create(number(0));
   auto child = Cell::create(number(100));
   std::promise<void> started, release;
@@ -294,7 +295,8 @@ void staged_reader(bool fail) {
 void staged_control(bool restart) {
   using namespace std::chrono_literals;
   // Use the deferred publication path used by Genia submissions.
-  genia::value::WorkerRun run([](std::exception_ptr) { return true; });
+  genia::value::WorkerRun run(
+      [](std::exception_ptr) { return std::optional<std::string>("test failure"); });
   auto cell = Cell::create(number(0));
   std::promise<void> entered, release, started;
   auto gate = release.get_future().share();
@@ -326,7 +328,8 @@ void staged_control(bool restart) {
 // Both cells reach dispatch together and enqueue on each other without lock inversion.
 void reciprocal_dispatch() {
   // Track both roots and all staged child admissions.
-  genia::value::WorkerRun run([](std::exception_ptr) { return true; });
+  genia::value::WorkerRun run(
+      [](std::exception_ptr) { return std::optional<std::string>("test failure"); });
   auto a = Cell::create(number(0));
   auto b = Cell::create(number(0));
   std::barrier ready(2);
@@ -469,7 +472,8 @@ void retire_ref(bool update) {
 // Hold the backing ref in an updater until the other thread reaches the
 // publication lock. Reading status must not wait for that same publication.
 void publication_order(const std::string& mode) {
-  genia::value::WorkerRun run([](std::exception_ptr) { return true; });
+  genia::value::WorkerRun run(
+      [](std::exception_ptr) { return std::optional<std::string>("test failure"); });
   auto cell = Cell::create(number(1));
   std::promise<void> ready, release, publishing;
   auto gate = release.get_future().share();

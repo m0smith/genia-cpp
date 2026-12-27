@@ -61,7 +61,7 @@ class Process : public std::enable_shared_from_this<Process> {
     std::lock_guard lock(mutex_);
     return failed_;
   }
-  // Copy cached "process handler failed" text, or nullopt before handler failure.
+  // Copy cached failure text, or nullopt before handler failure.
   // Raw exception text is not retained; this does not await message completion.
   std::optional<std::string> error() const {
     // Copy cached error consistently with worker failure recording.
@@ -113,12 +113,13 @@ class Process : public std::enable_shared_from_this<Process> {
       WorkerRun::Activation active(message.ticket);
       std::vector<std::function<void()>> staged;
       g_cell_staged_sends = &staged;
+      std::optional<std::string> failure;
       std::optional<Value> result;
       try {
         result = handler_(message.payload);
         if (!result) WorkerRun::failed();
       } catch (...) {
-        WorkerRun::failed(std::current_exception());
+        failure = WorkerRun::failed(std::current_exception());
         result.reset();
       }
       g_cell_staged_sends = nullptr;
@@ -130,7 +131,9 @@ class Process : public std::enable_shared_from_this<Process> {
         std::lock_guard lock(mutex_);
         if (!result.has_value()) {
           failed_ = true;
-          error_ = "process handler failed";
+          // Native-only queues have no language diagnostic classifier.
+          error_ = message.ticket ? std::move(failure)
+                                  : std::optional<std::string>("process handler failed");
           completed_ += 1 + messages_.size();
           R25Quiescence::complete(1 + messages_.size());
           discarded.emplace().swap(messages_);

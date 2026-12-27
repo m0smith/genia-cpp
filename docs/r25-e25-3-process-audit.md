@@ -16,9 +16,8 @@ and authority PR `m0smith/genia-2026#1007`.
 ## Skeptical checks
 
 - A Process owns one worker and FIFO mailbox; only one handler is in flight.
-- Handler failure preserves no raw exception text: it caches only
-  `process handler failed`, accounts for and discards queued messages, rejects
-  later sends, and has no restart or supervision surface.
+- Handler failure caches the failing error’s portable text, accounts for and discards queued
+  messages, rejects later sends, and has no restart or supervision surface.
 - Process handles are opaque, identity-bearing, and lifetime-safe through
   shared ownership; the evidence registry retains only weak references.
 - Ref producer wakeup is causal and contains no sleep or timing assertion.
