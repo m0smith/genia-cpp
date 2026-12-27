@@ -225,3 +225,6 @@ set_tests_properties(genia-queued-exit PROPERTIES TIMEOUT 40)
 
 add_test(NAME genia-portable-failure-text COMMAND ${CMAKE_COMMAND}
          -Dadapter=$<TARGET_FILE:genia-adapter> -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/failure_text.cmake)
+
+add_test(NAME genia-lifecycle-child COMMAND ${CMAKE_COMMAND}
+         -Dadapter=$<TARGET_FILE:genia-adapter> -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/lifecycle_child.cmake)

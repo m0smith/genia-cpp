@@ -1,4 +1,4 @@
-// R14 root scope validation, callback sequencing, context and closed records.
+// R14 scope validation, callback sequencing, context and closed records.
 #pragma once
 
 #include <memory>
@@ -24,6 +24,7 @@ enum class Lifetime { Created, Entering, Active, Exiting, Completed, Failed };
 // even when stored inside a peer context or a returned closure.
 struct ScopeState {
   const std::thread::id owner = std::this_thread::get_id();
+  const ScopeState* parent = nullptr;  // Borrowed for the synchronous child call.
   Lifetime lifetime = Lifetime::Created;
   std::unordered_map<std::string, Value> context;
 };
@@ -33,7 +34,14 @@ struct ScopeState {
 class Scope {
  public:
   // Create a fresh token that remains inactive until entry begins.
-  Scope() = default;
+  explicit Scope(const ScopeState* parent = nullptr) : previous_(current_) {
+    state_->parent = parent;
+    current_ = state_.get();
+  }
+  // Restore the caller on both normal unwind and host refusal.
+  ~Scope() { current_ = previous_; }
+  // Only the innermost executing scope can create children from its work.
+  static const ScopeState* current() { return current_; }
   // Each executing scope must be the sole owner of its token.
   Scope(const Scope&) = delete;
   // Reassignment would detach outstanding aliases from their owner.
@@ -77,6 +85,8 @@ class Scope {
  private:
   // Publish a validated transition to all live aliases.
   void set(Lifetime next) { state_->lifetime = next; }
+  inline static thread_local const ScopeState* current_ = nullptr;
+  const ScopeState* previous_;
   std::shared_ptr<ScopeState> state_ = std::make_shared<ScopeState>();
 };
 
@@ -191,22 +201,36 @@ inline std::string misuse_type(const Value& v) {
   }
 }
 
-// Check expiry before the key. A missing key is an ordinary absence.
-inline Value context(const Value& handle, const Value& key) {
+// Borrow a live handle on its owner thread. Expiry and misuse are language errors.
+inline std::shared_ptr<const ScopeState> require_live(const Value& handle,
+                                                      const std::string& operation) {
   if (!handle.is_scope_handle())
-    throw value::FlowError{"lifecycle_context expected a lifecycle scope handle, received " +
+    throw value::FlowError{operation + " expected a lifecycle scope handle, received " +
                            misuse_type(handle)};
   auto state = handle.scope.lock();
-  // The synchronous executor never shares mutable context with a worker.
   if (state && state->owner != std::this_thread::get_id()) throw value::UnsupportedError{};
   if (!live(handle)) throw value::FlowError{"lifecycle-scope-expired"};
+  return state;
+}
+
+// Look inward through borrowed ancestors. The owning executor outlives the lookup.
+inline const Value* lookup(const ScopeState* state, const std::string& name) {
+  for (; state; state = state->parent) {
+    auto found = state->context.find(name);
+    if (found != state->context.end()) return &found->second;
+  }
+  return nullptr;
+}
+
+// Check expiry before the key. A missing key is an ordinary absence.
+inline Value context(const Value& handle, const Value& key) {
+  auto state = require_live(handle, "lifecycle_context");
   if (key.kind != value::Kind::Symbol || key.text.empty())
     throw value::FlowError{"lifecycle_context expected a non-empty context name symbol, received " +
                            misuse_type(key)};
-  auto found = state->context.find(key.text);
-  if (found == state->context.end())
-    return Value::make_outcome_none(Value::make_string("lifecycle-context-absent"));
-  return Value::make_outcome_some(found->second);
+  auto found = lookup(state.get(), key.text);
+  if (!found) return Value::make_outcome_none(Value::make_string("lifecycle-context-absent"));
+  return Value::make_outcome_some(*found);
 }
 
 // Keep the validated callback values alive for this synchronous execution.
@@ -218,17 +242,18 @@ struct Peer {
 
 // Validate the entire list in source order. Only string keys participate in
 // the descriptor shape check. Callability is tested at invocation time.
-inline std::vector<Peer> validate(const Value& peers) {
+inline std::vector<Peer> validate(const Value& peers, const ScopeState* parent) {
   using native_functions::descriptor_field;
   using value::Kind;
+  const std::string operation = parent ? "lifecycle_child" : "lifecycle_scope";
   if (peers.kind != Kind::List)
-    throw value::FlowError{"lifecycle_scope expected a list of lifecycle definitions, received " +
+    throw value::FlowError{operation + " expected a list of lifecycle definitions, received " +
                            misuse_type(peers)};
   std::vector<Peer> validated;
   std::unordered_set<std::string> seen;
   for (const auto& p : *peers.list_items) {
     if (p.kind != Kind::Map)
-      throw value::FlowError{"lifecycle_scope expected a lifecycle definition map, received " +
+      throw value::FlowError{operation + " expected a lifecycle definition map, received " +
                              misuse_type(p)};
     auto name = descriptor_field(p, "name");
     auto enter = descriptor_field(p, "enter");
@@ -237,16 +262,21 @@ inline std::vector<Peer> validate(const Value& peers) {
     for (const auto& item : p.map->items())
       if (item.first.kind == Kind::String) ++fields;
     if (fields != 3 || !name || !enter || !exit)
-      throw value::FlowError{
-          "lifecycle_scope expected a lifecycle definition with exactly 'name', 'enter', and "
-          "'exit' fields"};
+      throw value::FlowError{operation +
+                             " expected a lifecycle definition with exactly 'name', 'enter', and "
+                             "'exit' fields"};
     if (name->kind != Kind::Symbol || name->text.empty())
-      throw value::FlowError{"lifecycle_scope expected a non-empty peer name symbol, received " +
+      throw value::FlowError{operation + " expected a non-empty peer name symbol, received " +
                              misuse_type(*name)};
-    if (!seen.insert(name->text).second) {
+    bool duplicate = !seen.insert(name->text).second;
+    if (duplicate || lookup(parent, name->text)) {
       if (name->text.find_first_of("'\\\n\r\t") != std::string::npos)
         throw value::UnsupportedError{};
-      throw value::FlowError{"lifecycle_scope received duplicate peer name '" + name->text +
+      if (!duplicate)
+        throw value::FlowError{
+            operation + " peer name '" + name->text +
+            "' shadows context already exposed by this scope or an ancestor scope"};
+      throw value::FlowError{operation + " received duplicate peer name '" + name->text +
                              "' in one peer list"};
     }
     validated.push_back({name->text, *enter, *exit});
@@ -255,11 +285,18 @@ inline std::vector<Peer> validate(const Value& peers) {
 }
 
 template <class Invoke>
-// Execute a root synchronously. The evaluator supplies raw invocation and
+// Execute a root or a child synchronously. The evaluator supplies raw invocation and
 // capture. Host refusal escapes every enclosing scope without producing data.
-inline Value root(const Value& peers, const Value& work, Invoke invoke) {
-  const auto definitions = validate(peers);
-  Scope scope;
+inline Value execute(const Value& peers, const Value& work, const Value* parent_handle,
+                     Invoke invoke) {
+  auto parent = parent_handle ? require_live(*parent_handle, "lifecycle_child") : nullptr;
+  if (parent && parent->lifetime != Lifetime::Active)
+    throw value::FlowError{
+        std::string("lifecycle_child requires an active parent scope, received lifetime '") +
+        (parent->lifetime == Lifetime::Entering ? "entering'" : "exiting'")};
+  if (parent && parent.get() != Scope::current()) throw value::UnsupportedError{};
+  const auto definitions = validate(peers, parent.get());
+  Scope scope(parent.get());
   auto handle = scope.handle();
   std::optional<Value> returned;
   std::optional<Failure> primary;
@@ -317,6 +354,6 @@ inline Value root(const Value& peers, const Value& work, Invoke invoke) {
     call(Phase::Exit, &p, p.exit, {handle, summary(primary)});
   }
   scope.transition(primary ? Lifetime::Failed : Lifetime::Completed);
-  return result(ScopeKind::Root, returned, primary, cleanup);
+  return result(parent ? ScopeKind::Child : ScopeKind::Root, returned, primary, cleanup);
 }
 }  // namespace genia::lifecycle
