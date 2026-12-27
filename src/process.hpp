@@ -61,8 +61,9 @@ class Process : public std::enable_shared_from_this<Process> {
     std::lock_guard lock(mutex_);
     return failed_;
   }
-  // Copy cached "process handler failed" text, or nullopt before handler failure.
-  // Raw exception text is not retained; this does not await message completion.
+  // Copy cached failure text, or nullopt before handler failure.
+  // The text is the failing error's top-level message (#85).
+  // This does not await message completion.
   std::optional<std::string> error() const {
     // Copy cached error consistently with worker failure recording.
     std::lock_guard lock(mutex_);
@@ -95,7 +96,7 @@ class Process : public std::enable_shared_from_this<Process> {
 
   // Consume FIFO messages one at a time outside the process lock. Stage nested
   // sends thread-locally; nullopt/handler exception clears queued work, records
-  // stable failure text and discards that invocation's staged actions. Success
+  // the failing error's message (#85) and discards that invocation's staged actions. Success
   // dispatches staged actions outside the lock before completing the message.
   // Staged dispatch reports faults to the run. Handlers are not cancelled and
   // failure does not roll back other effects already performed by the handler.
@@ -113,12 +114,13 @@ class Process : public std::enable_shared_from_this<Process> {
       WorkerRun::Activation active(message.ticket);
       std::vector<std::function<void()>> staged;
       g_cell_staged_sends = &staged;
+      std::optional<std::string> failure;
       std::optional<Value> result;
       try {
         result = handler_(message.payload);
         if (!result) WorkerRun::failed();
       } catch (...) {
-        WorkerRun::failed(std::current_exception());
+        failure = WorkerRun::failed(std::current_exception());
         result.reset();
       }
       g_cell_staged_sends = nullptr;
@@ -130,7 +132,9 @@ class Process : public std::enable_shared_from_this<Process> {
         std::lock_guard lock(mutex_);
         if (!result.has_value()) {
           failed_ = true;
-          error_ = "process handler failed";
+          // Native-only queues have no language diagnostic classifier.
+          error_ = message.ticket ? std::move(failure)
+                                  : std::optional<std::string>("process handler failed");
           completed_ += 1 + messages_.size();
           R25Quiescence::complete(1 + messages_.size());
           discarded.emplace().swap(messages_);

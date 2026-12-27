@@ -96,3 +96,13 @@ guard exclusion is superseded only for this authorized bounded follow-up.
 Current exact-head shared/native/CI and independent-review evidence is recorded
 in the PR handoff; issue closure and authority pin integration still require
 those gates. Earlier suite counts above remain historical evidence.
+
+## R25 Cell and Process failure text (#85)
+
+Under the amended R25 contract (§§5.2 and 6.2), both error accessors return
+`some(text)` after a language error. The worker copies the top-level message
+verbatim. For an empty message it caches `genia.eval.unclassified`: this host does not
+classify R33 codes yet (m0smith/genia-2026#1280, C5), so it cannot use a classified code as the
+Python reference does. Failed Cell reads
+(`cell_get`, `cell_state`) and `cell_send` raise `Cell has failed: <text>`.
+Sending to a failed Process raises `Process has failed: <text>`.

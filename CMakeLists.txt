@@ -222,3 +222,6 @@ endforeach()
 add_test(NAME genia-queued-exit COMMAND ${CMAKE_COMMAND}
          -Dadapter=$<TARGET_FILE:genia-adapter> -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/queued_exit.cmake)
 set_tests_properties(genia-queued-exit PROPERTIES TIMEOUT 40)
+
+add_test(NAME genia-portable-failure-text COMMAND ${CMAKE_COMMAND}
+         -Dadapter=$<TARGET_FILE:genia-adapter> -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/failure_text.cmake)

@@ -78,11 +78,27 @@ static const auto failed_process_send_diagnostic = [] {
       true);
   REQUIRE(result.has_value());
   CHECK(result->stdout_text.empty());
-  CHECK(result->stderr_text == "Error: send: process is failed\n");
+  CHECK(result->stderr_text == "Error: Process has failed: exact division by zero\n");
   CHECK(result->exit_code == 1);
 };
 REGISTER_TEST_CASE(failed_process_send_diagnostic,
                    "R25 post-failure Process send is a normalized runtime error");
+
+// Inject an empty language error at the native callback boundary. Both workers
+// finish before the ticket closes, so their caches can be inspected directly.
+static const auto empty_worker_message = [] {
+  // Classify callbacks submitted to either entity during this run.
+  genia::value::WorkerRun run(genia::evaluator::worker_language_raise);
+  auto fail = [](const Value&) -> std::optional<Value> { throw genia::value::FlowError{""}; };
+  auto cell = Cell::create(hardening_integer(0));
+  auto process = Process::create(fail);
+  REQUIRE(cell->send(fail));
+  REQUIRE(process->send(hardening_integer(1)));
+  Cell::await_all_idle();
+  CHECK(cell->error() == "genia.eval.unclassified");
+  CHECK(process->error() == "genia.eval.unclassified");
+};
+REGISTER_TEST_CASE(empty_worker_message, "R25 workers cache the code for an empty language error");
 
 static const auto retired_callback_releases_cell = [] {
   // The callback owns the last reference to its cell, as a Genia lambda does

@@ -38,8 +38,8 @@ preservation, restart generation isolation, and nested-send commit/discard.
   rendering does not expose addresses or state.
 - One worker serializes accepted updates FIFO. Accepted/completed counters
   account for committed, failed, stale-generation, and discarded queued work.
-- A failed update preserves the last committed Ref value, records only the
-  stable text `cell update failed`, rejects later observation/sends, and
+- A failed update preserves the last committed Ref value, caches the
+  failing error’s portable text, rejects later observation/sends, and
   discards its staged sends.
 - Restart increments the generation before installing the replacement state;
   an older callable may finish but cannot commit state or nested sends.
