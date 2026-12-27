@@ -43,3 +43,16 @@ check_result(repeat-index-and-element-before-enter
 check_result(repeat-non-seq-source
   [=["lifecycle_repeat([], 5, (s) -> 1)\n"]=]
   [=[{"exit_code":1,"stderr":"Error: lifecycle_repeat expected a Seq-compatible value (list or Flow); received int.\n","stdout":""}]=])
+
+check_result(repeat-flow-index-past-one
+  [=["log = ref([])\nseen(x) = { ref_update(log, (xs) -> [..xs, x]); x }\nr = lifecycle_repeat([], lines([\"a\",\"b\",\"c\"]) |> map(seen), (s) -> [lifecycle_context(s, quote(index)), lifecycle_context(s, quote(element))])\nout = r |> take(2) |> map((v) -> v.result) |> collect\n[out, ref_get(log)]\n"]=]
+  [=[{"exit_code":0,"stderr":"","stdout":"[[some([some(1), some(\"a\")]), some([some(2), some(\"b\")])], [\"a\", \"b\"]]\n"}]=])
+
+check_result(repeat-reserved-before-duplicate
+  [=["p(n) = {name: n, enter: (s) -> some(1), exit: (s, r) -> some(\"nil\")}\nlifecycle_repeat([p(quote(element)), p(quote(element))], [1], (s) -> 1)\n"]=]
+  [=[{"exit_code":1,"stderr":"Error: lifecycle_repeat peer name 'element' shadows context already exposed by this scope or an ancestor scope\n","stdout":""}]=])
+
+check_result(repeat-duplicate-before-reserved
+  [=["p(n) = {name: n, enter: (s) -> some(1), exit: (s, r) -> some(\"nil\")}\nlifecycle_repeat([p(quote(x)), p(quote(x)), p(quote(index))], [1], (s) -> 1)\n"]=]
+  [=[{"exit_code":1,"stderr":"Error: lifecycle_repeat received duplicate peer name 'x' in one peer list\n","stdout":""}]=])
+
