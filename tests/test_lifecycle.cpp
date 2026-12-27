@@ -119,8 +119,8 @@ void peer_outcomes() {
   CHECK(classify(Value::make_outcome_err(x, x)) == Outcome::Malformed);
   CHECK(classify(Value::make_outcome_none(x)) == Outcome::Malformed);
   CHECK(classify(x) == Outcome::Malformed);
-  for (auto source : {"lifecycle_repeat([], [], (s) -> 1)", "lifecycle_config(1)"})
-    CHECK_FALSE(engine::try_run(source));
+  // lifecycle_repeat runs since #99 slice 2; lifecycle_config is still refused.
+  CHECK_FALSE(engine::try_run("lifecycle_config(1)"));
 }
 REGISTER_TEST_CASE(peer_outcomes, "Lifecycle classification and public refusal");
 
@@ -398,7 +398,10 @@ void lifecycle_declarations() {
   root_probe("child overload", "lifecycle_child(x) = 9\nlifecycle_child(1)", "9\n");
   root_probe("child native", "lifecycle_child(a,b,c) = 9\nlifecycle_child(1,2,3)", "",
              "Error: lifecycle_child expected a lifecycle scope handle, received int\n");
-  root_probe("repeat native", "lifecycle_repeat(a,b,c) = 9\nlifecycle_repeat(1,2,3)");
+  root_probe("repeat native", "lifecycle_repeat(a,b,c) = 9\nlifecycle_repeat(1,2,3)", "",
+             "Error: lifecycle_repeat expected a Seq-compatible value (list or Flow); received "
+             "int.\n");
+  root_probe("repeat empty", "lifecycle_repeat([], [], (s) -> 1)", "[]\n");
   root_probe("config native", "lifecycle_config(a) = 9\nlifecycle_config(1)");
 }
 REGISTER_TEST_CASE(lifecycle_declarations, "Lifecycle host groups retain native arities");

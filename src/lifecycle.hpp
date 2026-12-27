@@ -242,10 +242,12 @@ struct Peer {
 
 // Validate the entire list in source order. Only string keys participate in
 // the descriptor shape check. Callability is tested at invocation time.
-inline std::vector<Peer> validate(const Value& peers, const ScopeState* parent) {
+inline std::vector<Peer> validate(const Value& peers, const ScopeState* parent,
+                                  bool repeated = false) {
   using native_functions::descriptor_field;
   using value::Kind;
-  const std::string operation = parent ? "lifecycle_child" : "lifecycle_scope";
+  std::string operation = parent ? "lifecycle_child" : "lifecycle_scope";
+  if (repeated) operation = "lifecycle_repeat";
   if (peers.kind != Kind::List)
     throw value::FlowError{operation + " expected a list of lifecycle definitions, received " +
                            misuse_type(peers)};
@@ -269,7 +271,8 @@ inline std::vector<Peer> validate(const Value& peers, const ScopeState* parent) 
       throw value::FlowError{operation + " expected a non-empty peer name symbol, received " +
                              misuse_type(*name)};
     bool duplicate = !seen.insert(name->text).second;
-    if (duplicate || lookup(parent, name->text)) {
+    if (duplicate || lookup(parent, name->text) ||
+        (repeated && (name->text == "element" || name->text == "index"))) {
       if (name->text.find_first_of("'\\\n\r\t") != std::string::npos)
         throw value::UnsupportedError{};
       if (!duplicate)
@@ -285,18 +288,11 @@ inline std::vector<Peer> validate(const Value& peers, const ScopeState* parent) 
 }
 
 template <class Invoke>
-// Execute a root or a child synchronously. The evaluator supplies raw invocation and
-// capture. Host refusal escapes every enclosing scope without producing data.
-inline Value execute(const Value& peers, const Value& work, const Value* parent_handle,
-                     Invoke invoke) {
-  auto parent = parent_handle ? require_live(*parent_handle, "lifecycle_child") : nullptr;
-  if (parent && parent->lifetime != Lifetime::Active)
-    throw value::FlowError{
-        std::string("lifecycle_child requires an active parent scope, received lifetime '") +
-        (parent->lifetime == Lifetime::Entering ? "entering'" : "exiting'")};
-  if (parent && parent.get() != Scope::current()) throw value::UnsupportedError{};
-  const auto definitions = validate(peers, parent.get());
-  Scope scope(parent.get());
+// Run validated peers through entry, work and unwind, returning the closed record.
+// The caller owns the live scope throughout every callback. Language failures are
+// recorded in the result; host refusal (UnsupportedError) propagates without one.
+inline Value run_scope(Scope& scope, ScopeKind kind, const std::vector<Peer>& definitions,
+                       const Value& work, Invoke invoke) {
   auto handle = scope.handle();
   std::optional<Value> returned;
   std::optional<Failure> primary;
@@ -354,6 +350,55 @@ inline Value execute(const Value& peers, const Value& work, const Value* parent_
     call(Phase::Exit, &p, p.exit, {handle, summary(primary)});
   }
   scope.transition(primary ? Lifetime::Failed : Lifetime::Completed);
-  return result(parent ? ScopeKind::Child : ScopeKind::Root, returned, primary, cleanup);
+  return result(kind, returned, primary, cleanup);
+}
+
+template <class Invoke>
+// Run a root or child scope synchronously. Validation and parent misuse throw
+// FlowError before any peer enters; parent state is borrowed only during the call.
+inline Value execute(const Value& peers, const Value& work, const Value* parent_handle,
+                     Invoke invoke) {
+  auto parent = parent_handle ? require_live(*parent_handle, "lifecycle_child") : nullptr;
+  if (parent && parent->lifetime != Lifetime::Active)
+    throw value::FlowError{
+        std::string("lifecycle_child requires an active parent scope, received lifetime '") +
+        (parent->lifetime == Lifetime::Entering ? "entering'" : "exiting'")};
+  if (parent && parent.get() != Scope::current()) throw value::UnsupportedError{};
+  const auto definitions = validate(peers, parent.get());
+  Scope scope(parent.get());
+  return run_scope(scope, parent ? ScopeKind::Child : ScopeKind::Root, definitions, work, invoke);
+}
+
+template <class Invoke>
+// Run one parentless element scope per List item (eagerly) or per pulled Flow item
+// (lazily, pulling exactly one upstream item each time). As in the reference host,
+// peers are validated per element, after `element` and `index` are published and
+// before any peer enters: an empty source never validates, and a Flow reports
+// misuse on its first pull. A non-sequence source throws FlowError. Callbacks are
+// retained by value until the last pull is released.
+inline Value repeat(const Value& peers, const Value& source, const Value& work, Invoke invoke) {
+  auto element = [peers, work, invoke, index = uint64_t{0}](const Value& item) mutable {
+    Scope scope;
+    scope.publish("element", item);
+    scope.publish("index", Value::make_integer(bignum::Integer::from_u64(++index)));
+    const auto definitions = validate(peers, nullptr, true);
+    return run_scope(scope, ScopeKind::Element, definitions, work, invoke);
+  };
+  if (source.kind == value::Kind::List) {
+    std::vector<Value> results;
+    results.reserve(source.list_items->size());
+    for (const auto& item : *source.list_items) results.push_back(element(item));
+    return Value::make_list(std::move(results));
+  }
+  if (source.kind != value::Kind::Flow) flow::seq_compatible_error("lifecycle_repeat", source);
+  return flow::make_flow([upstream = source.flow, element] {
+    return flow::lazy([upstream, element]() -> flow::Pull {
+      return [items = upstream->consume(), element = element]() mutable -> std::optional<Value> {
+        auto item = items();
+        if (!item) return std::nullopt;
+        return element(*item);
+      };
+    });
+  });
 }
 }  // namespace genia::lifecycle
