@@ -119,8 +119,7 @@ void peer_outcomes() {
   CHECK(classify(Value::make_outcome_err(x, x)) == Outcome::Malformed);
   CHECK(classify(Value::make_outcome_none(x)) == Outcome::Malformed);
   CHECK(classify(x) == Outcome::Malformed);
-  for (auto source : {"lifecycle_child(1, [], (s) -> 1)", "lifecycle_repeat([], [], (s) -> 1)",
-                      "lifecycle_config(1)"})
+  for (auto source : {"lifecycle_repeat([], [], (s) -> 1)", "lifecycle_config(1)"})
     CHECK_FALSE(engine::try_run(source));
 }
 REGISTER_TEST_CASE(peer_outcomes, "Lifecycle classification and public refusal");
@@ -212,6 +211,22 @@ lifecycle_scope([bad], (s) -> 1 / 0))g",
       "some(b), phase: exit, reason: \"close-failed\", context: {}}]}\n");
 }
 REGISTER_TEST_CASE(shared_roots, "Lifecycle shared root cases");
+
+// Exercise construction-time misuse and handle ownership across nested calls.
+void child_boundaries() {
+  root_probe("shadow before entry",
+             R"g(p(n) = {name: n, enter: (s) -> some(1), exit: (s,r) -> some(nil)}
+o = lifecycle_scope([p(quote(a))], (s)-> lifecycle_child(s,[p(quote(a))],(t)->1))
+f = o.primary_failure
+f.reason)g",
+             "\"lifecycle_child peer name 'a' shadows context already exposed by this scope or an "
+             "ancestor scope\"\n");
+  root_probe("expired child", R"g(o = lifecycle_scope([], (s)->lifecycle_child(s, [], (t)->t))
+c = unwrap_or(0,o.result)
+lifecycle_child(unwrap_or(0,c.result), [], (t)->1))g",
+             "", "Error: lifecycle-scope-expired\n");
+}
+REGISTER_TEST_CASE(child_boundaries, "Lifecycle child construction and ownership");
 
 // Cover validation order, nested roots, aliases and callback-local diagnostics.
 void root_boundaries() {
@@ -381,7 +396,8 @@ void lifecycle_declarations() {
   root_probe("assignment after definition",
              "lifecycle_scope(a,b) = 9\nlifecycle_scope = 5\nlifecycle_scope", "5\n");
   root_probe("child overload", "lifecycle_child(x) = 9\nlifecycle_child(1)", "9\n");
-  root_probe("child native", "lifecycle_child(a,b,c) = 9\nlifecycle_child(1,2,3)");
+  root_probe("child native", "lifecycle_child(a,b,c) = 9\nlifecycle_child(1,2,3)", "",
+             "Error: lifecycle_child expected a lifecycle scope handle, received int\n");
   root_probe("repeat native", "lifecycle_repeat(a,b,c) = 9\nlifecycle_repeat(1,2,3)");
   root_probe("config native", "lifecycle_config(a) = 9\nlifecycle_config(1)");
 }
