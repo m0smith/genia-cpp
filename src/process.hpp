@@ -62,7 +62,8 @@ class Process : public std::enable_shared_from_this<Process> {
     return failed_;
   }
   // Copy cached failure text, or nullopt before handler failure.
-  // The text is the failing error's top-level message (#85); this does not await message completion.
+  // The text is the failing error's top-level message (#85).
+  // This does not await message completion.
   std::optional<std::string> error() const {
     // Copy cached error consistently with worker failure recording.
     std::lock_guard lock(mutex_);
