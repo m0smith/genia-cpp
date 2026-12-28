@@ -51,3 +51,12 @@ check_result(r14-malformed-nested-outer-succeeds
 check_result(r14-malformed-worked-example
   [=["bad = {name: quote(b), enter: (s) -> some(1), exit: (s, r) -> 42}\nlifecycle_scope([bad], (t) -> 1 / 0)\n"]=]
   [=[{"exit_code":0,"stderr":"","stdout":"{status: error, state: failed, scope: root, phase: work, peer: none(\"lifecycle-no-peer\"), result: none(\"lifecycle-no-result\"), primary_failure: {peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"exact division by zero\", context: {}}, cleanup_failures: [{peer: some(b), phase: exit, reason: \"lifecycle-malformed-outcome\", context: {cause: not_outcome}}]}\n"}]=])
+
+# Peer err contexts end to end: explicit nil is malformed; a map passes through.
+check_result(malformed-enter-nil-context
+  [=["o = lifecycle_scope([{name:quote(a),enter:(s)->err(\"e\",nil),exit:(s,r)->some(nil)}],(s)->1)\nf = o.primary_failure\nf.context\n"]=]
+  [=[{"exit_code":0,"stderr":"","stdout":"{cause: context_not_map}\n"}]=])
+
+check_result(enter-err-map-context-kept
+  [=["o = lifecycle_scope([{name:quote(a),enter:(s)->err(\"e\",{k: 1}),exit:(s,r)->some(nil)}],(s)->1)\n[o.status, o.primary_failure]\n"]=]
+  [=[{"exit_code":0,"stderr":"","stdout":"[error, {peer: some(a), phase: enter, reason: \"e\", context: {k: 1}}]\n"}]=])
