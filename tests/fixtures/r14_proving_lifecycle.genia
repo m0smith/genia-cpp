@@ -5,14 +5,17 @@
 # Repeated-record lifecycle proving case for R14 lifecycle_repeat composition.
 
 log = ref([])
+# Append an event to the shared log in callback order.
 log_event(event) = ref_update(log, (entries) -> [..entries, event])
 
+# Enter with a session context and log the final scope status on exit.
 session_peer() = {
   name: quote(session),
   enter: (scope) -> { log_event({peer: quote(session), phase: quote(enter)}); some("session-ctx") },
   exit: (scope, summary) -> { log_event({peer: quote(session), phase: quote(exit), status: summary.status}); some(nil) }
 }
 
+# Expose the repeat element and index to record work and log entry and exit.
 record_context_peer() = {
   name: quote(record_context),
   enter: (scope) -> {
@@ -28,6 +31,7 @@ record_context_peer() = {
   }
 }
 
+# Log the element index on entry and its cleanup status on exit.
 diagnostics_peer() = {
   name: quote(diagnostics),
   enter: (scope) -> {
@@ -42,6 +46,7 @@ diagnostics_peer() = {
   }
 }
 
+# Wrap a three-field row in some, or return the malformed fields in an error.
 classify_fields(fields) =
   [id_str, name, status] -> some({id: id_str, name: name, status: status}) |
   other -> err("malformed-record", {fields: other})
@@ -60,6 +65,7 @@ fields_of(record) =
   "40,Drew,ok" -> ["40", "Drew", "ok"] |
   _ -> 1 / 0
 
+# Build a row entry from the active record context. A lookup failure fails this element.
 process_record(scope) = {
   ctx = lifecycle_context(scope, quote(record_context)) |> unwrap_or(none)
   record = ctx.record
@@ -69,9 +75,12 @@ process_record(scope) = {
   {nr: nr, record: record, fields: fields, nf: nf, row: classify_fields(fields)}
 }
 
+# Accept a successful row outcome and reject a malformed-record outcome.
 is_clean_row(entry) = (some(_)) -> true | (err(_, _)) -> false
+# Extract a successful row, yielding nil for a malformed record.
 clean_row(entry) = (some(row)) -> row | (err(_, _)) -> nil
 
+# Keep clean rows from successful element results in input order.
 survived(results) =
   results
   |> filter((r) -> r.status == quote(ok))
@@ -82,13 +91,16 @@ survived(results) =
 eager_records = ["1,Ada,ok", "2,Grace,ok", "bad", 999, "3,Lin,ok"]
 lazy_records = ["10,Amy,ok", "20,Ben,ok", "30,Cara,ok", "40,Drew,ok"]
 
+# Process every eager record, logging peer callbacks even for failed work.
 run_eager() = lifecycle_repeat([record_context_peer(), diagnostics_peer()], eager_records, process_record)
 
+# Pull two lazy element results, running peer cleanup for each before collection.
 run_bounded() =
   lifecycle_repeat([record_context_peer(), diagnostics_peer()], lines(lazy_records), process_record)
   |> take(2)
   |> collect
 
+# Run both repeats inside the session and summarize statuses, rows, and bounded count.
 pipeline(scope) = {
   eager_results = run_eager()
   bounded_results = run_bounded()

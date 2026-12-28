@@ -28,7 +28,7 @@
     "indexing_deterministic_fixture": "unsupported",
     "json_compat": "unsupported",
     "json_strict": "supported",
-    "lifecycle": "unsupported",
+    "lifecycle": "supported",
     "model_deterministic_fixture": "unsupported",
     "model_gemini_rest": "unsupported",
     "multi_file_eval": "unsupported",
@@ -61,10 +61,10 @@
     "crash": 0,
     "fail": 0,
     "invalid": 0,
-    "pass": 535,
+    "pass": 565,
     "protocol_error": 0,
     "timeout": 0,
-    "unsupported": 943
+    "unsupported": 913
   },
   "protocol_version": "1",
   "total_cases": 1478

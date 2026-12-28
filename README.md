@@ -178,13 +178,21 @@ supported for the 46 original and 40 relational shared cases. The
 protected-key evidence remains on the Python host under F6.
 [CPP-7 scope and evidence](docs/r31-cpp7-relational-sheets.md)
 
+## C2 lifecycle
+
+All 30 non-CLI R14 cases pass. The shared repeated-record CLI proving case
+is deferred to C5 because it uses `@doc`, a triple-quoted module docstring,
+`split`, and a no-match failure. The `genia-lifecycle-proving` test evaluates
+the lifecycle portions with a fixed record lookup and checks the complete
+result against the Python reference.
+
 ## Pinned contract
 
 | | |
 |---|---|
 | `genia-2026` contract revision | [`0be87d25e9df908ec8af3c2ddfcfd522e7735244`](https://github.com/m0smith/genia-2026/commit/0be87d25e9df908ec8af3c2ddfcfd522e7735244) |
 | E16-1 adapter-protocol version | `1` |
-| Represents | R31 X Part B ordinary-call none propagation (genia-2026 #1347), CPP-2 Symbol support, CPP-3 runtime prerequisites, CPP-4 Sheet core, CPP-5 Sheet prerequisites, the CPP-6 `sheet_values` declaration (#1330) and CPP-7 `sheet_relational` (#1346). Re-pinned to genia-2026 `0be87d25` (2026-12-26) so the `lifecycle` capability and the R14 cases exist (#99, C2); no behaviour changed. Of 1,478 shared cases, 535 pass and 943 are unsupported, with zero failures. See [X Part B scope and evidence](docs/r31-xb-none-propagation.md), [CPP-3](docs/r31-cpp3-primitives.md) and [CPP-6](docs/r31-cpp6-sheet-capability.md). The earlier [CPP-1 re-pin](docs/r31-cpp1-repin.md) established explicit `sheet_values` non-support. |
+| Represents | R31 X Part B ordinary-call none propagation (genia-2026 #1347), CPP-2 Symbol support, CPP-3 runtime prerequisites, CPP-4 Sheet core, CPP-5 Sheet prerequisites, the CPP-6 `sheet_values` declaration (#1330) and CPP-7 `sheet_relational` (#1346). C2 (#99) declares `lifecycle` supported at genia-2026 `0be87d25`. Of 1,478 shared cases, 565 pass and 913 are unsupported, with zero failures. See [X Part B scope and evidence](docs/r31-xb-none-propagation.md), [CPP-3](docs/r31-cpp3-primitives.md) and [CPP-6](docs/r31-cpp6-sheet-capability.md). The earlier [CPP-1 re-pin](docs/r31-cpp1-repin.md) established explicit `sheet_values` non-support. |
 
 This is a **pinned-conformance declaration** in the sense E16-4 defines it
 (`genia-2026`'s `tools/spec_runner/revision.py`): this repository's
@@ -494,7 +502,9 @@ JSON. Increment 10 completed the remaining required R22 shared evidence and fina
   E24-5 adds no new Genia semantics or capabilities.
 - `genia-adapter` (the built binary) declares `parser`, `ast_lowering`,
   `cli_command_mode`, `cli_file_mode`, `open_functions`, `refs`,
-  `cell_primitives`, and `process_primitives` `supported`,
+  `cell_primitives`, `process_primitives`, `bytes_utf8`, `repl`, `json_strict`,
+  `flow_phase_1`, `cli_pipe_mode`, `sheet_values`, `sheet_relational`, and
+  `lifecycle` as `supported`,
   and declares `core_ir_eval`, `prelude_autoload`, and `shared_spec_runner`
   `partial`. Every other `spec/manifest.json` capability is `unsupported`.
   `prelude_autoload` is partial because this floor installs only the bounded
@@ -510,8 +520,7 @@ JSON. Increment 10 completed the remaining required R22 shared evidence and fina
   or bare varargs patterns are implemented -- those remain genuinely
   `unsupported` per case, or are gated out entirely by every
   cross-module case's separate `multi_file_eval` requirement (see
-  `m0smith/genia-2026#973`/`#974`). Running the full shared spec corpus
-  against it: `total=755 passed=141 failed=0 unsupported=614
+  `m0smith/genia-2026#973`/`#974`). The historical E24-7 corpus result was `total=755 passed=141 failed=0 unsupported=614
   protocol_error=0 crash=0 timeout=0 invalid=0` — the 7 pinned E24-4
   cases (`outcome_values`, `lambda_function_call`,
   `pattern_case_dispatch`, `pipeline_composition`,
@@ -603,7 +612,7 @@ cmake --build genia-cpp-build --target genia-adapter
 cd genia-2026
 git checkout --detach 0be87d25e9df908ec8af3c2ddfcfd522e7735244
 uv run python -m tools.spec_runner --host ../genia-cpp-build/genia-adapter --evidence evidence.json
-# total=1478 passed=535 failed=0 unsupported=943 protocol_error=0 crash=0 timeout=0 invalid=0
+# total=1478 passed=565 failed=0 unsupported=913 protocol_error=0 crash=0 timeout=0 invalid=0
 ```
 
 Formatting/lint (matching the R24 dependency/toolchain policy):
