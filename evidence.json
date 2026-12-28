@@ -1,5 +1,5 @@
 {
-  "applicable_cases": 1237,
+  "applicable_cases": 1478,
   "capabilities": {
     "allowlisted_host_interop": "unsupported",
     "ast_lowering": "supported",
@@ -12,8 +12,12 @@
     "configuration_dotenv_snapshot": "unsupported",
     "configuration_environment_snapshot": "unsupported",
     "core_ir_eval": "partial",
+    "datastore_core": "unsupported",
+    "datastore_tabular": "unsupported",
     "debugger_stdio": "unsupported",
     "default_open_functions": "unsupported",
+    "diagnostic_locations": "unsupported",
+    "diagnostics_json": "unsupported",
     "doc_help": "unsupported",
     "embedding_deterministic_fixture": "unsupported",
     "execution_process": "unsupported",
@@ -24,6 +28,7 @@
     "indexing_deterministic_fixture": "unsupported",
     "json_compat": "unsupported",
     "json_strict": "supported",
+    "lifecycle": "unsupported",
     "model_deterministic_fixture": "unsupported",
     "model_gemini_rest": "unsupported",
     "multi_file_eval": "unsupported",
@@ -48,19 +53,19 @@
     "cli"
   ],
   "contract_revision": {
-    "checkout": "974e2dc6f6e03654b7fb31be96182fc2cad528c7",
+    "checkout": "0be87d25e9df908ec8af3c2ddfcfd522e7735244",
     "classification": "current",
-    "declared": "974e2dc6f6e03654b7fb31be96182fc2cad528c7"
+    "declared": "0be87d25e9df908ec8af3c2ddfcfd522e7735244"
   },
   "counts": {
     "crash": 0,
     "fail": 0,
     "invalid": 0,
-    "pass": 493,
+    "pass": 535,
     "protocol_error": 0,
     "timeout": 0,
-    "unsupported": 744
+    "unsupported": 943
   },
   "protocol_version": "1",
-  "total_cases": 1237
+  "total_cases": 1478
 }
