@@ -1,3 +1,5 @@
+# Evaluate the adapted R14 proving program and compare the complete result to the Python fixture.
+# Write the request in the build directory and fail on timeout, refusal, or output differences.
 set(fixture "${CMAKE_CURRENT_LIST_DIR}/fixtures/r14_proving_lifecycle")
 file(READ "${fixture}.genia" source)
 file(READ "${fixture}.expected.json" expected)
