@@ -182,9 +182,11 @@ protected-key evidence remains on the Python host under F6.
 
 All 30 non-CLI R14 cases pass. The shared repeated-record CLI proving case
 is deferred to C5 because it uses `@doc`, a triple-quoted module docstring,
-`split`, and a no-match failure. The `genia-lifecycle-proving` test evaluates
-the lifecycle portions with a fixed record lookup and checks the complete
-result against the Python reference.
+and `split`. The `genia-lifecycle-proving` test derives the program from the
+pinned genia-2026 example at test time: it removes the docstring and the `@doc`
+lines and replaces `split` with a fixed record lookup, then checks the complete
+result against the Python reference. Configure with `-DGENIA_2026_DIR=<path>`
+(default `../genia-2026`); without that checkout the test is reported skipped.
 
 ## Pinned contract
 

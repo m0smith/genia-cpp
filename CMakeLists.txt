@@ -236,5 +236,13 @@ add_test(NAME genia-lifecycle-malformed COMMAND ${CMAKE_COMMAND}
          -Dadapter=$<TARGET_FILE:genia-adapter> -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/lifecycle_malformed.cmake)
 add_test(NAME genia-lifecycle-require COMMAND ${CMAKE_COMMAND}
          -Dadapter=$<TARGET_FILE:genia-adapter> -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/lifecycle_require.cmake)
+# The proving program is derived from the pinned genia-2026 example at test time. Without that
+# checkout the test is reported skipped, unless GENIA_REQUIRE_2026 makes it fail (CI sets both).
+set(GENIA_2026_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../genia-2026"
+    CACHE PATH "genia-2026 checkout at the contract revision pinned in src/protocol.hpp")
+option(GENIA_REQUIRE_2026 "Fail, rather than skip, tests that need the genia-2026 checkout" OFF)
 add_test(NAME genia-lifecycle-proving COMMAND ${CMAKE_COMMAND}
-         -Dadapter=$<TARGET_FILE:genia-adapter> -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/lifecycle_proving.cmake)
+         -Dadapter=$<TARGET_FILE:genia-adapter>
+         -Dexample=${GENIA_2026_DIR}/examples/r14_repeated_record_lifecycle_proving_case.genia
+         -Drequire=${GENIA_REQUIRE_2026} -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/lifecycle_proving.cmake)
+set_tests_properties(genia-lifecycle-proving PROPERTIES SKIP_REGULAR_EXPRESSION "GENIA_SKIP")
