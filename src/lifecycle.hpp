@@ -109,14 +109,15 @@ inline bool live(const Value& handle) {
           state->lifetime == Lifetime::Exiting);
 }
 
-// Malformed is a refusal at the host boundary pending the diagnostics contract.
-enum class Outcome { Success, Error, Malformed };
+// The two malformed peer returns carry distinct portable cause symbols.
+enum class Outcome { Success, Error, NotOutcome, ContextNotMap };
 
-// Classify only peer returns. Work results always remain ordinary data.
+// Inspect a peer return without modifying it. Report malformed values by cause.
 inline Outcome classify(const Value& v) {
-  if (v.kind != value::Kind::Outcome || v.outcome_is_none) return Outcome::Malformed;
+  if (v.kind != value::Kind::Outcome || v.outcome_is_none) return Outcome::NotOutcome;
   if (!v.outcome_is_err) return Outcome::Success;
-  if (v.outcome_context && v.outcome_context->kind != value::Kind::Map) return Outcome::Malformed;
+  if (v.outcome_context && v.outcome_context->kind != value::Kind::Map)
+    return Outcome::ContextNotMap;
   return Outcome::Error;
 }
 
@@ -300,7 +301,7 @@ inline std::vector<Peer> validate(const Value& peers, const ScopeState* parent,
 template <class Invoke>
 // Run validated peers through entry, work and unwind, returning the closed record.
 // The caller owns the live scope throughout every callback. Language failures are
-// recorded in the result; host refusal (UnsupportedError) propagates without one.
+// recorded in the result, including malformed peer returns. Host refusals propagate.
 inline Value run_scope(Scope& scope, ScopeKind kind, const std::vector<Peer>& definitions,
                        const Value& work, Invoke invoke) {
   auto handle = scope.handle();
@@ -314,7 +315,8 @@ inline Value run_scope(Scope& scope, ScopeKind kind, const std::vector<Peer>& de
     else
       primary = std::move(failure);
   };
-  // Work values pass through verbatim. Only peer returns require classification.
+  // Invoke one callback, publishing successful entry or saving the work value.
+  // Record language failures in call order and propagate host refusals.
   auto call = [&](Phase phase, const Peer* peer, const Value& fn, const std::vector<Value>& args) {
     auto captured = invoke(fn, args);
     std::optional<std::string> name;
@@ -331,9 +333,17 @@ inline Value run_scope(Scope& scope, ScopeKind kind, const std::vector<Peer>& de
       returned = std::move(*v);
       return;
     }
-    switch (classify(*v)) {
-      case Outcome::Malformed:
-        throw value::UnsupportedError{};
+    auto outcome = classify(*v);
+    switch (outcome) {
+      case Outcome::NotOutcome:
+      case Outcome::ContextNotMap: {
+        auto context = empty_context();
+        put_string_field(
+            context, "cause",
+            Value::make_symbol(outcome == Outcome::NotOutcome ? "not_outcome" : "context_not_map"));
+        record({phase, name, Value::make_string("lifecycle-malformed-outcome"), context});
+        return;
+      }
       case Outcome::Success:
         if (phase == Phase::Enter) scope.publish(peer->name, *v->outcome_value);
         return;

@@ -110,15 +110,15 @@ void records() {
 }
 REGISTER_TEST_CASE(records, "Lifecycle closed record order");
 
-// Malformed peer outcomes stay distinct from valid application failures.
+// Check peer failure causes without invoking callbacks, and report mismatches via Catch2.
 void peer_outcomes() {
   auto x = Value::make_string("x");
   CHECK(classify(Value::make_outcome_some(x)) == Outcome::Success);
   CHECK(classify(Value::make_outcome_err(x, empty_context())) == Outcome::Error);
   CHECK(classify(Value::make_outcome_err(x, std::nullopt)) == Outcome::Error);
-  CHECK(classify(Value::make_outcome_err(x, x)) == Outcome::Malformed);
-  CHECK(classify(Value::make_outcome_none(x)) == Outcome::Malformed);
-  CHECK(classify(x) == Outcome::Malformed);
+  CHECK(classify(Value::make_outcome_err(x, x)) == Outcome::ContextNotMap);
+  CHECK(classify(Value::make_outcome_none(x)) == Outcome::NotOutcome);
+  CHECK(classify(x) == Outcome::NotOutcome);
   // lifecycle_repeat runs since #99 slice 2; lifecycle_config is still refused.
   CHECK_FALSE(engine::try_run("lifecycle_config(1)"));
 }
@@ -228,7 +228,7 @@ lifecycle_child(unwrap_or(0,c.result), [], (t)->1))g",
 }
 REGISTER_TEST_CASE(child_boundaries, "Lifecycle child construction and ownership");
 
-// Cover validation order, nested roots, aliases and callback-local diagnostics.
+// Evaluate isolated root programs and report validation or unwind mismatches via Catch2.
 void root_boundaries() {
   root_probe("visibility", R"g(log = ref([])
 note(x) = ref_update(log, (xs) -> [..xs, x])
@@ -329,11 +329,14 @@ o.primary_failure)g");
   root_probe("refuse render", R"g(lifecycle_scope([], (s) -> s))g");
   root_probe("refuse list", R"g(lifecycle_scope([], (s) -> [s]))g");
   root_probe("refuse map", R"g(lifecycle_scope([], (s) -> {v:s}))g");
-  root_probe("refuse malformed enter",
-             R"g(lifecycle_scope([{name:quote(a),enter:(s)->42,exit:(s,r)->some(nil)}],(s)->1))g");
   root_probe(
-      "refuse malformed exit",
-      R"g(lifecycle_scope([{name:quote(a),enter:(s)->some(1),exit:(s,r)->err("x",7)}],(s)->1))g");
+      "malformed enter",
+      R"g(lifecycle_scope([{name:quote(a),enter:(s)->42,exit:(s,r)->some(nil)}],(s)->1).primary_failure.context)g",
+      "{cause: not_outcome}\n");
+  root_probe(
+      "malformed exit",
+      R"g(lifecycle_scope([{name:quote(a),enter:(s)->some(1),exit:(s,r)->err("x",7)}],(s)->1).primary_failure.context)g",
+      "{cause: context_not_map}\n");
   root_probe("scope directly as a stage", "o = ((s) -> 7) |> lifecycle_scope([])\no.result",
              "some(7)\n");
   root_probe("expired identity",
@@ -352,8 +355,8 @@ o.primary_failure)g");
 }
 REGISTER_TEST_CASE(root_boundaries, "Lifecycle root validation and callback boundaries");
 
-// All Outcome patterns bind a missing context as host null. Explicit Genia nil
-// remains a real Outcome, so it is malformed as a peer error context.
+// Evaluate isolated patterns and report context mismatches via Catch2. Missing context
+// is absent in an err, while explicit Genia nil is a non-map context.
 void missing_error_context() {
   for (const auto& [pat, arg] : std::vector<std::pair<std::string, std::string>>{
            {"none", R"(none("x"))"}, {"some", "some(1)"}, {"err", R"(err("x"))"}}) {
@@ -369,7 +372,7 @@ void missing_error_context() {
   CHECK_FALSE(error->outcome_context);
   CHECK(classify(Value::make_outcome_err(Value::make_string("e"),
                                          Value::make_outcome_none(Value::make_string("nil")))) ==
-        Outcome::Malformed);
+        Outcome::ContextNotMap);
 }
 REGISTER_TEST_CASE(missing_error_context, "Lifecycle missing error context");
 
