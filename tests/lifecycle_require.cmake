@@ -47,3 +47,15 @@ check_result(require-overload
 check_result(require-collision
   [=["lifecycle_require(a)=a\nlifecycle_require(1)"]=]
   [=[{"exit_code":1,"stderr":"Error: lifecycle_require expected a lifecycle result or a list of them\n","stdout":""}]=])
+
+check_result(require-success-list
+  [=["lifecycle_require([lifecycle_scope([], (s) -> 2), lifecycle_scope([], (s) -> none(\"missing\"))])"]=]
+  [=[{"exit_code":0,"stderr":"","stdout":"[2, none(\"missing\")]\n"}]=])
+
+check_result(require-exit-after-work-failure
+  [=["b = lifecycle_scope([], (s) -> 1/0)\np = {name: quote(x), enter: (s) -> some(1), exit: (s,r) -> lifecycle_require(b)}\nlifecycle_scope([p], (s) -> 1/0)"]=]
+  [=[{"exit_code":0,"stderr":"","stdout":"{status: error, state: failed, scope: root, phase: work, peer: none(\"lifecycle-no-peer\"), result: none(\"lifecycle-no-result\"), primary_failure: {peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"exact division by zero\", context: {}}, cleanup_failures: [{peer: some(x), phase: exit, reason: \"lifecycle-nested-failure: exact division by zero\", context: {nested: [{scope: root, primary_failure: {peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"exact division by zero\", context: {}}, cleanup_failures: []}]}}]}\n"}]=])
+
+check_result(require-duplicate-clause
+  [=["lifecycle_require(x)=1\nlifecycle_require(y)=2"]=]
+  [=[{"exit_code":1,"stderr":"Error: Duplicate function definition: lifecycle_require/1\n","stdout":""}]=])
