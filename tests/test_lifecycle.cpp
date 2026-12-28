@@ -329,13 +329,16 @@ o.primary_failure)g");
   root_probe("refuse render", R"g(lifecycle_scope([], (s) -> s))g");
   root_probe("refuse list", R"g(lifecycle_scope([], (s) -> [s]))g");
   root_probe("refuse map", R"g(lifecycle_scope([], (s) -> {v:s}))g");
-  root_probe(
-      "malformed enter",
-      R"g(lifecycle_scope([{name:quote(a),enter:(s)->42,exit:(s,r)->some(nil)}],(s)->1).primary_failure.context)g",
-      "{cause: not_outcome}\n");
+  root_probe("malformed enter",
+             R"g(o = lifecycle_scope([{name:quote(a),enter:(s)->42,exit:(s,r)->some(nil)}],(s)->1)
+f = o.primary_failure
+f.context)g",
+             "{cause: not_outcome}\n");
   root_probe(
       "malformed exit",
-      R"g(lifecycle_scope([{name:quote(a),enter:(s)->some(1),exit:(s,r)->err("x",7)}],(s)->1).primary_failure.context)g",
+      R"g(o = lifecycle_scope([{name:quote(a),enter:(s)->some(1),exit:(s,r)->err("x",7)}],(s)->1)
+f = o.primary_failure
+f.context)g",
       "{cause: context_not_map}\n");
   root_probe("scope directly as a stage", "o = ((s) -> 7) |> lifecycle_scope([])\no.result",
              "some(7)\n");
