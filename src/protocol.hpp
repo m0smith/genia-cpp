@@ -191,6 +191,8 @@ inline constexpr const char* kUnsupportedReason =
 // original cases pass through normal selection. R31 CPP-7 (genia-2026 #1346)
 // also declares `sheet_relational` `supported` for 40 cases requiring both
 // capabilities. See docs/r31-cpp7-relational-sheets.md.
+// C2 (#99) declares lifecycle supported for all 30 non-CLI R14 cases.
+// The repeated-record CLI proving case is deferred to C5.
 inline const std::vector<std::pair<std::string, std::string>>& capability_overrides() {
   static const std::vector<std::pair<std::string, std::string>> kOverrides = {
       {"parser", "supported"},
@@ -211,6 +213,7 @@ inline const std::vector<std::pair<std::string, std::string>>& capability_overri
       {"cli_pipe_mode", "supported"},
       {"sheet_values", "supported"},
       {"sheet_relational", "supported"},
+      {"lifecycle", "supported"},
   };
   return kOverrides;
 }

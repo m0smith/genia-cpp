@@ -57,7 +57,9 @@ jobs:
 
       - name: Configure release build
         working-directory: genia-cpp
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+        run: >-
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          -DGENIA_2026_DIR=${{ github.workspace }}/genia-2026 -DGENIA_REQUIRE_2026=ON
 
       - name: Build
         working-directory: genia-cpp
