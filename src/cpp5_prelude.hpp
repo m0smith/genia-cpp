@@ -149,7 +149,7 @@ inline constexpr std::array<std::string_view, 22> list_triggers = {
     "nth_opt",   "range",  "reduce", "rest",   "reverse", "take"};
 
 // Runtime ownership under the C++ host's existing contract pin.
-inline constexpr std::array<std::string_view, 575> runtime_owned = {
+inline constexpr std::array<std::string_view, 576> runtime_owned = {
     "Format",
     "__r18_conformance_test_only_nan",
     "_absence_context",
@@ -510,6 +510,7 @@ inline constexpr std::array<std::string_view, 575> runtime_owned = {
     "lifecycle_config",
     "lifecycle_context",
     "lifecycle_repeat",
+    "lifecycle_require",
     "lifecycle_scope",
     "lines",
     "list",

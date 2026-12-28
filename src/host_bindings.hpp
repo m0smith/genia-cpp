@@ -26,6 +26,8 @@ struct Binding {
 // Look up installation metadata without autoloading a prelude or publishing
 // a closure. An absent entry follows ordinary lexical declaration rules.
 inline std::optional<Binding> lookup(std::string_view name) {
+  // Slice 4 implements this unary native from #1411, after the inventory pin.
+  if (name == "lifecycle_require") return Binding{1, 0, true};
   if (const auto count = sheet::arity(name)) return Binding{count};
   // Regenerate from the CI checkout with tools/check_host_bindings.py --write.
   // Only installed bindings belong here. Internal hooks stay user-definable.

@@ -52,6 +52,8 @@ struct FlowError {
   bool preserve_pipeline = false;
   // #1404: a named tail stage can lose its prefix on the reference host.
   bool uncertain_tail = false;
+  // Only lifecycle_require raises with a portable nested failure record.
+  std::optional<Value> nested_context = std::nullopt;
 };
 
 // Thrown when a program leaves the evidenced Flow subset; the engine turns

@@ -234,3 +234,5 @@ add_test(NAME genia-lifecycle-repeat COMMAND ${CMAKE_COMMAND}
 
 add_test(NAME genia-lifecycle-malformed COMMAND ${CMAKE_COMMAND}
          -Dadapter=$<TARGET_FILE:genia-adapter> -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/lifecycle_malformed.cmake)
+add_test(NAME genia-lifecycle-require COMMAND ${CMAKE_COMMAND}
+         -Dadapter=$<TARGET_FILE:genia-adapter> -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/lifecycle_require.cmake)
