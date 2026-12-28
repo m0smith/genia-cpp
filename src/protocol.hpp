@@ -57,7 +57,7 @@ inline constexpr const char* kProtocolVersion = "1";
 // frozen shared Option propagation evidence on top of R30 closeout.
 // CPP-7 pins the CPP-6 consumer merge, whose manifest includes the 40
 // existing relational Sheet cases and their optional capability.
-inline constexpr const char* kContractRevision = "974e2dc6f6e03654b7fb31be96182fc2cad528c7";
+inline constexpr const char* kContractRevision = "0be87d25e9df908ec8af3c2ddfcfd522e7735244";
 
 // Every capability name genia-2026's spec/manifest.json currently defines
 // (required_capabilities + optional_capabilities), pinned at the contract
@@ -78,6 +78,9 @@ inline const std::vector<std::string>& known_capabilities() {
       "doc_help",
       "shared_spec_runner",
       // optional_capabilities
+      "lifecycle",
+      "datastore_core",
+      "datastore_tabular",
       "cli_pipe_mode",
       "repl",
       "flow_phase_1",
@@ -111,6 +114,8 @@ inline const std::vector<std::string>& known_capabilities() {
       "closed_functions",
       "sheet_values",
       "sheet_relational",
+      "diagnostics_json",
+      "diagnostic_locations",
   };
   return kNames;
 }
