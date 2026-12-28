@@ -59,3 +59,16 @@ check_result(require-exit-after-work-failure
 check_result(require-duplicate-clause
   [=["lifecycle_require(x)=1\nlifecycle_require(y)=2"]=]
   [=[{"exit_code":1,"stderr":"Error: Duplicate function definition: lifecycle_require/1\n","stdout":""}]=])
+
+# A nested failure keeps its context through a user function, a pipeline stage and a map callback.
+check_result(require-through-user-function
+  [=["b = lifecycle_scope([], (s) -> 1/0)\nf(x) = lifecycle_require(x)\no = lifecycle_scope([], (s) -> f(b))\n[o.status, o.primary_failure]\n"]=]
+  [=[{"exit_code":0,"stderr":"","stdout":"[error, {peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"lifecycle-nested-failure: exact division by zero\", context: {nested: [{scope: root, primary_failure: {peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"exact division by zero\", context: {}}, cleanup_failures: []}]}}]\n"}]=])
+
+check_result(require-through-pipeline-map
+  [=["b = lifecycle_scope([], (s) -> 1/0)\no = lifecycle_scope([], (s) -> [b] |> map(lifecycle_require))\n[o.status, o.primary_failure]\n"]=]
+  [=[{"exit_code":0,"stderr":"","stdout":"[error, {peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"lifecycle-nested-failure: exact division by zero\", context: {nested: [{scope: root, primary_failure: {peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"exact division by zero\", context: {}}, cleanup_failures: []}]}}]\n"}]=])
+
+check_result(require-through-map-callback
+  [=["b = lifecycle_scope([], (s) -> 1/0)\no = lifecycle_scope([], (s) -> map((x) -> lifecycle_require(x), [b]))\n[o.status, o.primary_failure]\n"]=]
+  [=[{"exit_code":0,"stderr":"","stdout":"[error, {peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"lifecycle-nested-failure: exact division by zero\", context: {nested: [{scope: root, primary_failure: {peer: none(\"lifecycle-no-peer\"), phase: work, reason: \"exact division by zero\", context: {}}, cleanup_failures: []}]}}]\n"}]=])
