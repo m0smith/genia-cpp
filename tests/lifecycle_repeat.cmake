@@ -56,3 +56,16 @@ check_result(repeat-duplicate-before-reserved
   [=["p(n) = {name: n, enter: (s) -> some(1), exit: (s, r) -> some(\"nil\")}\nlifecycle_repeat([p(quote(x)), p(quote(x)), p(quote(index))], [1], (s) -> 1)\n"]=]
   [=[{"exit_code":1,"stderr":"Error: lifecycle_repeat received duplicate peer name 'x' in one peer list\n","stdout":""}]=])
 
+# A child may be created from work nested under any active ancestor (genia-2026 #1466/#1467),
+# and a Flow element unwinds before downstream stages see it.
+check_result(child-from-element-work
+  [=["o = lifecycle_scope([], (outer) -> lifecycle_repeat([], [1], (inner) -> lifecycle_child(outer, [], (s) -> 1)))\n[o.status, o.result]\n"]=]
+  [=[{"exit_code":0,"stderr":"","stdout":"[ok, some([{status: ok, state: completed, scope: element, phase: exit, peer: none(\"lifecycle-no-peer\"), result: some({status: ok, state: completed, scope: child, phase: exit, peer: none(\"lifecycle-no-peer\"), result: some(1), primary_failure: none(\"lifecycle-no-failure\"), cleanup_failures: []}), primary_failure: none(\"lifecycle-no-failure\"), cleanup_failures: []}])]\n"}]=])
+
+check_result(child-from-active-ancestor
+  [=["p(n, v) = {name: n, enter: (h) -> some(v), exit: (h, r) -> some(\"nil\")}\nread(h) = [lifecycle_context(h, quote(outer)), lifecycle_context(h, quote(inner)), lifecycle_context(h, quote(sib))]\no = lifecycle_scope([p(quote(outer), \"o\")], (s) -> {\n  inner = lifecycle_scope([p(quote(inner), \"i\")], (t) -> lifecycle_child(s, [], (c) -> read(c)))\n  sibling = lifecycle_child(s, [p(quote(sib), \"b\")], (a) -> lifecycle_child(s, [], (c) -> read(c)))\n  [inner.result, sibling.result]\n})\no.result\n"]=]
+  [=[{"exit_code":0,"stderr":"","stdout":"some([some({status: ok, state: completed, scope: child, phase: exit, peer: none(\"lifecycle-no-peer\"), result: some([some(\"o\"), none(\"lifecycle-context-absent\"), none(\"lifecycle-context-absent\")]), primary_failure: none(\"lifecycle-no-failure\"), cleanup_failures: []}), some({status: ok, state: completed, scope: child, phase: exit, peer: none(\"lifecycle-no-peer\"), result: some([some(\"o\"), none(\"lifecycle-context-absent\"), none(\"lifecycle-context-absent\")]), primary_failure: none(\"lifecycle-no-failure\"), cleanup_failures: []})])\n"}]=])
+
+check_result(repeat-flow-exit-before-yield
+  [=["log = ref([])\nnote(x) = ref_update(log, (xs) -> [..xs, x])\npeer = {name: quote(p), enter: (s) -> { note(\"enter\"); some(1) }, exit: (s, r) -> { note(\"exit\"); some(\"nil\") }}\nr = lifecycle_repeat([peer], lines([\"a\",\"b\"]), (s) -> { note(\"work\"); 1 })\nr |> take(1) |> map((v) -> { note(\"yield\"); v.status }) |> collect\nref_get(log)\n"]=]
+  [=[{"exit_code":0,"stderr":"","stdout":"[\"enter\", \"work\", \"exit\", \"yield\"]\n"}]=])

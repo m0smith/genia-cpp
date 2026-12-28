@@ -25,6 +25,9 @@ enum class Lifetime { Created, Entering, Active, Exiting, Completed, Failed };
 struct ScopeState {
   const std::thread::id owner = std::this_thread::get_id();
   const ScopeState* parent = nullptr;  // Borrowed for the synchronous child call.
+  // The scope that was running on this thread when this one started (not
+  // necessarily the parent). Walking it lists every scope still executing here.
+  const ScopeState* enclosing = nullptr;
   Lifetime lifetime = Lifetime::Created;
   std::unordered_map<std::string, Value> context;
 };
@@ -36,12 +39,19 @@ class Scope {
   // Create a fresh token that remains inactive until entry begins.
   explicit Scope(const ScopeState* parent = nullptr) : previous_(current_) {
     state_->parent = parent;
+    state_->enclosing = previous_;
     current_ = state_.get();
   }
   // Restore the caller on both normal unwind and host refusal.
   ~Scope() { current_ = previous_; }
-  // Only the innermost executing scope can create children from its work.
-  static const ScopeState* current() { return current_; }
+  // True while `state` is executing on this thread, as the innermost scope or any
+  // scope enclosing it (genia-2026 #1466: a child may come from nested work).
+  // A scope running on another thread, or one that has returned, is not found.
+  static bool running(const ScopeState* state) {
+    for (auto scope = current_; scope; scope = scope->enclosing)
+      if (scope == state) return true;
+    return false;
+  }
   // Each executing scope must be the sole owner of its token.
   Scope(const Scope&) = delete;
   // Reassignment would detach outstanding aliases from their owner.
@@ -363,7 +373,10 @@ inline Value execute(const Value& peers, const Value& work, const Value* parent_
     throw value::FlowError{
         std::string("lifecycle_child requires an active parent scope, received lifetime '") +
         (parent->lifetime == Lifetime::Entering ? "entering'" : "exiting'")};
-  if (parent && parent.get() != Scope::current()) throw value::UnsupportedError{};
+  // Any scope still executing on this thread may parent a child, so nested work
+  // (an inner root scope, a sibling child, element work) can reach an outer handle.
+  // A handle used from another thread is a host refusal: scope state is not shared.
+  if (parent && !Scope::running(parent.get())) throw value::UnsupportedError{};
   const auto definitions = validate(peers, parent.get());
   Scope scope(parent.get());
   return run_scope(scope, parent ? ScopeKind::Child : ScopeKind::Root, definitions, work, invoke);
