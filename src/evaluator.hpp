@@ -476,6 +476,7 @@ inline bool closure_handles_some(const value::Closure& closure, size_t arity) {
 // treat catalogue membership as implementation or guess flags for other hosts.
 inline bool has_native_call(const std::string& name) {
   static const std::unordered_set<std::string> names = {"lifecycle_scope",
+                                                        "lifecycle_repeat",
                                                         "lifecycle_child",
                                                         "lifecycle_context",
                                                         "_pipe_run",
@@ -810,11 +811,14 @@ inline std::optional<value::Value> call_native(const std::string& name,
                                                const std::vector<value::Value>& args) {
   if (name == "lifecycle_context" && args.size() == 2) return lifecycle::context(args[0], args[1]);
   const bool child = name == "lifecycle_child" && args.size() == 3;
-  if (child || (name == "lifecycle_scope" && args.size() == 2)) {
+  const bool repeat = name == "lifecycle_repeat" && args.size() == 3;
+  if (repeat || child || (name == "lifecycle_scope" && args.size() == 2)) {
+    auto invoke = [](const value::Value& fn, const std::vector<value::Value>& inputs) {
+      return capture_callback([&] { return invoke_raw(fn, inputs); });
+    };
+    if (repeat) return lifecycle::repeat(args[0], args[1], args[2], invoke);
     return lifecycle::execute(args[child ? 1 : 0], args.back(), child ? &args.front() : nullptr,
-                              [](const value::Value& fn, const std::vector<value::Value>& inputs) {
-                                return capture_callback([&] { return invoke_raw(fn, inputs); });
-                              });
+                              invoke);
   }
   if (name == "refinement_match" && args.size() == 2) {
     using value::Kind;
@@ -2156,8 +2160,9 @@ inline EnvPtr new_session_environment() {
     env->define(name, value::Value::make_native_ref(name));
   }
   for (const std::string name :
-       {"lifecycle_scope", "lifecycle_child", "lifecycle_context", "map2", "_validate_required",
-        "_validate_record", "_validate_field", "_validate_each", "collect_validated"})
+       {"lifecycle_scope", "lifecycle_repeat", "lifecycle_child", "lifecycle_context", "map2",
+        "_validate_required", "_validate_record", "_validate_field", "_validate_each",
+        "collect_validated"})
     env->define(name, value::Value::make_native_ref(name));
   env->define("stdin", value::Value::make_stdin_source());
   // The reference binds host `pi` before any prelude unit loads. Prelude
