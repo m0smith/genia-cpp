@@ -8,6 +8,8 @@
 # `split` (all deferred to C5). Each rewrite must match exactly as expected; any drift in the
 # example fails the test with a message naming the rewrite, and a result change fails the
 # comparison. Without a checkout the test prints GENIA_SKIP and CTest reports it skipped.
+# string(JSON) and COMMAND_ERROR_IS_FATAL need CMake 3.19, above the project minimum.
+cmake_minimum_required(VERSION 3.19)
 if(NOT EXISTS "${example}")
   if(require)
     message(FATAL_ERROR "Pinned genia-2026 example not found: ${example}")
