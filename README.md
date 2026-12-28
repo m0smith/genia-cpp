@@ -603,7 +603,7 @@ cmake --build genia-cpp-build --target genia-adapter
 cd genia-2026
 git checkout --detach 0be87d25e9df908ec8af3c2ddfcfd522e7735244
 uv run python -m tools.spec_runner --host ../genia-cpp-build/genia-adapter --evidence evidence.json
-# total=1237 passed=493 failed=0 unsupported=744 protocol_error=0 crash=0 timeout=0 invalid=0
+# total=1478 passed=535 failed=0 unsupported=943 protocol_error=0 crash=0 timeout=0 invalid=0
 ```
 
 Formatting/lint (matching the R24 dependency/toolchain policy):
