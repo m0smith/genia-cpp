@@ -117,7 +117,7 @@ inline std::variant<std::monostate, value::Value, value::FlowError> capture_call
     return std::monostate{};
   } catch (...) {
     auto error = language_error(std::current_exception());
-    if (error.uncertain_tail) return std::monostate{};
+    if (error.uncertain_tail && !error.nested_context) return std::monostate{};
     return error;
   }
   return std::monostate{};
@@ -316,7 +316,7 @@ inline bool public_handles_none(const std::string& name) {
 }
 
 // Reference bootstrap registrations carrying either of the Option-awareness
-// flags consulted by the pinned host for final-expression delegation.
+// flags consulted for final-expression delegation. Read-only membership check.
 inline bool registered_handles_none(const std::string& name) {
   static const std::unordered_set<std::string> names = {"_absence_context",
                                                         "_absence_meta",
@@ -359,6 +359,7 @@ inline bool registered_handles_none(const std::string& name) {
                                                         "cons",
                                                         "debug_repr",
                                                         "display",
+                                                        "lifecycle_require",
                                                         "null?",
                                                         "pair?"};
   return names.contains(name);
@@ -476,6 +477,7 @@ inline bool closure_handles_some(const value::Closure& closure, size_t arity) {
 // treat catalogue membership as implementation or guess flags for other hosts.
 inline bool has_native_call(const std::string& name) {
   static const std::unordered_set<std::string> names = {"lifecycle_scope",
+                                                        "lifecycle_require",
                                                         "lifecycle_repeat",
                                                         "lifecycle_child",
                                                         "lifecycle_context",
@@ -806,9 +808,11 @@ inline value::Value invoke_config_view(const value::Closure& view,
 }
 
 // Natives that need evaluator machinery (callbacks or capturing callables),
-// tried before the value-level natives.
+// tried before the value-level natives. Callbacks may update Genia state or raise
+// language errors. An unavailable operation returns nullopt.
 inline std::optional<value::Value> call_native(const std::string& name,
                                                const std::vector<value::Value>& args) {
+  if (name == "lifecycle_require" && args.size() == 1) return lifecycle::require_result(args[0]);
   if (name == "lifecycle_context" && args.size() == 2) return lifecycle::context(args[0], args[1]);
   const bool child = name == "lifecycle_child" && args.size() == 3;
   const bool repeat = name == "lifecycle_repeat" && args.size() == 3;
@@ -2145,13 +2149,7 @@ inline std::optional<value::Value> eval_pipeline_stage(const core_ir::Node& stag
                     });
 }
 
-// Evaluates a full program (sequence of independent top-level
-// statements), returning the last statement's value -- matching
-// genia-2026's block-evaluation model (the value of a program/block is
-// the value of its last expression). Assignments and function
-// definitions introduce bindings visible to later statements in the
-// same program. Returns std::nullopt if the program is empty or if any
-// statement cannot be evaluated.
+// Allocate a fresh environment and install native references. Allocation failures propagate.
 inline EnvPtr new_session_environment() {
   auto env = std::make_shared<Environment>();
   env->define("print", value::Value::make_native_ref("print"));
@@ -2160,9 +2158,9 @@ inline EnvPtr new_session_environment() {
     env->define(name, value::Value::make_native_ref(name));
   }
   for (const std::string name :
-       {"lifecycle_scope", "lifecycle_repeat", "lifecycle_child", "lifecycle_context", "map2",
-        "_validate_required", "_validate_record", "_validate_field", "_validate_each",
-        "collect_validated"})
+       {"lifecycle_scope", "lifecycle_require", "lifecycle_repeat", "lifecycle_child",
+        "lifecycle_context", "map2", "_validate_required", "_validate_record", "_validate_field",
+        "_validate_each", "collect_validated"})
     env->define(name, value::Value::make_native_ref(name));
   env->define("stdin", value::Value::make_stdin_source());
   // The reference binds host `pi` before any prelude unit loads. Prelude

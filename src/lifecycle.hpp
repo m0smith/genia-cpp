@@ -1,6 +1,8 @@
 // R14 scope validation, callback sequencing, context and closed records.
 #pragma once
 
+#include <algorithm>
+#include <initializer_list>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -109,14 +111,15 @@ inline bool live(const Value& handle) {
           state->lifetime == Lifetime::Exiting);
 }
 
-// Malformed is a refusal at the host boundary pending the diagnostics contract.
-enum class Outcome { Success, Error, Malformed };
+// The two malformed peer returns carry distinct portable cause symbols.
+enum class Outcome { Success, Error, NotOutcome, ContextNotMap };
 
-// Classify only peer returns. Work results always remain ordinary data.
+// Inspect a peer return without modifying it. Report malformed values by cause.
 inline Outcome classify(const Value& v) {
-  if (v.kind != value::Kind::Outcome || v.outcome_is_none) return Outcome::Malformed;
+  if (v.kind != value::Kind::Outcome || v.outcome_is_none) return Outcome::NotOutcome;
   if (!v.outcome_is_err) return Outcome::Success;
-  if (v.outcome_context && v.outcome_context->kind != value::Kind::Map) return Outcome::Malformed;
+  if (v.outcome_context && v.outcome_context->kind != value::Kind::Map)
+    return Outcome::ContextNotMap;
   return Outcome::Error;
 }
 
@@ -190,6 +193,97 @@ inline Value result(ScopeKind kind, const std::optional<Value>& work,
   put_string_field(map, "cleanup_failures", Value::make_list(std::move(failures)));
   return map;
 }
+// Match a closed record without interpreting or rendering arbitrary map keys.
+inline bool has_fields(const Value& record, std::initializer_list<const char*> fields) {
+  return record.kind == value::Kind::Map && record.map->items().size() == fields.size() &&
+         std::all_of(fields.begin(), fields.end(), [&](const char* field) {
+           return native_functions::descriptor_field(record, field);
+         });
+}
+
+// Read a field after validating its presence. The returned reference borrows the record.
+inline const Value& field(const Value& record, const char* name) {
+  return *native_functions::descriptor_field(record, name);
+}
+
+// Recognize the closed primary failure record without inspecting its payload.
+inline bool failure_shape(const Value& item) {
+  return has_fields(item, {"peer", "phase", "reason", "context"});
+}
+
+// Recognize a recorded nested entry by shape, including user-constructed records.
+inline bool nested_entry(const Value& item) {
+  if (has_fields(item, {"index", "cause"})) return true;
+  return (has_fields(item, {"scope", "primary_failure", "cleanup_failures"}) ||
+          has_fields(item, {"index", "scope", "primary_failure", "cleanup_failures"})) &&
+         failure_shape(field(item, "primary_failure")) &&
+         field(item, "cleanup_failures").kind == value::Kind::List;
+}
+
+// Format only the first primary reason. Refuse unrenderable reasons and preserve
+// an existing nested message when every recorded entry has the portable shape.
+inline std::string nested_reason(const Value& failure) {
+  auto text = render::display(field(failure, "reason"), true);
+  if (!text) throw value::UnsupportedError{};
+  if (text->empty()) return "lifecycle-nested-failure";
+  const auto& context = field(failure, "context");
+  if (context.kind == value::Kind::Map) {
+    auto entries = native_functions::descriptor_field(context, "nested");
+    if (entries && entries->kind == value::Kind::List && !entries->list_items->empty() &&
+        std::all_of(entries->list_items->begin(), entries->list_items->end(), nested_entry))
+      return *text;
+  }
+  return "lifecycle-nested-failure: " + *text;
+}
+
+// Unwrap one success layer per result without mutating inputs. Raise one error
+// containing every nested failure and misplaced item, or a misuse error when
+// there are invalid items alone. No callbacks or Flow pulls occur.
+inline Value require_result(const Value& input) {
+  using value::Kind;
+  const bool many = input.kind == Kind::List;
+  std::vector<Value> entries, values;
+  std::optional<std::string> reason;
+  const size_t count = many ? input.list_items->size() : 1;
+  for (size_t i = 0; i < count; ++i) {
+    const auto& item = many ? (*input.list_items)[i] : input;
+    const bool result_shape = has_fields(item, {"status", "state", "scope", "phase", "peer",
+                                                "result", "primary_failure", "cleanup_failures"});
+    bool failed = false;
+    if (result_shape && field(item, "status").kind == Kind::Symbol) {
+      const auto& status = field(item, "status").text;
+      const auto& result = field(item, "result");
+      const auto& primary = field(item, "primary_failure");
+      if (status == "ok" && classify(result) == Outcome::Success && primary.kind == Kind::Outcome &&
+          primary.outcome_is_none) {
+        values.push_back(*result.outcome_value);
+        continue;
+      }
+      failed = status == "error" && failure_shape(primary) &&
+               field(item, "cleanup_failures").kind == Kind::List;
+    }
+    auto entry = empty_context();
+    if (many)
+      put_string_field(entry, "index", Value::make_integer(bignum::Integer::from_u64(i + 1)));
+    if (failed) {
+      if (!reason) reason = nested_reason(field(item, "primary_failure"));
+      for (auto name : {"scope", "primary_failure", "cleanup_failures"})
+        put_string_field(entry, name, field(item, name));
+    } else {
+      put_string_field(entry, "cause", Value::make_symbol("not_result"));
+    }
+    entries.push_back(std::move(entry));
+  }
+  if (reason) {
+    auto context = empty_context();
+    put_string_field(context, "nested", Value::make_list(std::move(entries)));
+    throw value::FlowError{*reason, true, false, std::move(context)};
+  }
+  if (!entries.empty())
+    throw value::FlowError{"lifecycle_require expected a lifecycle result or a list of them"};
+  return many ? Value::make_list(std::move(values)) : std::move(values.front());
+}
+
 // Peer validation uses Python class spellings. Refuse unknown spellings.
 inline std::string misuse_type(const Value& v) {
   using value::Kind;
@@ -300,7 +394,7 @@ inline std::vector<Peer> validate(const Value& peers, const ScopeState* parent,
 template <class Invoke>
 // Run validated peers through entry, work and unwind, returning the closed record.
 // The caller owns the live scope throughout every callback. Language failures are
-// recorded in the result; host refusal (UnsupportedError) propagates without one.
+// recorded in the result, including malformed peer returns. Host refusals propagate.
 inline Value run_scope(Scope& scope, ScopeKind kind, const std::vector<Peer>& definitions,
                        const Value& work, Invoke invoke) {
   auto handle = scope.handle();
@@ -314,7 +408,8 @@ inline Value run_scope(Scope& scope, ScopeKind kind, const std::vector<Peer>& de
     else
       primary = std::move(failure);
   };
-  // Work values pass through verbatim. Only peer returns require classification.
+  // Invoke one callback, publishing successful entry or saving the work value.
+  // Record language failures in call order and propagate host refusals.
   auto call = [&](Phase phase, const Peer* peer, const Value& fn, const std::vector<Value>& args) {
     auto captured = invoke(fn, args);
     std::optional<std::string> name;
@@ -322,7 +417,7 @@ inline Value run_scope(Scope& scope, ScopeKind kind, const std::vector<Peer>& de
     if (auto error = std::get_if<value::FlowError>(&captured)) {
       record({phase, name,
               Value::make_string(error->message.empty() ? "lifecycle-failure" : error->message),
-              empty_context()});
+              error->nested_context ? *error->nested_context : empty_context()});
       return;
     }
     auto v = std::get_if<Value>(&captured);
@@ -331,9 +426,17 @@ inline Value run_scope(Scope& scope, ScopeKind kind, const std::vector<Peer>& de
       returned = std::move(*v);
       return;
     }
-    switch (classify(*v)) {
-      case Outcome::Malformed:
-        throw value::UnsupportedError{};
+    auto outcome = classify(*v);
+    switch (outcome) {
+      case Outcome::NotOutcome:
+      case Outcome::ContextNotMap: {
+        auto context = empty_context();
+        put_string_field(
+            context, "cause",
+            Value::make_symbol(outcome == Outcome::NotOutcome ? "not_outcome" : "context_not_map"));
+        record({phase, name, Value::make_string("lifecycle-malformed-outcome"), context});
+        return;
+      }
       case Outcome::Success:
         if (phase == Phase::Enter) scope.publish(peer->name, *v->outcome_value);
         return;

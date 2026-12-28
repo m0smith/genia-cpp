@@ -357,6 +357,7 @@ inline bool is_known(const std::string& name) {
       "lifecycle_config",
       "lifecycle_context",
       "lifecycle_repeat",
+      "lifecycle_require",
       "lifecycle_scope",
       "lines",
       "list",
