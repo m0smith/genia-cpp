@@ -1,0 +1,79 @@
+# Report how a PR changes the size of the C++ host (genia-2026 #1471, smallest host principle).
+# Report only: it never fails a PR except on a tool error. A PR that grows the host needs a
+# "Host growth: <reason>" line in its body (genia-2026 docs/architecture/smallest-host.md);
+# without one the job adds a warning annotation. Lines per passing shared case, from the
+# committed evidence.json, is reported as context only, never as a budget.
+#
+# The tool and the baseline come from genia-2026 at TOOL_REF, pinned like the contract
+# revision in ci.yml.
+name: Host size
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+env:
+  TOOL_REF: 5bb5a7f8f66ee0bf6f3b94d0160a794e67cf6210 # genia-2026 #1472 merge commit
+
+jobs:
+  host-size:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out genia-cpp
+        uses: actions/checkout@v6
+        with:
+          path: genia-cpp
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out the host size tool (genia-2026)
+        uses: actions/checkout@v6
+        with:
+          repository: m0smith/genia-2026
+          ref: ${{ env.TOOL_REF }}
+          path: genia-2026
+          persist-credentials: false
+          sparse-checkout: |
+            tools/host_size
+            docs/architecture/host-size-baseline.json
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      # The base is the merge-base, so commits that landed on main after the branch point are
+      # not counted as this PR's change. The baseline comes from genia-2026 at TOOL_REF, so a
+      # PR can change it only by changing this file, which is flagged.
+      - name: Measure base and head
+        working-directory: genia-2026
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python -m tools.host_size measure --repo ../genia-cpp --ref "$HEAD_SHA" \
+            --merge-base-with "$BASE_SHA" --host cpp --out "$RUNNER_TEMP/base.json"
+          python -m tools.host_size measure --repo ../genia-cpp --ref "$HEAD_SHA" \
+            --host cpp --out "$RUNNER_TEMP/head.json"
+          mb=$(git -C ../genia-cpp merge-base "$BASE_SHA" "$HEAD_SHA")
+          git -C ../genia-cpp diff --name-only "$mb" "$HEAD_SHA" -- .github/workflows/host-size.yml \
+            > "$RUNNER_TEMP/guarded.txt"
+
+      - name: Report
+        working-directory: genia-2026
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          guarded=()
+          while IFS= read -r p; do guarded+=(--guarded-change "$p"); done < "$RUNNER_TEMP/guarded.txt"
+          python -m tools.host_size report --base "$RUNNER_TEMP/base.json" \
+            --head "$RUNNER_TEMP/head.json" --baseline docs/architecture/host-size-baseline.json \
+            --pr-body-file "$RUNNER_TEMP/pr-body.md" "${guarded[@]}" \
+            --out "$RUNNER_TEMP/report.md" --annotations
+          cat "$RUNNER_TEMP/report.md" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -188,6 +188,20 @@ lines and replaces `split` with a fixed record lookup, then checks the complete
 result against the Python reference. Configure with `-DGENIA_2026_DIR=<path>`
 (default `../genia-2026`); without that checkout the test is reported skipped.
 
+## Host size
+
+This host follows genia-2026's smallest host principle
+(`docs/architecture/smallest-host.md`): anything Genia can express well belongs
+in the shared prelude. The `Host size` workflow reports each PR's change to
+`src/` in its job summary, using genia-2026's `tools/host_size` and baseline at
+the `TOOL_REF` pinned in `.github/workflows/host-size.yml`. The baseline is
+17,135 lines in 45 files at `fa3d2e0b`.
+
+It is report-only. A PR that grows the host states its reason on one line of
+the PR body, for example `Host growth: language core, records for C3`; without
+one the job adds a warning. Lines per passing shared case (30.3 at the
+baseline) is reported as context only, never as a budget.
+
 ## Pinned contract
 
 | | |
