@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  TOOL_REF: 8c58ae63721413a35889aac1042933ec61daf322 # genia-2026 #1472 head; move to its merge commit
+  TOOL_REF: 5bb5a7f8f66ee0bf6f3b94d0160a794e67cf6210 # genia-2026 #1472 merge commit
 
 jobs:
   host-size:
