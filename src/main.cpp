@@ -42,6 +42,9 @@ std::string read_all_stdin() {
 
 }  // namespace
 
+/// Read one request from stdin and emit its E16-1 response. Unanswerable
+/// requests leave stdout empty. Fixture setup errors also explain the refusal
+/// on stderr. The adapter exits cleanly so the runner can classify the reply.
 int main() {
   try {
     const std::string raw_stdin = read_all_stdin();

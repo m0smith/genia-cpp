@@ -87,7 +87,9 @@ class ScopedSnapshotHost {
   /// Install already validated callbacks without performing any reads.
   explicit ScopedSnapshotHost(config::Host host)
       : saved_(std::exchange(config::host, std::move(host))) {}
+  /// Only the installing scope can restore the displaced callbacks.
   ScopedSnapshotHost(const ScopedSnapshotHost&) = delete;
+  /// Assignment would discard the callbacks owned by an active scope.
   ScopedSnapshotHost& operator=(const ScopedSnapshotHost&) = delete;
   /// Restore both callbacks, including unavailable ones.
   ~ScopedSnapshotHost() { config::host = std::move(saved_); }
