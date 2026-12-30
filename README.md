@@ -519,8 +519,8 @@ JSON. Increment 10 completed the remaining required R22 shared evidence and fina
 - `genia-adapter` (the built binary) declares `parser`, `ast_lowering`,
   `cli_command_mode`, `cli_file_mode`, `open_functions`, `refs`,
   `cell_primitives`, `process_primitives`, `bytes_utf8`, `repl`, `json_strict`,
-  `flow_phase_1`, `cli_pipe_mode`, `sheet_values`, `sheet_relational`, and
-  `lifecycle` as `supported`,
+  `flow_phase_1`, `cli_pipe_mode`, `sheet_values`, `sheet_relational`, `lifecycle`,
+  `configuration_environment_snapshot`, and `configuration_dotenv_snapshot` as `supported`,
   and declares `core_ir_eval`, `prelude_autoload`, and `shared_spec_runner`
   `partial`. Every other `spec/manifest.json` capability is `unsupported`.
   `prelude_autoload` is partial because this floor installs only the bounded
@@ -607,10 +607,16 @@ JSON. Increment 10 completed the remaining required R22 shared evidence and fina
   behavior outside the R24 floor, including general Option, Template/pattern
   matching (`pattern`, `refinement_match`, `open_shape_match`), and
   compatibility JSON.
-- Configuration/secrets, resource I/O, external execution, AI/retrieval providers,
+- Configuration/secrets beyond the supported snapshot surface, resource I/O, external execution, AI/retrieval providers,
   host interop, debugger/shell, browser runtime, and help/documentation parity.
 
 These are expected `unsupported` results, not hidden failures or Python-parity claims.
+
+## C3 configuration snapshots
+
+All 37 shared `c3-config-*` cases pass at genia-2026 `25a4ce3e`.
+The standalone `config_snapshot` eval fixture supplies the environment and exact-path
+file contents for one request. Omitting its seed supplies an empty environment and no files.
 
 ## Building and running the adapter
 
