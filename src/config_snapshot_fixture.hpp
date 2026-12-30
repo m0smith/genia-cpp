@@ -59,6 +59,7 @@ inline config::Host snapshot_host(const protocol::json& seed) {
     }
   }
   config::Host host;
+  host.inherit_on_worker_start = true;
   if (seed.value("environment_unavailable", false)) {
     if (seed.contains("environment")) throw SnapshotSetupError("unavailable environment has data");
   } else {

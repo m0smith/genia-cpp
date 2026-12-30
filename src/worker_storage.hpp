@@ -28,8 +28,10 @@ struct WorkerStorage {
   static std::shared_ptr<Entity> start(Initial initial) {
     auto storage = std::make_shared<WorkerStorage>(std::move(initial));
     auto* target = &storage->entity;
-    target->worker_ = std::thread([storage, host = config::host]() mutable {
-      config::host = std::move(host);
+    auto fixture =
+        config::host.inherit_on_worker_start ? std::optional(config::host) : std::nullopt;
+    target->worker_ = std::thread([storage, fixture = std::move(fixture)]() mutable {
+      if (fixture) config::host = std::move(*fixture);
       storage->entity.run();
     });
     return std::shared_ptr<Entity>(
