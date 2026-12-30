@@ -56,6 +56,9 @@ int main() {
     std::cout << genia::protocol::encode_response(*response);
     std::cout.flush();
     return 0;
+  } catch (const genia::adapter::SnapshotSetupError& error) {
+    std::cerr << "config_snapshot fixture setup error: " << error.what() << '\n';
+    return 0;  // Empty stdout is an E16-1 protocol error.
   } catch (const std::exception&) {
     // Diagnostic-normalization boundary (pre-flight section 5): no
     // internal C++/STL exception text may ever reach stdout or become

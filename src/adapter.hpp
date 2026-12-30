@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "../third_party/nlohmann_json/json.hpp"
+#include "config_snapshot_fixture.hpp"
 #include "engine.hpp"
 #include "pipe_mode.hpp"
 #include "protocol.hpp"
@@ -72,9 +73,17 @@ inline std::optional<json> handle_eval(const std::string& case_id, const json& i
   if (!input.contains("source") || !input["source"].is_string()) {
     return std::nullopt;
   }
+  std::optional<ScopedSnapshotHost> snapshot;
   bool r25_fixture = false;
   if (input.contains("fixtures") && input["fixtures"].is_array()) {
     for (const auto& fixture : input["fixtures"]) {
+      if (fixture == "config_snapshot") {
+        if (input["fixtures"].size() != 1 || input.contains("modules") ||
+            input.contains("datastore_seed"))
+          throw SnapshotSetupError("fixture must be standalone");
+        if (!input.contains("config_snapshot")) throw SnapshotSetupError("missing seed object");
+        snapshot.emplace(snapshot_host(input["config_snapshot"]));
+      }
       if (fixture.is_string() && fixture.get<std::string>() == "r25_concurrency") {
         r25_fixture = true;
       }
