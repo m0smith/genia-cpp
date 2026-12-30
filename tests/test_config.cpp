@@ -586,3 +586,125 @@ config_get(p, "A"))",
          R"(some("ok"))");
 }
 }  // namespace
+
+namespace {
+using genia::adapter::SnapshotSetupError;
+using genia::protocol::json;
+
+/// Send one fixture request through the same decoder as the adapter binary.
+std::optional<json> snapshot_request(const json& input) {
+  return genia::adapter::handle_request(
+      json{{"operation", "eval"}, {"case_id", "fixture"}, {"input", input}}.dump());
+}
+
+/// Exercise byte-for-byte path matching, missing and failed reads, and unavailable callbacks.
+void fixture_sources() {
+  auto host =
+      genia::adapter::snapshot_host(json{{"files", {{".env", "A=café"}}},
+                                         {"file_bytes", {{"binary", "00ff80"}, {"empty", ""}}},
+                                         {"read_fail", {"locked"}}});
+  REQUIRE(std::getenv("PATH") != nullptr);
+  CHECK(host.environment().empty());
+  CHECK(host.dotenv(".env") == "A=café");
+  CHECK_FALSE(host.dotenv("./.env"));
+  CHECK_FALSE(host.dotenv("/etc/passwd"));
+  CHECK(host.dotenv("binary") == std::string("\0\xff\x80", 3));
+  CHECK(host.dotenv("empty") == "");
+  CHECK_THROWS_AS(host.dotenv("locked"), std::runtime_error);
+  auto unavailable = genia::adapter::snapshot_host(
+      json{{"environment_unavailable", true}, {"dotenv_unavailable", true}});
+  CHECK_FALSE(unavailable.environment);
+  CHECK_FALSE(unavailable.dotenv);
+}
+REGISTER_TEST_CASE(fixture_sources, "C3 snapshot callbacks read only the seed");
+
+/// Verify setup and evaluation failures both preserve an existing caller's callbacks.
+void fixture_scope() {
+  genia::adapter::ScopedSnapshotHost outer(genia::adapter::snapshot_host(
+      json{{"environment", {{"KEY", "outer"}}}, {"files", {{"file", "outer"}}}}));
+  const std::string lookup = R"(p=config_provider([{kind:quote(environment)}]) |> unwrap_or(none)
+config_get(p,"KEY"))";
+  json input{{"source", lookup},
+             {"fixtures", {"config_snapshot"}},
+             {"config_snapshot", {{"environment", {{"KEY", "inner"}}}}}};
+  auto check_result = [&](const std::string& expected) {
+    auto response = snapshot_request(input);
+    REQUIRE(response);
+    REQUIRE(response->at("status") == "ok");
+    CHECK(response->at("result").at("stdout") == expected);
+  };
+  auto check_outer = [] {
+    CHECK(genia::config::host.environment().at("KEY") == "outer");
+    CHECK(genia::config::host.dotenv("file") == "outer");
+  };
+  check_result("some(\"inner\")\n");
+  check_outer();
+  // The ref handoff ensures the worker has observed the request's callbacks.
+  input["source"] = "read_key() = {\n" + lookup +
+                    "\n}\nr=ref()\nw=spawn((x)->ref_set(r,read_key()))\nsend(w,1)\nref_get(r)";
+  check_result("some(\"inner\")\n");
+  input["source"] = "config_provider(0)";
+  auto failure = snapshot_request(input);
+  REQUIRE(failure);
+  CHECK(failure->at("result").at("exit_code") == 1);
+  check_outer();
+  input["config_snapshot"] = nullptr;
+  CHECK_THROWS_AS(snapshot_request(input), SnapshotSetupError);
+  check_outer();
+  input = {{"source", lookup}};
+  check_result("some(\"outer\")\n");
+}
+REGISTER_TEST_CASE(fixture_scope, "C3 eval restores the previous configuration host");
+
+/// Reject all F5 field and combination errors before the supplied program executes.
+void fixture_refusals() {
+  json input{{"source", "1"}, {"fixtures", {"config_snapshot"}}};
+  auto refuse = [&] { CHECK_THROWS_AS(snapshot_request(input), SnapshotSetupError); };
+  refuse();
+  const std::string nul("a\0b", 3);
+  for (const json& seed :
+       std::vector<json>{nullptr,
+                         json::array(),
+                         {{"extra", 1}},
+                         {{"environment_unavailable", 1}},
+                         {{"dotenv_unavailable", "false"}},
+                         {{"read_fail", "file"}},
+                         {{"read_fail", {1}}},
+                         {{"read_fail", {""}}},
+                         {{"read_fail", {nul}}},
+                         {{"read_fail", {"a", "a"}}},
+                         {{"environment_unavailable", true}, {"environment", json::object()}},
+                         {{"files", {{"a", ""}}}, {"file_bytes", {{"a", ""}}}},
+                         {{"files", {{"a", ""}}}, {"read_fail", {"a"}}},
+                         {{"file_bytes", {{"a", ""}}}, {"read_fail", {"a"}}}}) {
+    input["config_snapshot"] = seed;
+    refuse();
+  }
+  for (auto key : {"environment", "files", "file_bytes"}) {
+    for (const json& bad : std::vector<json>{json::array(), {{"", ""}}, {{nul, ""}}, {{"a", 1}}}) {
+      input["config_snapshot"] = {{key, bad}};
+      refuse();
+    }
+  }
+  for (auto hex : {"0", "AA", "gg", " 0"}) {
+    input["config_snapshot"] = {{"file_bytes", {{"a", hex}}}};
+    refuse();
+  }
+  for (auto key : {"files", "file_bytes", "read_fail"}) {
+    input["config_snapshot"] = {
+        {"dotenv_unavailable", true},
+        {key, std::string(key) == "read_fail" ? json::array() : json::object()}};
+    refuse();
+  }
+  input["config_snapshot"] = json::object();
+  input["modules"] = json::object();
+  refuse();
+  input.erase("modules");
+  input["datastore_seed"] = json::object();
+  refuse();
+  input.erase("datastore_seed");
+  input["fixtures"].push_back("r25_concurrency");
+  refuse();
+}
+REGISTER_TEST_CASE(fixture_refusals, "C3 malformed seeds are adapter setup errors");
+}  // namespace
