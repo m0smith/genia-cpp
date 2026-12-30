@@ -214,6 +214,8 @@ inline const std::vector<std::pair<std::string, std::string>>& capability_overri
       {"sheet_values", "supported"},
       {"sheet_relational", "supported"},
       {"lifecycle", "supported"},
+      {"configuration_environment_snapshot", "supported"},
+      {"configuration_dotenv_snapshot", "supported"},
   };
   return kOverrides;
 }

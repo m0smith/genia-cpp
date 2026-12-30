@@ -6,6 +6,7 @@
 #include <thread>
 #include <utility>
 
+#include "config_host.hpp"
 #include "worker_run.hpp"
 
 namespace genia::value {
@@ -27,7 +28,10 @@ struct WorkerStorage {
   static std::shared_ptr<Entity> start(Initial initial) {
     auto storage = std::make_shared<WorkerStorage>(std::move(initial));
     auto* target = &storage->entity;
-    target->worker_ = std::thread([storage] { storage->entity.run(); });
+    target->worker_ = std::thread([storage, host = config::host]() mutable {
+      config::host = std::move(host);
+      storage->entity.run();
+    });
     return std::shared_ptr<Entity>(
         target, [storage, background = WorkerRun::active()](Entity* owner) mutable {
           {

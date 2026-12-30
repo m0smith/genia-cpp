@@ -127,7 +127,6 @@
     "src/json.hpp::binding::genia::strict_json::signed_digits": "ca745e939488c6d55158681f8ebc153f5c4694b9a4a2532f0248f0d26b4e265e",
     "src/json.hpp::binding::genia::strict_json::stable_decimal": "1b6fb74ce1828ea7b2ae6eb80ed4b2a8c4f2a0bec54fa9ef305e741ac14085a6",
     "src/main.cpp::binding::::read_all_stdin": "463286d37a41951397c62a2cbdf76569a15d6ca8b9d530b61a646ecd75643424",
-    "src/main.cpp::binding::main": "3001d64742838e6510978b2b532288d1cab318dc75c7c8c6a5982d0224abfa9b",
     "src/native_functions.hpp::binding::genia::native_functions::ascii_strip": "79a86013a5d9e81160df575aab973815209a9a58b8279bfae41011994495c526",
     "src/native_functions.hpp::binding::genia::native_functions::is_ascii": "12e1d831bab6208cbd719438a50a47072b1e427a7a70fbc53614e8a6177af147",
     "src/parser.hpp::binding::genia::parser::Parser.& peek() const": "f99d887d0f59481cef95a840ce2b79bbceb45e88822c1c40a352b59ce072cb4b",

@@ -42,6 +42,9 @@ std::string read_all_stdin() {
 
 }  // namespace
 
+/// Read one request from stdin and emit its E16-1 response. Unanswerable
+/// requests leave stdout empty. Fixture setup errors also explain the refusal
+/// on stderr. The adapter exits cleanly so the runner can classify the reply.
 int main() {
   try {
     const std::string raw_stdin = read_all_stdin();
@@ -56,6 +59,9 @@ int main() {
     std::cout << genia::protocol::encode_response(*response);
     std::cout.flush();
     return 0;
+  } catch (const genia::adapter::SnapshotSetupError& error) {
+    std::cerr << "config_snapshot fixture setup error: " << error.what() << '\n';
+    return 0;  // Empty stdout is an E16-1 protocol error.
   } catch (const std::exception&) {
     // Diagnostic-normalization boundary (pre-flight section 5): no
     // internal C++/STL exception text may ever reach stdout or become
