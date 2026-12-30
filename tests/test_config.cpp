@@ -600,11 +600,14 @@ std::optional<json> snapshot_request(const json& input) {
 /// Exercise byte-for-byte path matching, missing and failed reads, and unavailable callbacks.
 void fixture_sources() {
   auto host =
-      genia::adapter::snapshot_host(json{{"files", {{".env", "A=café"}}},
+      genia::adapter::snapshot_host(json{{"environment_unavailable", false},
+                                         {"environment", {{"A", "env"}}},
+                                         {"dotenv_unavailable", false},
+                                         {"files", {{".env", "A=café"}}},
                                          {"file_bytes", {{"binary", "00ff80"}, {"empty", ""}}},
                                          {"read_fail", {"locked"}}});
   REQUIRE(std::getenv("PATH") != nullptr);
-  CHECK(host.environment().empty());
+  CHECK(host.environment() == genia::config::Source{{"A", "env"}});
   CHECK(host.dotenv(".env") == "A=café");
   CHECK_FALSE(host.dotenv("./.env"));
   CHECK_FALSE(host.dotenv("/etc/passwd"));
@@ -651,6 +654,17 @@ config_get(p,"KEY"))";
   input["config_snapshot"] = nullptr;
   CHECK_THROWS_AS(snapshot_request(input), SnapshotSetupError);
   check_outer();
+  input.erase("config_snapshot");
+  input["source"] = lookup;
+  check_result("none(\"config-missing\")\n");
+  input["source"] = R"(config_standard({}, [], "locked"))";
+  input["config_snapshot"] = {{"read_fail", {"locked"}}};
+  check_result(
+      "err(\"config-provider-failure\", {source_index: 3, source_kind: dotenv, stage: acquire})\n");
+  input["config_snapshot"] = {{"dotenv_unavailable", true}};
+  check_result(
+      "err(\"config-source-unavailable\", {source_index: 3, source_kind: dotenv, stage: "
+      "acquire})\n");
   input = {{"source", lookup}};
   check_result("some(\"outer\")\n");
 }
@@ -660,7 +674,6 @@ REGISTER_TEST_CASE(fixture_scope, "C3 eval restores the previous configuration h
 void fixture_refusals() {
   json input{{"source", "1"}, {"fixtures", {"config_snapshot"}}};
   auto refuse = [&] { CHECK_THROWS_AS(snapshot_request(input), SnapshotSetupError); };
-  refuse();
   const std::string nul("a\0b", 3);
   for (const json& seed :
        std::vector<json>{nullptr,
@@ -704,6 +717,10 @@ void fixture_refusals() {
   refuse();
   input.erase("datastore_seed");
   input["fixtures"].push_back("r25_concurrency");
+  refuse();
+  input["fixtures"][1] = "config_snapshot";
+  refuse();
+  input.erase("fixtures");
   refuse();
 }
 REGISTER_TEST_CASE(fixture_refusals, "C3 malformed seeds are adapter setup errors");

@@ -81,14 +81,15 @@ inline std::optional<json> handle_eval(const std::string& case_id, const json& i
         if (input["fixtures"].size() != 1 || input.contains("modules") ||
             input.contains("datastore_seed"))
           throw SnapshotSetupError("fixture must be standalone");
-        if (!input.contains("config_snapshot")) throw SnapshotSetupError("missing seed object");
-        snapshot.emplace(snapshot_host(input["config_snapshot"]));
+        snapshot.emplace(snapshot_host(input.value("config_snapshot", json::object())));
       }
       if (fixture.is_string() && fixture.get<std::string>() == "r25_concurrency") {
         r25_fixture = true;
       }
     }
   }
+  if (input.contains("config_snapshot") && !snapshot)
+    throw SnapshotSetupError("seed requires the config_snapshot fixture");
   std::optional<std::string> stdin_text;
   if (input.contains("stdin") && input["stdin"].is_string()) {
     stdin_text = input["stdin"].get<std::string>();

@@ -16,8 +16,6 @@ namespace genia::config {
 struct Host {
   std::function<Source()> environment;
   std::function<std::optional<std::string>(const std::string&)> dotenv;
-  // Only request fixtures own callbacks that must follow evaluation onto workers.
-  bool inherit_on_worker_start = false;
 };
 
 /// Copy process entries without retaining pointers into environ.
